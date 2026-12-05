@@ -2,6 +2,12 @@
 
 ReceiptChef is an app that helps international students turn grocery receipts and photos of the ingredients they have into recipes, and turn meal ideas into shopping lists.
 
+## Run the interface prototype
+
+From the repository root, run `uv run streamlit run src/receiptchef/app.py` and open the local URL shown in the terminal. With no API key, both tabs offer an egg fried rice walkthrough. For live dish photos and grocery receipts, copy `.env.example` to `.env` if you do not already have one, set your Anthropic API key and model there, and restart Streamlit. Live image analysis sends the selected image to Anthropic when you click the analysis button.
+
+Run the offline interface checks with `uv run python -m unittest discover -s tests -v`.
+
 ## Team
 
 | Name | NetID | Responsibilities |

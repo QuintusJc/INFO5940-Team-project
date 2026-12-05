@@ -1,0 +1,11 @@
+[project]
+name = "receiptchef"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.49,<1",
+    "pillow>=11",
+    "pydantic>=2,<3",
+    "python-dotenv>=1",
+    "streamlit>=1.68,<2",
+]

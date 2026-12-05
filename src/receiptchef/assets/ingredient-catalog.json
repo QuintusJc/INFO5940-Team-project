@@ -1,0 +1,19 @@
+[
+  {"file": "rice.webp", "label": "Rice", "aliases": ["cooked rice"]},
+  {"file": "eggs.webp", "label": "Eggs", "aliases": ["egg"]},
+  {"file": "scallions.webp", "label": "Green onions", "aliases": ["scallions", "spring onions"]},
+  {"file": "oil.webp", "label": "Cooking oil", "aliases": ["vegetable oil", "oil"]},
+  {"file": "soy.webp", "label": "Soy sauce", "aliases": []},
+  {"file": "red-apple.webp", "label": "Red apple", "aliases": ["apple", "apples", "red apples"]},
+  {"file": "carrot.webp", "label": "Carrot", "aliases": ["carrots"]},
+  {"file": "tomato.webp", "label": "Tomato", "aliases": ["tomatoes"]},
+  {"file": "broccoli.webp", "label": "Broccoli", "aliases": ["broccoli crown", "broccoli florets"]},
+  {"file": "red-onion.webp", "label": "Red onion", "aliases": ["red onions", "purple onion", "purple onions"]},
+  {"file": "garlic.webp", "label": "Garlic", "aliases": ["garlic bulb", "garlic clove", "garlic cloves"]},
+  {"file": "button-mushrooms.webp", "label": "Button mushrooms", "aliases": ["button mushroom", "brown button mushrooms", "mushroom", "mushrooms"]},
+  {"file": "potato.webp", "label": "Potato", "aliases": ["potatoes"]},
+  {"file": "yellow-bell-pepper.webp", "label": "Yellow bell pepper", "aliases": ["yellow bell peppers"]},
+  {"file": "spinach.webp", "label": "Spinach", "aliases": ["fresh spinach", "spinach leaves", "baby spinach"]},
+  {"file": "tofu.webp", "label": "Tofu", "aliases": ["firm tofu", "extra-firm tofu", "extra firm tofu"]},
+  {"file": "sandwich-bread.webp", "label": "Sandwich bread", "aliases": ["bread", "sliced bread", "white sandwich bread"]}
+]
