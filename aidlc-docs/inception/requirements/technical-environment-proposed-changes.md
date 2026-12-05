@@ -95,3 +95,79 @@ Each change lists the current text, the proposed text, and the requirement it co
 - **Current**: "Application code lives in `src/receiptchef/`" and "all model calls go through `src/receiptchef/llm_client.py`"
 - **Proposed**: Layered package: `src/receiptchef/ui/`, `services/`, `domain/`, `infra/`. The single LLM client moves to `src/receiptchef/infra/llm_client.py` (rule unchanged: the only module that imports `anthropic`). Add `data/dietary_terms.json` next to `data/reference_recipes.json`. Preferences file at `.receiptchef/preferences.json` (add `.receiptchef/` to `.gitignore`). Tests use `tests/fakes/fake_llm_client.py` implementing the `LLMClient` protocol.
 - **Source**: Application Design Q1 B, Q8 A, Q10 B, Q12 A; `aidlc-docs/inception/application-design/components.md`
+
+---
+
+# [R2] Proposed Changes C-14 to C-22: Ingredient-Photo Recognition (2026-12-05)
+
+**Status**: **Proposed for team review (CR-Q12: A). Not applied.** `technical-environment.md` has not been edited.
+**Basis**: `requirements.md` Revision 2 (FR-2.1, FR-2.6 to FR-2.17, FR-3.2, FR-3.4, FR-3.8, FR-3.9, FR-10.3, NFR-1.6, NFR-2.3, NFR-2.4, NFR-2.6, NFR-3.2, NFR-5.8 to NFR-5.10). Model and service names follow CR-Q16 and will be confirmed in the Application Design revision.
+
+## C-14 Intro paragraph (Generator bullet)
+
+- **Current**: "**Generator:** uploads one to three English-language grocery receipt photos, reviews and confirms a combined ingredient list, ..."
+- **Proposed**: "**Generator:** uploads up to three English-language grocery receipt images, up to three ingredient photos (a fridge shelf, a pantry shelf, or groceries on a counter), or both; reviews and confirms a combined ingredient list that shows where each item came from, ..."
+- **Source**: FR-2.1, FR-3.8
+
+## C-15 Frameworks: Streamlit bullets
+
+- **Current**: "receipt upload (`st.file_uploader`, up to three images)"
+- **Proposed**: "two upload areas (`st.file_uploader`): receipts (up to three images) and ingredient photos (up to three images, with a reminder to frame only food)"
+- **Current**: "unclear rows are highlighted with the raw receipt text and a plain-language explanation"
+- **Proposed**: "unclear rows are highlighted with the original text (raw receipt line, or for photos a 'seen as' description with location and any label text), a plain-language explanation, and for photo items up to three alternative names to pick from; a 'Source' column shows Receipt 1-3, Photo 1-3, or Added by you"
+- **Source**: FR-2.1, FR-2.11, FR-3.2, FR-3.8, FR-3.9
+
+## C-16 Anthropic SDK and Pydantic bullets
+
+- **Current**: "using **vision** (receipts)"
+- **Proposed**: "using **vision** (receipts and ingredient photos)"
+- **Current**: "`ReceiptItem` (raw text, ingredient name, on-receipt quantity and unit, status, plain-language `explanation`)"
+- **Proposed**: "`ExtractedItem` (`source_kind` receipt or photo; ingredient name; for receipts raw text and on-receipt quantity and unit; for photos a 'seen as' description, label text, and up to three alternative names; status; plain-language `explanation`)"
+- **Source**: FR-2.3, FR-2.12, FR-2.13; CR-Q16
+
+## C-17 LLM workflow: Stage 1
+
+- **Current heading**: "Stage 1: Receipt interpretation (one vision call per image)"
+- **Proposed heading**: "Stage 1: Ingredient extraction from receipts and photos (one vision call per image)"
+- **Current**: "The product works in model stages run by the app, with a required user confirmation step between receipt interpretation and recipe generation."
+- **Proposed**: "... between ingredient extraction and recipe generation."
+- **Add** after the receipt output list, a "Photo output" list: one vision call per photo with a photo-specific prompt; for each visible food item: `ingredient_name`, `seen_as` (short description with location), `label_text` (readable label text in its original language, if any), `status` (`"food"` or `"unclear"`), `explanation` and up to three `alternatives` for unclear items. Opaque or unlabeled containers are returned as unclear "Unknown container" items. No quantity is ever returned for photos. Non-food objects are left out; people and personal items (mail, ID cards, medication labels, screens) are ignored and their text is never returned. Every unsure item is marked; there is no per-photo limit.
+- **Update**: "Input: up to three receipt images and up to three ingredient photos (at least one image). Receipts are processed first, then photos, one vision call per image, and the results are merged into one list with source labels."
+- **Update**: duplicate flags apply across receipts and photos. An image in the wrong upload area fails for that area and the user is asked to move it. A photo with no recognizable food gets a "clearer photo" message.
+- **Source**: FR-2.1, FR-2.6, FR-2.7, FR-2.12 to FR-2.17
+
+## C-18 Session data and Cloud and Deployment
+
+- **Current**: "The ingredient list, receipt images (in memory only), plans, and conversation ..."
+- **Proposed**: "The ingredient list, receipt images and ingredient photos (in memory only), plans, and conversation ..."
+- **Current**: "Receipt photos and results are not stored after the session ends."
+- **Proposed**: "Receipt images, ingredient photos, and results are not stored after the session ends."
+- **Source**: FR-2.10 (CR-Q9)
+
+## C-19 Testing
+
+- **Add** photo fixtures: 6 photos from team members' own kitchens in `tests/fixtures/photos/` (2 fridge, 2 pantry, 2 counter; at least one with non-English packaging and one with look-alike produce; no people or personal documents in frame), each paired with an expected-ingredients JSON file.
+- **Update** the live test: also runs on photo fixtures and reports, per photo and overall, the percentage of expected ingredients found, the count of wrongly named items, and the number of confirmations; no pass/fail threshold.
+- **Update** test folder name `tests/u2_receipt_intake/` to `tests/u2_ingredient_intake/` if the Units revision renames U2 (CR-Q17).
+- **Source**: NFR-5.8, NFR-5.9, NFR-5.10
+
+## C-20 Do NOT Use
+
+- **Add row**: "Separate image-recognition models or services (YOLO, Google Cloud Vision, AWS Rekognition) | A second model to train, host, or pay for; Claude vision already reads photos | Claude vision with a photo-specific prompt and Pydantic validation"
+- **Update** LangChain row reason: "one vision call per image" instead of "one vision call per receipt".
+- **Update** image-generation row reason: "Generated images of dishes are out of scope" instead of "Food photos are out of scope" (ingredient photos are now in scope as **input**).
+- **Source**: NFR-1.6, Section 5
+
+## C-21 Security Basics
+
+- **Uploads**: "up to three receipt images and up to three ingredient photos per request" instead of "one to three images per request".
+- **Privacy**: add "The photo prompt tells the model to ignore people and non-food personal items (mail, ID cards, medication labels, screens) and never return their text; the photo upload area reminds users to frame only food."
+- **Prompt injection**: add "text visible in photos (package labels)" to the data-not-instructions inputs.
+- **Limits**: add "one vision call per image, at most 6 extraction calls per request, each with at most one validation retry".
+- **Logging**: also allow per-image item and unclear-item counts; never log extracted label text.
+- **Source**: FR-2.16, NFR-2.3, NFR-2.4, NFR-2.6, NFR-3.2
+
+## C-22 Priority note
+
+- **Add** under the intro or LLM workflow: "Ingredient photos are **Should** priority: built right after the receipt flow works, and cut first if time runs short."
+- **Source**: requirements.md Section 6 (CR-CQ4: A)

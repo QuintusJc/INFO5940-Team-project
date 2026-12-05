@@ -267,3 +267,29 @@ C) Mark build order: Generator stories first, then Planner (matches README)
 D) Other (please describe after [Answer]: tag below)
 
 [Answer]: BC
+
+---
+
+## 4. [R2] Revision 2 Plan: Ingredient-Photo Recognition (2026-12-05)
+
+**Basis**: `requirements.md` Revision 2 (approved 2026-12-05). The planning decisions below come from the team's answers to CR-Q13, CR-Q14, CR-Q15, and CR-CQ3 in `requirements/photo-recognition-change-questions.md` and `photo-recognition-clarification-questions.md`, which are recorded in approved `requirements.md` Section 1.3. No new planning questions were needed.
+
+### 4.1 Decisions
+
+| Ref | Decision |
+|---|---|
+| CR-Q13: B | Stay within the 35-story budget: add 2 new stories (upload and recognize photos; resolve unsure photo items) and broaden existing stories for the rest. Total 35 |
+| CR-Q14: A | P2 Omar carries the photo stories: he also buys halal meat and produce at a market with no itemized receipt, so he photographs his fridge |
+| CR-CQ3: C | Journey B (Omar, peanut allergy) starts from one fridge photo instead of a receipt; Journey A stays receipt-only; no new journey |
+| CR-CQ4: A | The 2 new stories are **Should**; photo scenarios added to existing Must stories are marked **(Should)** |
+
+### 4.2 Revision Checklist
+
+- [x] R2.1 Add US-UPL-04 (upload ingredient photos and recognize items; Omar; Should; Demo)
+- [x] R2.2 Add US-REV-04 (resolve unsure photo items; Omar; Should; Demo)
+- [x] R2.3 Broaden existing stories for receipts + photos: US-UPL-01, US-UPL-02, US-UPL-03, US-REV-01, US-REV-02, US-REV-03, US-ERR-01, US-TRU-02, US-TRU-03, US-PLB-03, US-PLN-03
+- [x] R2.4 Update Journey B to start from a fridge photo (peanut butter jar for a roommate recognized in the photo)
+- [x] R2.5 Add photo checks to the manual quality checklist (Section 12)
+- [x] R2.6 Update story index, how-to-read, requirements coverage, persona map, label summary, INVEST check
+- [x] R2.7 Update `personas.md` (Omar background, typical usage, epic map)
+- [x] R2.8 Validate: every new or changed FR / NFR in Revision 2 is covered or listed as not covered by design; total stays at 35

@@ -1,6 +1,8 @@
 # ReceiptChef - Unit of Work Story Map
 
-Each of the 33 stories is assigned to exactly **one primary unit** (where its acceptance criteria are implemented and tested). **Supporting units** provide parts the story needs or extend it.
+**[R2] Revision 2 (2026-12-05)**: 35 stories; US-UPL-04 and US-REV-04 (Should) added to U2 Ingredient Intake; Journey B starts from a fridge photo.
+
+Each of the **[R2]** 35 stories is assigned to exactly **one primary unit** (where its acceptance criteria are implemented and tested). **Supporting units** provide parts the story needs or extend it.
 
 ## 1. Story Assignments
 
@@ -14,10 +16,12 @@ Each of the 33 stories is assigned to exactly **one primary unit** (where its ac
 | US-UPL-01 | Upload one to three receipts | U2 | - | Demo, Generator phase |
 | US-UPL-02 | Extract food items into one list | U2 | U1 (LLM client) | Demo, Generator phase |
 | US-UPL-03 | Clearer photo when an image can't be read | U2 | - | Supporting, Generator phase |
+| US-UPL-04 **[R2]** | Upload ingredient photos and see what I have | U2 (photo part) | U1 (models, LLM client, notices), U3 (prompts file) | Demo, Generator phase, **Should** |
 | US-REV-01 | Understand unclear and unfamiliar items | U2 | - | Demo, Generator phase |
 | US-REV-02 | Edit the ingredient list | U2 | - | Demo, Generator phase |
 | US-REV-03 | Confirm the list before recipes | U2 | U3 (uses confirmed list) | Demo, Generator phase |
-| US-TRU-02 | Privacy of images and receipt data | U2 | U1 (logging, preferences location) | Supporting, Generator phase |
+| US-REV-04 **[R2]** | Resolve unsure items from my fridge photo | U2 (photo part) | - | Demo, Generator phase, **Should** |
+| US-TRU-02 | Privacy of images and receipt data | U2 | U1 (logging, preferences location) | Supporting, Generator phase (**[R2]** photo scenarios Should) |
 | US-GEN-01 | Choose recipe preferences | U3 | - | Demo, Generator phase |
 | US-GEN-02 | Generate a plan that is checked and revised | U3 | U1 (LLM client) | Demo, Generator phase |
 | US-RES-01 | View each dish | U3 | - | Demo, Generator phase |
@@ -43,6 +47,7 @@ Each of the 33 stories is assigned to exactly **one primary unit** (where its ac
 **Cross-unit acceptance notes**:
 - US-PLB-03 Scenario 5 (follow-up and chat keep the allergy) is verified at the **U4 checkpoint**; Scenarios 1-4 and 6 at the U3 checkpoint.
 - US-FUP-09 Scenario 2 (shopping list follows changes) is verified at the **U5 checkpoint**.
+- **[R2]** "(Should)" photo scenarios in US-UPL-02, US-UPL-03, US-REV-02, and US-TRU-02 are verified with U2's photo part; if photo work is cut, they are marked cut and the rest of each story still passes.
 - US-ERR-01 is implemented in U1 (client retry, result status, SessionStore) and re-checked at each later checkpoint for that unit's model calls.
 
 ## 2. Totals per Unit
@@ -50,20 +55,20 @@ Each of the 33 stories is assigned to exactly **one primary unit** (where its ac
 | Unit | Stories | Demo | Supporting |
 |---|---|---|---|
 | U1 Foundation | 5 | 2 | 3 |
-| U2 Receipt Intake | 7 | 5 | 2 |
+| U2 Ingredient Intake **[R2]** | 9 | 7 | 2 |
 | U3 Recipe Engine | 8 | 8 | 0 |
 | U4 Follow-Up | 9 | 6 | 3 |
 | U5 Planner | 4 | 4 | 0 |
-| **Total** | **33** | **25** | **8** |
+| **Total** | **[R2] 35** | **27** | **8** |
 
-All 33 stories are assigned. Story phase labels are consistent: U1-U4 stories are Generator phase; U5 stories are Planner phase.
+All **[R2]** 35 stories are assigned (2 Should, both in U2). Story phase labels are consistent: U1-U4 stories are Generator phase; U5 stories are Planner phase.
 
 ## 3. Journeys to Units
 
 | Journey | Steps | Units needed |
 |---|---|---|
 | A - Generator happy path (Mei) | 1 onboarding; 2-5 upload, review, confirm; 6-7 preferences and results; 8-9 follow-up | U1; U2; U3; U4 |
-| B - Plan B with a peanut allergy (Omar) | 1 onboarding; 2 upload and confirm; 3-5 generate and Plan B; 6 chat refusal; 7 notice | U1; U2; U3; U4; U3 |
+| B - **[R2]** Fridge photo, Plan B, and a peanut allergy (Omar) | 1 onboarding; **[R2]** 2 fridge photo upload; 3 resolve and confirm; 4-6 generate and Plan B; 7 chat refusal; 8 notice | U1; U2 (photo part); U2; U3; U4; U3 |
 | C - Generator to Planner (Mei) | 1 insufficient ingredients; 2 what else to buy; 3-4 handoff and shopping list | U3; U4; U5 |
 | D - Planner from scratch (Lucía) | 1-2 propose dishes; 3 change dish count; 4-5 shopping list and marks | U5 (+U3); U4; U5 |
 

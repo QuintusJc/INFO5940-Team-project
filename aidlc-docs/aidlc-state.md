@@ -4,7 +4,7 @@
 - **Project Name**: ReceiptChef
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T02:05:39Z
-- **Current Stage**: INCEPTION complete - milestone stop before CONSTRUCTION (Q22)
+- **Current Stage**: INCEPTION complete (Revision 2, ingredient-photo recognition, 2026-12-05) - milestone stop before CONSTRUCTION (Q22)
 
 ## Workspace State
 - **Existing Code**: No
@@ -18,6 +18,7 @@
 - `vision.md` - Product vision (features, scope, out-of-scope, open questions)
 - `technical-environment.md` - Tech stack, LLM workflow, testing, security basics
 - `README.md` - Team, rationale, scope, collaboration plan
+- Commit `51ca0e2` (2026-12-05) - vision.md and README.md updated to add ingredient-photo recognition (TA milestone feedback)
 
 ## Code Location Rules
 - **Application Code**: Workspace root (NEVER in aidlc-docs/)
@@ -58,8 +59,16 @@
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
+## Change Request - Ingredient-Photo Recognition (2026-12-05)
+Approved stages being revised (modify, not restart; no Construction artifacts exist):
+- [x] Requirements Analysis revision (approved 2026-12-05)
+- [x] User Stories revision (approved 2026-12-05; 35 stories)
+- [x] Application Design revision (approved 2026-12-05; D-7 to D-11)
+- [x] Units Generation revision (approved 2026-12-05)
+- [x] Workflow Planning re-check (approved 2026-12-05; no stage changes)
+
 ## Current Status
-- **Lifecycle Phase**: INCEPTION (complete)
-- **Current Stage**: Milestone stop after Units Generation
-- **Next Stage**: CONSTRUCTION - U1 Foundation, Functional Design (later session)
-- **Status**: Paused at milestone. Before resuming: record unit owners agreed at the Thursday 2026-11-26 meeting; collect receipt fixtures before U2; team writes dietary_terms.json after U3 Functional Design
+- **Lifecycle Phase**: INCEPTION (complete, Revision 2)
+- **Current Stage**: Milestone stop after Units Generation revision
+- **Next Stage**: CONSTRUCTION - U1 Foundation (owner Shuyi), Functional Design (later session, not started; planned 2026-12-06)
+- **Status**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

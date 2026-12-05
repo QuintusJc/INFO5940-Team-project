@@ -1,5 +1,7 @@
 # ReceiptChef - Component Dependencies
 
+**[R2] Revision 2 (2026-12-05)**: dependencies unchanged in shape; the extraction service is renamed, Journey A shows both upload areas (receipts only in the demo), and Journey B starts from a fridge photo (CR-CQ3: C). Changed text marked **[R2]**.
+
 ## 1. Layer Dependencies
 
 ```mermaid
@@ -42,7 +44,7 @@ Rows depend on columns ("X" = direct dependency).
 | Planner page | X | | | X | X | | X | | | | | | |
 | Widgets | | | | | | | X | | | | | | |
 | SessionStore | | | | | | | X | | | | | | |
-| ReceiptExtractionService | | | | | | X | X | | X | | | | X |
+| IngredientExtractionService **[R2]** | | | | | | X | X | | X | | | | X |
 | RecipePipeline | | | | | | X | X | | X | | | | X |
 | FollowUpService | | | X | | | X | X | | X | | | | X |
 | PlannerService | | | X | | | | X | | | | | | |
@@ -86,7 +88,7 @@ sequenceDiagram
     IP-->>G: PrepareResult x3
     G->>S: set_images
     U->>G: Extract ingredients
-    G->>ES: extract(images)
+    G->>ES: extract(receipts, photos=[])
     loop each image in order
         ES->>L: vision_json
         L-->>ES: LLMResponse
@@ -103,9 +105,39 @@ sequenceDiagram
     G->>S: push_result
 ```
 
-**Text alternative**: the page prepares each image, stores them, and calls the extraction service, which makes one vision call per image in order. The user edits and confirms the list; the page calls the pipeline, which generates, calculates, checks, and returns an `ok` result that is stored in the session.
+**Text alternative**: the page prepares each image, stores them, and calls the extraction service (**[R2]** with an empty photo list in this receipt-only journey), which makes one vision call per image in order. The user edits and confirms the list; the page calls the pipeline, which generates, calculates, checks, and returns an `ok` result that is stored in the session.
 
-### Journey B - Plan B with a peanut allergy
+### Journey B - Fridge photo, Plan B, and a peanut allergy [R2]
+
+**[R2] Intake (new first part, CR-CQ3: C)**:
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant G as Generator page
+    participant IP as image_prep
+    participant ES as ExtractionService
+    participant L as LLMClient
+    participant IG as ingredients domain
+
+    U->>G: Upload 1 fridge photo in the photo area
+    G->>IP: prepare_image
+    IP-->>G: PrepareResult ok
+    U->>G: Extract ingredients
+    G->>ES: extract(receipts=[], photos=[photo])
+    ES->>L: vision_json with photo prompt
+    L-->>ES: items incl. unclear greens with alternatives, Unknown container, peanut butter
+    ES->>IG: merge_extractions
+    IG-->>ES: rows with source Photo 1
+    ES-->>G: ExtractionResult
+    U->>G: Pick bok choy, remove container, confirm
+    G->>IG: resolve_unclear then to_confirmed
+    IG-->>G: ConfirmedIngredientList incl. peanut butter
+```
+
+**Text alternative**: Omar uploads one fridge photo. The service reads it with the photo prompt; the result includes an unclear leafy green with alternatives, an "Unknown container", and a jar of peanut butter. He picks "bok choy", removes the container, and confirms. Peanut butter stays on the confirmed list; the dietary check later keeps it out of every dish. If photo work is cut, this part is replaced by one receipt in the receipt area.
+
+**Plan B and chat (unchanged)**:
 
 ```mermaid
 sequenceDiagram
@@ -158,8 +190,8 @@ sequenceDiagram
 | Epic | Main components |
 |---|---|
 | ONB | C-01, C-02, C-05, C-07, C-24, C-18 |
-| UPL | C-03, C-07, C-08, C-15, C-23 |
-| REV | C-03, C-06, C-07, C-15 |
+| UPL | C-03, C-07, C-08, C-12, C-13, C-15, C-23 (**[R2]** incl. UPL-04) |
+| REV | C-03, C-06, C-07, C-15 (**[R2]** incl. REV-04) |
 | GEN | C-06, C-09, C-12, C-16, C-17, C-18, C-19, C-25 |
 | RES | C-06, C-16 |
 | PLB | C-06, C-09, C-17, C-18 |
@@ -168,4 +200,4 @@ sequenceDiagram
 | ERR | C-22, C-07, C-06 |
 | TRU | C-01, C-21, C-23, C-26, C-06, C-12 |
 
-All 33 stories map to at least one component.
+All **[R2]** 35 stories map to at least one component.

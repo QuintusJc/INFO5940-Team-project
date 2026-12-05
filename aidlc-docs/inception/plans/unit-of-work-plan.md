@@ -212,3 +212,20 @@ D) Other (please describe after [Answer]: tag below)
 | Bundled data (Q5 C, Follow-Up 2 A) | AI drafts `data/reference_recipes.json` in U3 Code Generation for team review. The team hand-writes `data/dietary_terms.json` after U3 Functional Design defines its format; **no placeholder file is used**; Code Generation for the dietary check waits until the team's file is written and reviewed |
 | Integration (Q6 A) | After each unit, run the journey steps it enables with `FakeLLMClient`, plus one manual run with the real API |
 | Receipt fixtures (Q7 A) | Each team member collects and blurs 1-2 receipts and writes the expected-ingredients JSON for them, before U2 Construction begins |
+
+---
+
+## 6. [R2] Revision 2: Ingredient-Photo Recognition (2026-12-05)
+
+**Basis**: requirements, stories, execution plan, and application design Revision 2 (all approved 2026-12-05). Unit questions were asked and answered in the change-request round: CR-Q17 A (U2 renamed Ingredient Intake and owns photos), CR-Q18 A (schedule re-planned from 2026-12-05; photo parts of U2 cut first), CR-Q19 A / CR-CQ2 A (owners: U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu), CR-CQ1 (6 photo fixtures; collector still to be named), CR-CQ4 A (photo work is Should).
+
+### 6.1 Revision Checklist
+
+- [x] R2.1 Rename U2 to Ingredient Intake; add photo components, build order (receipt part, then photo part), cut point, prerequisites, definition of done
+- [x] R2.2 Record owners in the unit summary; clear the owners gate
+- [x] R2.3 Add US-UPL-04 and US-REV-04 to U2; totals 35 (U2: 9)
+- [x] R2.4 Update integration checkpoints and journey-to-unit map for the renumbered Journey B (8 steps, starts from a fridge photo)
+- [x] R2.5 Re-plan schedule from 2026-12-06 with U4 and U5 in parallel; U5 -> U4 dependency becomes integration-only; update build-sequence diagram (Mermaid checked: quoted labels, dotted links) and text alternative
+- [x] R2.6 Add photo-fixture gate (collector open) and photo cut-decision gate
+- [x] R2.7 Update file ownership (prompts, notices, shopping.py with parallel U4 / U5) and test folders (`u2_ingredient_intake/`, `fixtures/photos/`)
+- [x] R2.8 Validate: every story assigned to exactly one unit; no dependency cycles; all components still owned
