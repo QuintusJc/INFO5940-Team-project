@@ -4,7 +4,7 @@
 - **Project Name**: ReceiptChef
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T02:05:39Z
-- **Current Stage**: INCEPTION complete - milestone stop before CONSTRUCTION (Q22)
+- **Current Stage**: INCEPTION revision in progress - ingredient-photo recognition change request (2026-12-05)
 
 ## Workspace State
 - **Existing Code**: No
@@ -18,6 +18,7 @@
 - `vision.md` - Product vision (features, scope, out-of-scope, open questions)
 - `technical-environment.md` - Tech stack, LLM workflow, testing, security basics
 - `README.md` - Team, rationale, scope, collaboration plan
+- Commit `51ca0e2` (2026-12-05) - vision.md and README.md updated to add ingredient-photo recognition (TA milestone feedback)
 
 ## Code Location Rules
 - **Application Code**: Workspace root (NEVER in aidlc-docs/)
@@ -58,8 +59,16 @@
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
+## Change Request - Ingredient-Photo Recognition (2026-12-05)
+Approved stages being revised (modify, not restart; no Construction artifacts exist):
+- [ ] Requirements Analysis revision - 19 answers received; awaiting clarification answers in `inception/requirements/photo-recognition-clarification-questions.md`
+- [ ] User Stories revision
+- [ ] Application Design revision
+- [ ] Units Generation revision
+- Workflow Planning: re-checked after the revisions (no stage changes expected)
+
 ## Current Status
-- **Lifecycle Phase**: INCEPTION (complete)
-- **Current Stage**: Milestone stop after Units Generation
-- **Next Stage**: CONSTRUCTION - U1 Foundation, Functional Design (later session)
+- **Lifecycle Phase**: INCEPTION (revision in progress)
+- **Current Stage**: Change request - Requirements Analysis revision, clarification gate (round 1)
+- **Next Stage**: Revise requirements, stories, application design, units; then CONSTRUCTION - U1 Foundation, Functional Design (later session, not started)
 - **Status**: Paused at milestone. Before resuming: record unit owners agreed at the Thursday 2026-11-26 meeting; collect receipt fixtures before U2; team writes dietary_terms.json after U3 Functional Design

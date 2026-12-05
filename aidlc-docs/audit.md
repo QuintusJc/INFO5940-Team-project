@@ -242,3 +242,24 @@
 **Context**: INCEPTION complete - post-milestone document update (Q6 C follow-through); no stage change
 
 ---
+## Change Request - Ingredient-Photo Recognition (Inception Revision)
+**Timestamp**: 2026-12-05T19:25:05Z
+**User Input**: "Using AI-DLC: our team updated vision.md and README.md based on TA milestone feedback to add ingredient-photo recognition (fridge, pantry, or counter photos feeding the same editable ingredient list as receipts). Do not start Construction yet. Please update requirements.md, stories.md, the application design, and the units of work to match, asking us questions where needed, and log everything in audit.md."
+**AI Response**: "Resumed existing project (aidlc-state.md: INCEPTION complete, milestone stop before CONSTRUCTION). Welcome message not re-shown (shown once at workflow start); session-continuity welcome-back prompt skipped because the request states the next step. Loaded common rules (session-continuity, question-format-guide, content-validation, workflow-changes) and inception/requirements-analysis.md. Read commit 51ca0e2 diff of vision.md and README.md, requirements.md, components.md, component-methods.md, stories.md (UPL / REV epics and index), unit-of-work.md, and technical-environment.md (photo-related lines). Classified as workflow-changes.md type 4 (change to completed stages), low-to-medium impact: modify existing artifacts rather than restart, because no Construction artifacts or code exist. Impact assessment: requirements.md (FR-2, FR-3, NFR-2, NFR-3, NFR-5, Section 5 out of scope, key decisions, traceability); stories.md (UPL / REV epics, journeys, QC checklist, coverage, possibly personas); application design (Generator upload section, extraction service, prompts, models ReceiptItem / IngredientRow / ImageExtraction, image prep, test fixtures); units of work (U2 scope, story map, fixture gate, schedule). Also found: technical-environment.md still describes receipts only (not in the requested list; asked as Q12); unit schedule dates already passed and owners still unrecorded (asked as Q18-Q19). Created aidlc-docs/inception/requirements/photo-recognition-change-questions.md with 19 questions (Part A Requirements Q1-Q12, Part B Stories Q13-Q15, Part C Design Q16, Part D Units Q17-Q19), listing the points already settled by vision.md / README.md so they are not re-asked. No artifacts modified yet. Construction not started."
+**Context**: INCEPTION change request - Requirements Analysis revision, Step 6 gate (awaiting answers)
+
+---
+## Change Request - Answers Received (Clarification Needed)
+**Timestamp**: 2026-12-05T19:39:23Z
+**User Input**: "We have answered all 19 questions in photo-recognition-change-questions.md. Please check them for gaps and continue."
+**AI Response**: "Read photo-recognition-change-questions.md. Answers: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 C, Q11 A, Q12 A, Q13 B, Q14 A, Q15 B, Q16 A, Q17 A, Q18 A, Q19 A. Answer analysis found 2 gaps and 2 ambiguities. Gaps: Q10 answered C (Other) with no description; Q19 answered A (owners listed below) with no names. Ambiguity 1: Q14 A assigns photo stories to P2 Omar (no-receipt market shopper), but Q15 B adds the fridge photo to Journey A, which uses P1 Mei, so Omar's no-receipt case appears in no journey. Ambiguity 2: Q18 A makes photo work the first thing cut, while updated vision.md / README.md list ingredient photos as MVP scope and requirements.md defaults every FR to Must. Created aidlc-docs/inception/requirements/photo-recognition-clarification-questions.md with 4 questions. No artifacts modified yet. Construction not started."
+**Context**: INCEPTION change request - Requirements Analysis revision, Step 6 gate (clarification round 1)
+
+---
+## Repository - Commit and Push Request
+**Timestamp**: 2026-12-05T19:46:28Z
+**User Input**: "please commit and push all current changes to the repository"
+**AI Response**: "Committed the change-request work so far (audit.md, aidlc-state.md, photo-recognition-change-questions.md with the team's 19 answers, photo-recognition-clarification-questions.md) on a new branch and pushed it, since the current branch was main. Clarification answers still pending; no artifacts revised; Construction not started."
+**Context**: INCEPTION change request - clarification gate (round 1); no stage change
+
+---
