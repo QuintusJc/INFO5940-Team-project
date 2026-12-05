@@ -8,10 +8,10 @@ We want to help students explore more meal options, make better use of groceries
 
 ReceiptChef will offer two main features in the same app:
 
-- **Generator:** Upload grocery receipts to find out what to cook with available ingredients.
+- **Generator:** Upload grocery receipts or photos of the ingredients you have to find out what to cook with them.
 - **Planner:** Describe what you want to eat and get a shopping list for the suggested recipes.
 
-The product will use the Anthropic Claude API with `claude-sonnet-5-5` to interpret receipts, generate recipes, estimate calories, and answer follow-up questions. The MVP will run as a local web application.
+The product will use the Anthropic Claude API with `claude-sonnet-5-5` to interpret receipts, recognize ingredients in photos, generate recipes, estimate calories, and answer follow-up questions. The MVP will run as a local web application.
 
 ## 2. MVP Features in Scope
 
@@ -23,9 +23,14 @@ The app will save these preferences and use them in later recipe suggestions and
 
 These preferences will apply to both Generator and Planner, including alternative suggestions. The app will not automatically ignore an allergy or dietary restriction to meet a time, calorie, or dish-count preference.
 
-### 2.2 Generator: Grocery Receipts to Recipes
+### 2.2 Generator: Grocery Receipts and Ingredient Photos to Recipes
 
-Users can upload up to three English-language grocery receipt images in one request. The model will identify food items and turn receipt entries into understandable ingredient names.
+Users can start Generator with grocery receipts, ingredient photos, or both.
+
+- **Receipts:** Users can upload up to three English-language grocery receipt images in one request. The model will identify food items and turn receipt entries into understandable ingredient names.
+- **Ingredient photos:** Users can upload up to three photos of ingredients they already have, such as a fridge shelf, a pantry shelf, or groceries laid out on a counter. The model will name the visible food items, including unlabeled produce and packaged foods whose labels are not in English. This covers groceries bought at markets that do not give itemized receipts and food bought earlier that is not on any recent receipt.
+
+Photo recognition will name ingredients but will not estimate the amount left. Items the model is unsure about, such as a partly hidden container or a vegetable that could be one of several kinds, will be marked for the user to confirm, together with the model's best guess.
 
 The app will show a combined ingredient list before generating recipes. Users can:
 
@@ -34,7 +39,7 @@ The app will show a combined ingredient list before generating recipes. Users ca
 - Add ingredients and pantry staples they already have.
 - Review repeated or unclear entries.
 
-Unclear items will be presented for confirmation rather than silently treated as correct. If an image cannot be read, the app will ask for a clearer upload.
+The list will show whether each item came from a receipt or a photo. Unclear items will be presented for confirmation rather than silently treated as correct. If an image cannot be read or shows no food, the app will ask for a clearer upload.
 
 Recipes will be based on the confirmed ingredient list. The app will not assume that everything on a receipt is still available or that the purchased quantity is the amount remaining.
 
@@ -129,9 +134,11 @@ Users can also move from Generator to Planner when they decide to buy ingredient
 
 The MVP will not include:
 
-- Food-photo recognition.
+- Recognition of cooked or finished dishes.
+- Generated images of recipes or dishes.
+- Estimating ingredient quantities from photos.
 - Non-English receipt support.
-- More than three receipt images in one request.
+- More than three receipt images or more than three ingredient photos in one request.
 - More than three dishes in one plan.
 - Inputs for the number of people or servings.
 - Nutrition database integration or precise nutrition analysis.
@@ -150,4 +157,5 @@ The main product flow is defined above. We will resolve the following details th
 - How should the app present unfamiliar abbreviations or products that need user confirmation?
 - When a recipe depends on the amount of an ingredient available, how should the app ask the user to clarify it?
 - How long should dietary preferences be stored, and how can users clear them?
-- How should receipt images be handled after the ingredients have been extracted?
+- How should receipt images and ingredient photos be handled after the ingredients have been extracted?
+- Which kinds of ingredient photos (fridge, pantry, counter) should we prioritize for testing, and how many confirmations per photo are acceptable before the step feels slow?
