@@ -3,6 +3,7 @@
 **Stage**: INCEPTION - Workflow Planning
 **Date**: 2026-11-24
 **Inputs**: `requirements.md` (approved), `stories.md` and `personas.md` (approved), `aidlc-state.md`
+**Revision 2 (2026-12-05)**: re-checked after the ingredient-photo recognition change (requirements Revision 2 and stories Revision 2, both approved). Stage list unchanged; timeline, quality gates, and risk updated. See Section "Revision 2 Re-check" at the end. Changed text marked **[R2]**.
 
 ---
 
@@ -137,8 +138,8 @@ flowchart TD
 
 - **Total stages**: 14 (11 completed or to execute; 2 skipped: Reverse Engineering, Infrastructure Design; 1 placeholder: Operations)
 - **Remaining stages this milestone**: Application Design, Units Generation (target: complete by 2026-11-26, before the next team meeting)
-- **Construction (later session)**: about 2026-11-27 to 2026-12-12, Generator-phase units first, then Planner-phase units
-- **Build and Test**: about 2026-12-12 to 2026-12-15
+- ~~**Construction (later session)**: about 2026-11-27 to 2026-12-12~~ **[R2]** Not started as planned. Re-planned in Revision 2 (CR-Q18: A): about 2026-12-06 to 2026-12-13, Generator-phase units first, then Planner-phase units; exact unit windows in `unit-of-work.md`
+- **Build and Test**: about ~~2026-12-12~~ **[R2]** 2026-12-14 to 2026-12-15
 - **Final deadline**: 2026-12-16
 
 These dates are estimates based on the December 16 deadline and the team's Tuesday / Thursday meetings.
@@ -147,16 +148,17 @@ These dates are estimates based on the December 16 deadline and the team's Tuesd
 
 ## Success Criteria
 
-- **Primary goal**: A local Streamlit app where international students turn receipts into checked recipe plans (Generator) and meal ideas into combined shopping lists (Planner), with dietary preferences never relaxed.
+- **Primary goal**: A local Streamlit app where international students turn receipts **[R2]** and ingredient photos into checked recipe plans (Generator) and meal ideas into combined shopping lists (Planner), with dietary preferences never relaxed.
 - **Key deliverables**:
   - This milestone: approved requirements, user stories, execution plan, application design, and units of work
   - Final: working app in `src/receiptchef/`, tests in `tests/`, `data/reference_recipes.json`, build and test instructions
 - **Quality gates**:
-  - All 33 stories' acceptance criteria pass (automated where possible; manual for UI flows)
+  - All **[R2]** 35 stories' acceptance criteria pass (the 2 Should stories and Should scenarios only if photo work is not cut) (automated where possible; manual for UI flows)
   - Journeys A-D run end to end as demo scripts
   - At least 80% line coverage (excluding UI), ruff and mypy clean
   - PBT for round-trips and invariants with Hypothesis, seeds logged
-  - Manual quality checklist (QC-1 to QC-13) recorded for the fixture receipts
+  - Manual quality checklist (QC-1 to **[R2]** QC-16) recorded for the fixture receipts and the 6 fixture photos
+  - **[R2]** Live photo report (found %, wrongly named count, confirmations per photo) recorded, no threshold
   - No real API calls in unit tests
 
 ---
@@ -168,3 +170,22 @@ These dates are estimates based on the December 16 deadline and the team's Tuesd
 | Security Baseline | Disabled | Skipped (Q23) |
 | Resiliency Baseline | Disabled | Skipped (Q24) |
 | Property-Based Testing (Partial) | No rules apply at this stage (N/A) | Plan schedules PBT-09 in NFR Requirements, PBT-02 / 03 / 07 / 08 in Code Generation, and PBT-08 in Build and Test |
+
+---
+
+## [R2] Revision 2 Re-check (2026-12-05)
+
+**Trigger**: ingredient-photo recognition added (TA feedback; requirements Revision 2 and stories Revision 2 approved).
+
+| Item | Result |
+|---|---|
+| Stages to execute | **Unchanged**: Application Design (revise), Units Generation (revise), then per unit: Functional Design, NFR Requirements (minimal), NFR Design (minimal), Code Generation; Build and Test |
+| Stages to skip | **Unchanged**: Reverse Engineering (greenfield; no code exists yet), Infrastructure Design (still local-only; Claude vision is the same Anthropic API, no new service) |
+| Milestone stop | **Unchanged** (Q22): stop after the Units Generation revision is approved; Construction in a later session |
+| Change impact | Generator intake only: upload UI, extraction service and prompts, extracted-item model, review table, image prep (shared), tests and fixtures. Recipe pipeline, follow-up, and Planner are unaffected because they use the confirmed list regardless of its source |
+| Risk | Still **Medium**. New risk: photo recognition accuracy is unknown until the live photo report (NFR-5.10). Mitigation: photo work is Should and cut first (CR-CQ4: A); the receipt-only flow and Journey B fallback stay complete on their own |
+| Timeline | 11 days to the 2026-12-16 deadline and Construction not started; windows re-planned in the Units revision (CR-Q18: A) |
+| Testing | Adds 6 photo fixtures, photo live report, QC-14 to QC-16, new PBT candidate properties (NFR-6.3) |
+| Extensions | Security Baseline and Resiliency Baseline disabled (skipped). PBT Partial: N/A at this stage |
+
+**Text alternative of the updated flow** (the Mermaid diagram above is unchanged in shape): Workspace Detection (completed) -> Reverse Engineering (skipped) -> Requirements Analysis (completed; Revision 2 approved) -> User Stories (completed; Revision 2 approved) -> Workflow Planning (Revision 2 re-check) -> Application Design (revise) -> Units Generation (revise) -> **milestone stop** -> later session: Functional Design, NFR Requirements, NFR Design (per unit), Infrastructure Design (skip), Code Generation and Build and Test -> Operations (placeholder).

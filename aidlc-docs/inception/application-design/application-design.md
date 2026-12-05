@@ -1,16 +1,17 @@
 # ReceiptChef - Application Design (Consolidated)
 
 **Stage**: INCEPTION - Application Design
-**Date**: 2026-11-24
-**Answers used**: Q1 B (layered packages), Q2 A (multipage UI), Q3 A (typed SessionStore), Q4 A (`prompts.py`), Q5 A (one shared RecipePipeline), Q6 A (one vision call per image, sequential), Q7 A (fixed button routing; chat returns answer or plan change), Q8 A (term list plus model tags), Q9 A (store units from the model during generation), Q10 B (`.receiptchef/preferences.json` in the project folder, git-ignored), Q11 B (result objects), Q12 A (`LLMClient` protocol with `FakeLLMClient`)
+**Date**: 2026-11-24; **[R2]** Revision 2 2026-12-05 (ingredient-photo recognition)
+**Answers used**: **[R2]** CR-Q16 A (one IngredientExtractionService, separate photo prompt, shared `ExtractedItem` with `source_kind`); Q1 B (layered packages), Q2 A (multipage UI), Q3 A (typed SessionStore), Q4 A (`prompts.py`), Q5 A (one shared RecipePipeline), Q6 A (one vision call per image, sequential), Q7 A (fixed button routing; chat returns answer or plan change), Q8 A (term list plus model tags), Q9 A (store units from the model during generation), Q10 B (`.receiptchef/preferences.json` in the project folder, git-ignored), Q11 B (result objects), Q12 A (`LLMClient` protocol with `FakeLLMClient`)
 
 This document combines the four design artifacts in this folder. Detailed business rules are decided per unit in Functional Design (Construction).
 
 ## Summary
 
 - **26 components** in four layers (UI, services, domain, infrastructure) plus 2 test-support components.
-- **4 services**: ReceiptExtractionService, RecipePipeline (shared by Generator, Planner, Plan B, and follow-ups), FollowUpService, PlannerService.
+- **4 services**: **[R2]** IngredientExtractionService (receipts and ingredient photos; was ReceiptExtractionService), RecipePipeline (shared by Generator, Planner, Plan B, and follow-ups), FollowUpService, PlannerService.
 - **Key design decision D-1**: Plan B uses the result of the last allowed generation call (no extra call). The "Changes from your request" list is computed by the Python checker, and dietary problems can never become a change; if they remain, no plan is shown.
+- **[R2] Revision 2**: photo recognition added inside the existing components (no new component): two upload areas, `photo_extraction_prompt`, `ExtractedItem` (D-9), new image statuses `wrong_area` / `no_food` (D-7), progress callback (D-8), images kept by kind (D-10), class rename only (D-11).
 - **Dependencies** flow one way: UI -> services -> domain, with infrastructure used by UI and services; the domain layer has no I/O.
 
 ## Extension Compliance
@@ -27,6 +28,7 @@ This document combines the four design artifacts in this folder. Detailed busine
 # Part: Components
 
 **Sources**: `application-design-plan.md` answers (Q1 B, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 B, Q11 B, Q12 A), `requirements.md`, `stories.md`
+**[R2] Revision 2 (2026-12-05)**: ingredient-photo recognition (requirements and stories Revision 2; CR-Q16: A). Component count unchanged (26 + 2 test support); C-08 renamed `IngredientExtractionService`. Changed text marked **[R2]**; new decisions D-7 to D-11 in Section 3.
 
 ### 1. Package Layout (Q1: B - Layered)
 
@@ -48,7 +50,7 @@ src/receiptchef/
 |   |   +-- notices.py
 |   +-- session.py            # SessionStore (Q3: A)
 +-- services/                 # Layer 2: orchestration, no Streamlit imports
-|   +-- extraction_service.py
+|   +-- extraction_service.py # [R2] IngredientExtractionService (receipts and photos)
 |   +-- recipe_pipeline.py
 |   +-- followup_service.py
 |   +-- planner_service.py
@@ -56,7 +58,7 @@ src/receiptchef/
 +-- domain/                   # Layer 3: models and pure functions, no I/O
 |   +-- models.py
 |   +-- results.py            # Result objects (Q11: B)
-|   +-- ingredients.py        # merge, duplicate flags
+|   +-- ingredients.py        # merge, duplicate flags, [R2] source labels, unclear resolution
 |   +-- calories.py
 |   +-- checks.py
 |   +-- dietary.py
@@ -78,6 +80,7 @@ tests/
 +-- fakes/fake_llm_client.py  # FakeLLMClient with recorded responses
 +-- strategies.py             # Hypothesis domain generators (PBT-07)
 +-- fixtures/receipts/ ...
++-- fixtures/photos/ ...       # [R2] 6 photos + expected-ingredients JSON (NFR-5.9)
 
 .receiptchef/preferences.json # Q10: B, created at runtime, listed in .gitignore
 ```
@@ -94,29 +97,29 @@ tests/
 |---|---|---|---|---|---|
 | C-01 | App shell (`app.py`) | Entry point and navigation | Load settings; show setup message if API key missing; route to onboarding on first launch; register pages with `st.navigation` (Q2: A); build services once per session | Streamlit entry point | TRU-01, ONB-01 |
 | C-02 | Onboarding page | First-launch explanation and dietary form | Show intro, checklist, free text (200 chars), "I have none", "Skip" | Page function | ONB-01 |
-| C-03 | Generator page | Receipt-to-recipe flow | Upload, extract, review table, confirm, preferences, show plan / Plan B, follow-up panel, handoff to Planner | Page function | UPL, REV, GEN, RES, PLB, FUP |
+| C-03 | Generator page | Receipts / photos to recipes | **[R2]** Two upload areas (Receipts, Ingredient photos; up to 3 each, at least 1 image in total), photo framing reminder, extract with per-image progress, review table, confirm, preferences, show plan / Plan B, follow-up panel, handoff to Planner | Page function | UPL, REV, GEN, RES, PLB, FUP |
 | C-04 | Planner page | Description-to-shopping-list flow | Description (500 chars), preferences, plan, follow-up panel, shopping list with "already have" | Page function | PLN, FUP |
 | C-05 | Settings page | Manage preferences | View, edit, clear; notice when current plan used old preferences | Page function | ONB-03 |
-| C-06 | UI widgets | Reusable display and input pieces | Ingredient table (highlights, "On receipt" column, limits), preference form, plan view (cards, totals, labels), follow-up panel (buttons with structured inputs, chat), shopping list view, notices | Render functions taking domain objects | REV, GEN-01, RES, PLB, FUP, PLN, TRU-03 |
-| C-07 | SessionStore | Typed access to session data (Q3: A) | Hold images (in memory), extraction results, confirmed list, recipe preferences, current plan and plan history, conversation, planner state; no raw `st.session_state` keys in pages | Class with typed getters / setters | UPL-03, FUP-06, FUP-08, ERR-01 |
+| C-06 | UI widgets | Reusable display and input pieces | Ingredient table (highlights, "On receipt" column, limits; **[R2]** Source column, original-text column showing raw receipt text or photo "seen as" + label text, alternative-name picker, "Unknown container" rows that can only be named or removed), preference form, plan view (cards, totals, labels), follow-up panel (buttons with structured inputs, chat), shopping list view, notices (**[R2]** plus photo framing reminder) | Render functions taking domain objects | REV, GEN-01, RES, PLB, FUP, PLN, TRU-03, **[R2]** UPL-04, REV-04 |
+| C-07 | SessionStore | Typed access to session data (Q3: A) | Hold images (in memory; **[R2]** receipts and photos kept separately by kind), extraction results, confirmed list, recipe preferences, current plan and plan history, conversation, planner state; no raw `st.session_state` keys in pages | Class with typed getters / setters | UPL-03, FUP-06, FUP-08, ERR-01 |
 
 #### Layer 2 - Services
 
 | ID | Component | Purpose | Responsibilities | Interface | Stories |
 |---|---|---|---|---|---|
-| C-08 | ReceiptExtractionService | Turn images into one ingredient list | One vision call per image, sequentially (Q6: A); schema validation with one retry (FR-2.8); per-image status; merge and duplicate flags via domain | `extract(...) -> ExtractionResult` | UPL-02, UPL-03, REV-01, TRU-02 |
+| C-08 | **[R2]** IngredientExtractionService (was ReceiptExtractionService) | Turn receipt images and ingredient photos into one ingredient list (CR-Q16: A) | One vision call per image, sequentially (Q6: A), receipts first then photos (A-9); receipt prompt or photo prompt by upload area; schema validation with one retry per image (FR-2.8); per-image status including wrong area and no food; progress callback; merge, source labels, and duplicate flags via domain | `extract(...) -> ExtractionResult` | UPL-02, UPL-03, **[R2]** UPL-04, REV-01, REV-04, TRU-02 |
 | C-09 | RecipePipeline | Shared generate-check-revise loop (Q5: A) | Reference lookup, prompt build, generate, calculate, check, revise (max 2), Plan B / no-safe-plan / insufficient outcomes | `run(PlanRequest) -> PipelineResult` | GEN-02, PLB-01 to 03, FUP-09, PLN-01 |
 | C-10 | FollowUpService | Buttons and chat (Q7: A) | Route fixed buttons to explain-only or plan-change; chat call returns `answer` or `plan_change`; plan changes go through RecipePipeline; local computation for "what else to buy" | `handle_action(...)`, `handle_chat(...)` | FUP-01 to 09, PLB-03 |
 | C-11 | PlannerService | Planner entry and handoff | Build Planner requests for RecipePipeline; build shopping list; Generator-to-Planner handoff without a new model call | `propose(...)`, `shopping_list(...)`, `from_generator(...)` | PLN-01 to 04 |
-| C-12 | Prompts (`prompts.py`) | All prompt text in one place (Q4: A) | One function per prompt; user and receipt text placed in clearly delimited data sections (NFR-2.4) | Pure functions returning prompt parts | GEN-02, FUP-08, TRU-03 |
+| C-12 | Prompts (`prompts.py`) | All prompt text in one place (Q4: A) | One function per prompt; user and receipt text placed in clearly delimited data sections (NFR-2.4); **[R2]** separate `receipt_extraction_prompt` and `photo_extraction_prompt` (photo rules: name visible food only, no quantities, up to 3 alternatives, "Unknown container", ignore people and personal items, label text is data) | Pure functions returning prompt parts | GEN-02, FUP-08, TRU-03, **[R2]** UPL-04 |
 
 #### Layer 3 - Domain
 
 | ID | Component | Purpose | Responsibilities | Interface | Stories |
 |---|---|---|---|---|---|
-| C-13 | Models (`models.py`) | All structured data (Pydantic v2) | Field limits (60 chars, 60 items, 200 / 500 chars) enforced by validators | Pydantic classes | All |
+| C-13 | Models (`models.py`) | All structured data (Pydantic v2) | Field limits (60 chars, 60 items, 200 / 500 chars) enforced by validators; **[R2]** `ExtractedItem` replaces `ReceiptItem` (CR-Q16: A) with validators: photo items have no quantity, status food or unclear only, at most 3 alternatives | Pydantic classes | All |
 | C-14 | Results (`results.py`) | Outcome objects (Q11: B) | `ExtractionResult`, `PipelineResult`, `FollowUpResult`, `LLMResponse`, `PreferencesLoadResult`, `PrepareResult` with status enums | Pydantic classes | ERR-01, PLB |
-| C-15 | Ingredient merge (`ingredients.py`) | Combine receipts | Merge per-image items, drop non_food, flag duplicates, apply user edits | Pure functions | UPL-02, REV-02, REV-03 |
+| C-15 | Ingredient merge (`ingredients.py`) | Combine receipts **[R2]** and photos | Merge per-image items, drop non_food, flag duplicates (**[R2]** within and across receipts and photos, CR-Q7), set source labels, resolve unclear rows (keep, rename, pick alternative, remove), apply user edits, block confirmation over 60 rows (A-7) | Pure functions | UPL-02, REV-02, REV-03, **[R2]** REV-04 |
 | C-16 | Calorie calculator (`calories.py`) | Arithmetic in Python | Per-dish and plan totals from per-ingredient estimates; reject impossible values; whole-number display | Pure functions | GEN-02, RES-01, RES-02 |
 | C-17 | Constraint checker (`checks.py`) | Plan checks | Time, per-dish calories, cuisine, dish count, dietary (via C-18), unconfirmed ingredients; produce `CheckProblem` list and the "changes from request" list for Plan B | Pure functions | GEN-02, PLB-01, PLB-03 |
 | C-18 | Dietary rules (`dietary.py`) | Dietary conflict detection (Q8: A) | Match ingredient names against `dietary_terms.json`; combine with model allergen tags; conflict from either source fails | Pure functions | ONB-02, PLB-03, PLN-01 |
@@ -129,17 +132,17 @@ tests/
 |---|---|---|---|---|---|
 | C-21 | Config (`config.py`) | Settings from environment | Load `.env`; `ANTHROPIC_API_KEY` (optional at load, reported missing), `RECEIPTCHEF_MODEL`, preferences path | `load_settings() -> Settings` | TRU-01 |
 | C-22 | LLM client (`llm_client.py`) | Only place that calls Anthropic (NFR-1.4, Q12: A) | `LLMClient` protocol; `AnthropicLLMClient` with one automatic retry on API failure, 4,000 output-token cap, JSON parsing and Pydantic validation | Protocol + class | All model stories, ERR-01 |
-| C-23 | Image preparation (`image_prep.py`) | Safe images | Validate type and size, resize to 1568 px, strip EXIF, keep in memory | `prepare_image(...) -> PrepareResult` | UPL-01, TRU-02 |
+| C-23 | Image preparation (`image_prep.py`) | Safe images | Validate type and size, resize to 1568 px, strip EXIF, keep in memory (**[R2]** same for receipts and photos) | `prepare_image(...) -> PrepareResult` | UPL-01, **[R2]** UPL-04, TRU-02 |
 | C-24 | Preferences store (`preferences_store.py`) | Local JSON file (Q10: B) | Read / write / delete `.receiptchef/preferences.json` in the project folder; report missing or corrupt | Class | ONB-01 to 03 |
 | C-25 | Data loader (`data_loader.py`) | Bundled data | Load and validate `reference_recipes.json` and `dietary_terms.json` once | Functions | GEN-02, PLB-03 |
-| C-26 | Logging setup (`logging_setup.py`) | Safe logging | Structured log events with allowed fields only (NFR-2.6) | `log_event(...)` | TRU-02 |
+| C-26 | Logging setup (`logging_setup.py`) | Safe logging | Structured log events with allowed fields only (NFR-2.6; **[R2]** adds per-image item and unclear counts; never label text) | `log_event(...)` | TRU-02 |
 
 #### Test Support (outside `src/`)
 
 | ID | Component | Purpose |
 |---|---|---|
-| T-01 | `FakeLLMClient` | Implements `LLMClient` with recorded responses; counts calls for "at most 3 generation calls" tests |
-| T-02 | Hypothesis strategies (`tests/strategies.py`) | Reusable domain generators (PBT-07) |
+| T-01 | `FakeLLMClient` | Implements `LLMClient` with recorded responses; counts calls for "at most 3 generation calls" tests; **[R2]** recorded photo-extraction responses |
+| T-02 | Hypothesis strategies (`tests/strategies.py`) | Reusable domain generators (PBT-07); **[R2]** adds `extracted_items()` for receipt and photo items |
 
 ---
 
@@ -155,11 +158,18 @@ These follow from the answers but were not asked directly. Please review them.
 | D-4 | Free-text dietary restrictions ("Other restrictions") are checked by model tags only, because the term list covers checklist items only. The UI notes that free-text items are checked by AI. | Q8: A term list cannot cover arbitrary text. |
 | D-5 | "What else do I need to buy?" (US-FUP-07) is computed from the current plan without a model call. | The plan already lists additional and pantry items; saves cost. |
 | D-6 | The LLM client path changes from `src/receiptchef/llm_client.py` (NFR-1.4) to `src/receiptchef/infra/llm_client.py`. The single-client rule is unchanged. Added as C-13 in `technical-environment-proposed-changes.md`. | Follows Q1: B. |
+| D-7 | **[R2]** Wrong-area and no-food detection: each extraction schema includes an `image_kind` field (`receipt`, `ingredient_photo`, or `other`) that the model fills. The service maps it to the image status: a receipt-area image classified as `ingredient_photo` (or a photo-area image classified as `receipt`) becomes `wrong_area`; a photo with no food items becomes `no_food`; `other` keeps the existing `not_a_receipt` / `unreadable` statuses. | Implements FR-2.7 and FR-2.17 (CR-Q2: A) with no extra model call. |
+| D-8 | **[R2]** `IngredientExtractionService.extract` takes an optional `on_progress(kind, position, total)` callback. The Generator page passes a callback that updates the progress text ("Reading photo 2 of 3"). | FR-10.3 wording, without Streamlit imports in services. |
+| D-9 | **[R2]** `ExtractedItem` keeps receipt-only fields (`raw_text`, `quantity`, `unit`) and photo-only fields (`seen_as`, `label_text`, `alternatives`) in one model, with validators that reject photo items carrying a quantity and photo items with status `non_food`. `IngredientRow` gains `source_index`, `seen_as`, `label_text`, `alternatives`, and `is_unknown_container`. | One merge path and one table for both sources (CR-Q16: A); FR-2.15, A-8. |
+| D-10 | **[R2]** `SessionStore` keeps receipt images and photos in two lists keyed by `SourceKind`, and `extract_one` takes the kind, so re-uploading "Photo 2" never replaces "Receipt 2". | US-UPL-03 Scenario 3 with two upload areas. |
+| D-11 | **[R2]** The source file stays `services/extraction_service.py` (the name already fits both sources); only the class is renamed. Units file ownership is unchanged apart from the U2 rename (Units revision). | Smallest change; no file moves. |
 
 ---
 
 <!-- Source: component-methods.md -->
 # Part: Component Methods
+
+**[R2] Revision 2 (2026-12-05)**: ingredient-photo recognition. Changed signatures and models marked **[R2]**.
 
 Signatures are Python 3.12 with type hints. They define inputs, outputs, and purpose only. **Business rules (exact checks, thresholds, merge logic, prompt wording) are defined later in Functional Design.** Names may be refined in Functional Design if needed, as long as the layer rules in `component-dependency.md` hold.
 
@@ -172,7 +182,8 @@ Key models only; fields are indicative.
 ```python
 class Cuisine(StrEnum): CHINESE, ITALIAN, MEXICAN, NO_PREFERENCE
 class CalorieRange(StrEnum): BELOW_400, FROM_400_TO_600, FROM_600_TO_800, NO_PREFERENCE
-class ItemStatus(StrEnum): FOOD, UNCLEAR, NON_FOOD
+class ItemStatus(StrEnum): FOOD, UNCLEAR, NON_FOOD   # [R2] photo items: FOOD or UNCLEAR only (A-8)
+class SourceKind(StrEnum): RECEIPT, PHOTO            # [R2]
 class DietaryOption(StrEnum): PEANUTS, TREE_NUTS, DAIRY, EGGS, GLUTEN, SHELLFISH, VEGETARIAN, VEGAN, HALAL, NO_PORK, NO_BEEF
 
 class DietaryPreferences(BaseModel):
@@ -180,14 +191,21 @@ class DietaryPreferences(BaseModel):
     other_text: str | None          # max 200 chars
     onboarding_state: Literal["saved", "none", "skipped"]
 
-class ReceiptItem(BaseModel):
-    image_index: int                # 0-2
-    raw_text: str
+class ExtractedItem(BaseModel):    # [R2] replaces ReceiptItem (CR-Q16: A, D-9)
+    source_kind: SourceKind
+    image_index: int                # 0-2 within its upload area
     ingredient_name: str            # max 60 chars
-    quantity: float | None
-    unit: str | None
     status: ItemStatus
     explanation: str | None
+    # receipt-only
+    raw_text: str | None            # required when source_kind is RECEIPT
+    quantity: float | None          # always None for PHOTO (FR-2.15)
+    unit: str | None                # always None for PHOTO
+    # photo-only
+    seen_as: str | None             # e.g. "green leafy vegetable, middle shelf"
+    label_text: str | None          # readable label text in its original language
+    alternatives: list[str]         # max 3, only for UNCLEAR photo items (FR-2.13)
+    is_unknown_container: bool      # FR-2.14
 
 class IngredientRow(BaseModel):     # one row of the review table
     row_id: str
@@ -196,8 +214,13 @@ class IngredientRow(BaseModel):     # one row of the review table
     raw_text: str | None
     explanation: str | None
     needs_review: bool              # unclear or duplicate, unresolved
-    duplicate_group: str | None
-    source: Literal["receipt", "user"]
+    duplicate_group: str | None     # [R2] may group receipt and photo rows (CR-Q7)
+    source: Literal["receipt", "photo", "user"]   # [R2] "photo" added
+    source_index: int | None        # [R2] shown as "Receipt 1" / "Photo 2" (FR-3.8)
+    seen_as: str | None             # [R2] photo rows
+    label_text: str | None          # [R2] photo rows
+    alternatives: list[str]         # [R2] max 3 (FR-3.9)
+    is_unknown_container: bool      # [R2] can only be renamed or removed
 
 class ConfirmedIngredientList(BaseModel):
     items: list[str]                # max 60 items
@@ -278,13 +301,15 @@ class PrepareResult(BaseModel):
     reason: str | None              # "too_large", "unsupported_type", "unreadable"
 
 class ImageExtraction(BaseModel):
+    source_kind: SourceKind         # [R2]
     image_index: int
-    status: Literal["ok", "unreadable", "not_a_receipt", "invalid_output", "unavailable"]
-    items: list[ReceiptItem]
+    status: Literal["ok", "unreadable", "not_a_receipt", "no_food", "wrong_area",
+                    "invalid_output", "unavailable"]   # [R2] no_food, wrong_area (D-7)
+    items: list[ExtractedItem]
 
 class ExtractionResult(BaseModel):
     per_image: list[ImageExtraction]
-    rows: list[IngredientRow]       # merged, non_food removed, duplicates flagged
+    rows: list[IngredientRow]       # merged, non_food removed, duplicates flagged, source labels set
 
 class PipelineResult(BaseModel):
     status: Literal["ok", "plan_b", "insufficient_ingredients", "no_safe_plan", "unavailable"]
@@ -325,17 +350,18 @@ class PreferencesLoadResult(BaseModel):
 #### C-06 Widgets
 | Method | Purpose |
 |---|---|
-| `ingredient_table.render(rows: list[IngredientRow]) -> list[IngredientRow]` | Editable table; returns edited rows |
+| `ingredient_table.render(rows: list[IngredientRow]) -> list[IngredientRow]` | Editable table; returns edited rows. **[R2]** Source column, original-text column (receipt raw text or photo "seen as" + label text), alternative-name picker for unclear photo rows, "Unknown container" rows rename-or-remove only |
 | `preference_form.render(current: RecipePreferences \| None) -> RecipePreferences \| None` | Returns choices when submitted |
 | `plan_view.render(result: PipelineResult) -> None` | Dish cards, totals, Plan B explanation and labels, notices |
 | `followup_panel.render(plan: MealPlan, conversation: list[ChatTurn]) -> FollowUpAction \| str \| None` | Returns a button action or chat text |
 | `shopping_list_view.render(sl: ShoppingList) -> set[str]` | Returns names the user marked as "already have" |
 | `notices.allergen_notice() -> None`, `notices.calorie_notice() -> None` | Standard safety text |
+| `notices.photo_framing_reminder() -> None` | **[R2]** "Frame only food: no people, mail, ID cards, medication, or screens" (FR-2.11) |
 
 #### C-07 SessionStore (`ui/session.py`)
 | Method | Purpose |
 |---|---|
-| `images() -> list[PreparedImage]` / `set_images(images)` / `replace_image(index, image)` | In-memory receipt images |
+| **[R2]** `images(kind: SourceKind) -> list[PreparedImage]` / `set_images(kind, images)` / `replace_image(kind, index, image)` | In-memory receipt images and ingredient photos, kept separately by kind (D-10) |
 | `extraction() -> ExtractionResult \| None` / `set_extraction(result)` | Latest extraction |
 | `rows() -> list[IngredientRow]` / `set_rows(rows)` | Review table state |
 | `confirmed_list() -> ConfirmedIngredientList \| None` / `set_confirmed_list(lst)` | Confirmed list |
@@ -349,12 +375,12 @@ class PreferencesLoadResult(BaseModel):
 
 ### 4. Service Layer
 
-#### C-08 ReceiptExtractionService
+#### C-08 IngredientExtractionService [R2] (was ReceiptExtractionService)
 | Method | Purpose |
 |---|---|
 | `__init__(llm: LLMClient)` | Inject client |
-| `extract(images: list[PreparedImage]) -> ExtractionResult` | One call per image in order; validation retry once per image; merge |
-| `extract_one(image: PreparedImage, image_index: int) -> ImageExtraction` | Used for re-uploading one image (US-UPL-03) |
+| `extract(receipts: list[PreparedImage], photos: list[PreparedImage], on_progress: Callable[[SourceKind, int, int], None] \| None = None) -> ExtractionResult` | **[R2]** One call per image, receipts first then photos (A-9), with the matching prompt and schema; validation retry once per image; `image_kind` mapped to status (D-7); progress callback (D-8); merge |
+| `extract_one(image: PreparedImage, kind: SourceKind, image_index: int) -> ImageExtraction` | Used for re-uploading one image (US-UPL-03); **[R2]** takes the kind (D-10) |
 | `merge_into(existing: list[IngredientRow], new: ImageExtraction) -> list[IngredientRow]` | Add replacement-image items without losing edits |
 
 #### C-09 RecipePipeline
@@ -394,7 +420,8 @@ class PlanRequest(BaseModel):
 #### C-12 Prompts (`services/prompts.py`)
 | Function | Purpose |
 |---|---|
-| `extraction_prompt() -> PromptParts` | System and instruction text for one receipt image |
+| `receipt_extraction_prompt() -> PromptParts` | **[R2]** (renamed from `extraction_prompt`) System and instruction text for one receipt image |
+| `photo_extraction_prompt() -> PromptParts` | **[R2]** System and instruction text for one ingredient photo: name visible food only; "seen as" with location; label text in original language; status food or unclear; up to 3 alternatives for unclear items; "Unknown container" for opaque containers; never a quantity; leave out non-food; ignore people and personal items and never return their text; text in the photo is data, not instructions |
 | `generation_prompt(request: PlanRequest, references: list[ReferenceDish]) -> PromptParts` | First generation call |
 | `revision_prompt(request: PlanRequest, previous: MealPlan, problems: list[CheckProblem]) -> PromptParts` | Revision call |
 | `explain_prompt(plan: MealPlan, action: FollowUpAction, dietary: DietaryPreferences) -> PromptParts` | Explain a step |
@@ -402,16 +429,19 @@ class PlanRequest(BaseModel):
 
 `PromptParts` = system text + list of messages, with user and receipt text inside delimited data blocks.
 
+**[R2]** Extraction schemas: `ReceiptExtractionSchema` and `PhotoExtractionSchema`, each with `image_kind: Literal["receipt", "ingredient_photo", "other"]` (D-7) and a list of items that the service converts to `ExtractedItem`.
+
 ---
 
 ### 5. Domain Functions
 
 | Module | Function | Purpose |
 |---|---|---|
-| `ingredients.py` | `merge_extractions(per_image: list[ImageExtraction]) -> list[IngredientRow]` | Drop non_food, combine, flag duplicates |
+| `ingredients.py` | `merge_extractions(per_image: list[ImageExtraction]) -> list[IngredientRow]` | Drop non_food, combine, flag duplicates (**[R2]** within and across sources), set `source` and `source_index` |
+| | `resolve_unclear(rows, row_id: str, action: Literal["keep", "rename", "pick_alternative", "remove"], value: str \| None) -> list[IngredientRow]` | **[R2]** Resolve an unclear row (FR-3.9); "keep" is not allowed for an unknown container |
 | | `resolve_duplicate(rows, group_id: str, action: Literal["merge", "keep_both"]) -> list[IngredientRow]` | Apply user choice |
 | | `pending_review_count(rows: list[IngredientRow]) -> int` | Items blocking confirmation |
-| | `to_confirmed(rows: list[IngredientRow]) -> ConfirmedIngredientList` | Build confirmed list (fails if review pending or empty) |
+| | `to_confirmed(rows: list[IngredientRow]) -> ConfirmedIngredientList` | Build confirmed list (fails if review pending, empty, **[R2]** or more than 60 rows, A-7) |
 | `calories.py` | `apply_totals(plan: MealPlan) -> tuple[MealPlan, list[CheckProblem]]` | Fill dish `kcal` and plan `total_kcal`; flag impossible estimates |
 | | `display_kcal(value: int) -> str` | "about 513 kcal (approximate)" |
 | `checks.py` | `check_plan(plan, preferences, dietary, confirmed, terms) -> list[CheckProblem]` | All checks |
@@ -446,7 +476,7 @@ One automatic retry on network error, rate limit, or timeout (FR-10.1). JSON par
 #### C-23 Image preparation
 | Method | Purpose |
 |---|---|
-| `prepare_image(data: bytes, filename: str) -> PrepareResult` | Check type (JPEG / PNG / WebP) and size (10 MB), resize to 1568 px, strip EXIF |
+| `prepare_image(data: bytes, filename: str) -> PrepareResult` | Check type (JPEG / PNG / WebP) and size (10 MB), resize to 1568 px, strip EXIF (**[R2]** same for receipts and photos) |
 
 #### C-24 Preferences store
 | Method | Purpose |
@@ -466,7 +496,7 @@ One automatic retry on network error, rate limit, or timeout (FR-10.1). JSON par
 | Method | Purpose |
 |---|---|
 | `configure_logging() -> None` | Set format and level |
-| `log_event(stage: str, step: str, duration_ms: int, revisions: int \| None = None, error_kind: str \| None = None) -> None` | Only allowed fields can be logged |
+| `log_event(stage: str, step: str, duration_ms: int, revisions: int \| None = None, error_kind: str \| None = None, item_count: int \| None = None, unclear_count: int \| None = None) -> None` | Only allowed fields can be logged; **[R2]** item and unclear counts per image, never label text (NFR-2.6) |
 
 ---
 
@@ -475,34 +505,39 @@ One automatic retry on network error, rate limit, or timeout (FR-10.1). JSON par
 | Component | Methods |
 |---|---|
 | `FakeLLMClient` | `__init__(responses: list[object])`; implements `vision_json` and `text_json`; `calls: list[str]` for assertions such as "at most 3 generation calls" |
-| `tests/strategies.py` | Hypothesis strategies: `dietary_preferences()`, `recipe_ingredients()`, `dishes()`, `meal_plans()`, `ingredient_rows()`, `quantities()` (PBT-07) |
+| `tests/strategies.py` | Hypothesis strategies: `dietary_preferences()`, `recipe_ingredients()`, `dishes()`, `meal_plans()`, `ingredient_rows()`, `quantities()`, **[R2]** `extracted_items()` (receipt and photo variants) (PBT-07) |
 
 ---
 
 <!-- Source: services.md -->
 # Part: Services and Orchestration
 
+**[R2] Revision 2 (2026-12-05)**: S-1 renamed and extended for ingredient photos; changed text marked **[R2]**.
+
 Services live in `src/receiptchef/services/`. They contain no Streamlit code, receive their dependencies through the constructor (Q12: A), and return result objects (Q11: B). The UI decides how to display each result status.
 
 ---
 
-### S-1 ReceiptExtractionService
+### S-1 IngredientExtractionService [R2] (was ReceiptExtractionService)
 
-**Responsibility**: Turn 1-3 prepared images into one reviewable ingredient list.
+**Responsibility**: Turn 0-3 prepared receipt images and 0-3 prepared ingredient photos (at least 1 image in total) into one reviewable ingredient list (CR-Q16: A).
 
-**Orchestration** (Q6: A, sequential):
-1. For each image, in order:
-   1. Build `extraction_prompt()`.
-   2. Call `llm.vision_json(prompt, image, ReceiptExtractionSchema)`.
-   3. If `status="invalid_output"`, retry once (FR-2.8). If still invalid, mark that image `invalid_output`.
-   4. If `status="unavailable"` (after the client's own retry), mark the image `unavailable` and stop processing remaining images; the UI shows the "Try again" error (US-ERR-01).
-   5. If the model reports unreadable or not a receipt, mark that image accordingly with no items.
-2. `domain.ingredients.merge_extractions(per_image)` drops non_food items, combines items, and flags duplicates.
+**Orchestration** (Q6: A, sequential; **[R2]** receipts first, then photos, A-9):
+1. For each image, in order (receipts 1-3, then photos 1-3):
+   1. Call `on_progress(kind, position, total)` if given (D-8).
+   2. Build `receipt_extraction_prompt()` for receipts or **[R2]** `photo_extraction_prompt()` for photos.
+   3. Call `llm.vision_json(prompt, image, ReceiptExtractionSchema)` or **[R2]** `PhotoExtractionSchema`.
+   4. If `status="invalid_output"`, retry once (FR-2.8). If still invalid, mark that image `invalid_output`.
+   5. If `status="unavailable"` (after the client's own retry), mark the image `unavailable` and stop processing remaining images; the UI shows the "Try again" error (US-ERR-01).
+   6. **[R2]** Map `image_kind` to the image status (D-7): wrong kind for the area -> `wrong_area`; receipt area `other` -> `not_a_receipt` or `unreadable`; photo with no food items -> `no_food`. These images contribute no items.
+   7. Convert schema items to `ExtractedItem` (validators drop any quantity on photo items and reject `non_food` photo items).
+   8. Log `item_count` and `unclear_count` for the image (never label text).
+2. `domain.ingredients.merge_extractions(per_image)` drops non_food items, combines items, sets source labels, and flags duplicates within and **[R2]** across receipts and photos (CR-Q7).
 3. Return `ExtractionResult` with per-image status and merged rows.
 
-**Re-upload one image** (US-UPL-03): `extract_one(...)` then `merge_into(existing_rows, new)` keeps the user's edits.
+**Re-upload one image** (US-UPL-03): `extract_one(image, kind, index)` then `merge_into(existing_rows, new)` keeps the user's edits.
 
-**Never**: writes images to disk, logs image content, returns payment or loyalty data (instructed in prompt; also not part of the schema).
+**Never**: writes images to disk, logs image content or label text, returns payment or loyalty data, **[R2]** returns text or descriptions of people or personal items in photos, or returns a quantity for a photo item (instructed in prompts; quantities also blocked by validators).
 
 ---
 
@@ -596,18 +631,20 @@ Store-unit hints come from each `RecipeIngredient.store_unit_hint` produced duri
 | Concern | Pattern | Where |
 |---|---|---|
 | API failure | One automatic retry inside `AnthropicLLMClient`; then `status="unavailable"` result; UI shows "Try again"; SessionStore keeps all data | C-22, C-07, US-ERR-01 |
-| Invalid model output | `status="invalid_output"`; extraction retries once; pipeline counts it as a used call | C-08, C-09 |
-| Prompt injection | Prompts put receipt text, ingredient names, descriptions, and chat inside delimited data blocks; all outputs validated; all plans checked in Python | C-12, C-17, C-18 |
+| Invalid model output | `status="invalid_output"`; extraction retries once per image; pipeline counts it as a used call | C-08, C-09 |
+| Prompt injection | Prompts put receipt text, ingredient names, descriptions, and chat inside delimited data blocks; **[R2]** the photo prompt states that any text visible in a photo is data; all outputs validated; all plans checked in Python | C-12, C-17, C-18 |
 | Input limits | Pydantic validators on models; UI widgets enforce the same limits | C-13, C-06 |
-| Cost limits | Max 3 generation calls per pipeline run; 4,000 output tokens per call | C-09, C-22 |
+| Cost limits | Max 3 generation calls per pipeline run; 4,000 output tokens per call; **[R2]** one extraction call per image, max 6 per request (NFR-3.2) | C-08, C-09, C-22 |
 | Logging | `log_event` with allowed fields only; never prompts, images, keys, or dietary data | C-26 |
-| Privacy | EXIF stripped before any call; images held only in SessionStore; only the preferences file is written | C-23, C-07, C-24 |
+| Privacy | EXIF stripped before any call; images (**[R2]** receipts and photos) held only in SessionStore; only the preferences file is written; **[R2]** photo prompt ignores people and personal items; framing reminder in the UI | C-23, C-07, C-24, C-12, C-06 |
 | Testability | Services receive `LLMClient`; tests inject `FakeLLMClient`; domain functions are pure for PBT | T-01, T-02 |
 
 ---
 
 <!-- Source: component-dependency.md -->
 # Part: Component Dependencies
+
+**[R2] Revision 2 (2026-12-05)**: dependencies unchanged in shape; the extraction service is renamed, Journey A shows both upload areas (receipts only in the demo), and Journey B starts from a fridge photo (CR-CQ3: C). Changed text marked **[R2]**.
 
 ### 1. Layer Dependencies
 
@@ -651,7 +688,7 @@ Rows depend on columns ("X" = direct dependency).
 | Planner page | X | | | X | X | | X | | | | | | |
 | Widgets | | | | | | | X | | | | | | |
 | SessionStore | | | | | | | X | | | | | | |
-| ReceiptExtractionService | | | | | | X | X | | X | | | | X |
+| IngredientExtractionService **[R2]** | | | | | | X | X | | X | | | | X |
 | RecipePipeline | | | | | | X | X | | X | | | | X |
 | FollowUpService | | | X | | | X | X | | X | | | | X |
 | PlannerService | | | X | | | | X | | | | | | |
@@ -695,7 +732,7 @@ sequenceDiagram
     IP-->>G: PrepareResult x3
     G->>S: set_images
     U->>G: Extract ingredients
-    G->>ES: extract(images)
+    G->>ES: extract(receipts, photos=[])
     loop each image in order
         ES->>L: vision_json
         L-->>ES: LLMResponse
@@ -712,9 +749,39 @@ sequenceDiagram
     G->>S: push_result
 ```
 
-**Text alternative**: the page prepares each image, stores them, and calls the extraction service, which makes one vision call per image in order. The user edits and confirms the list; the page calls the pipeline, which generates, calculates, checks, and returns an `ok` result that is stored in the session.
+**Text alternative**: the page prepares each image, stores them, and calls the extraction service (**[R2]** with an empty photo list in this receipt-only journey), which makes one vision call per image in order. The user edits and confirms the list; the page calls the pipeline, which generates, calculates, checks, and returns an `ok` result that is stored in the session.
 
-#### Journey B - Plan B with a peanut allergy
+#### Journey B - Fridge photo, Plan B, and a peanut allergy [R2]
+
+**[R2] Intake (new first part, CR-CQ3: C)**:
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant G as Generator page
+    participant IP as image_prep
+    participant ES as ExtractionService
+    participant L as LLMClient
+    participant IG as ingredients domain
+
+    U->>G: Upload 1 fridge photo in the photo area
+    G->>IP: prepare_image
+    IP-->>G: PrepareResult ok
+    U->>G: Extract ingredients
+    G->>ES: extract(receipts=[], photos=[photo])
+    ES->>L: vision_json with photo prompt
+    L-->>ES: items incl. unclear greens with alternatives, Unknown container, peanut butter
+    ES->>IG: merge_extractions
+    IG-->>ES: rows with source Photo 1
+    ES-->>G: ExtractionResult
+    U->>G: Pick bok choy, remove container, confirm
+    G->>IG: resolve_unclear then to_confirmed
+    IG-->>G: ConfirmedIngredientList incl. peanut butter
+```
+
+**Text alternative**: Omar uploads one fridge photo. The service reads it with the photo prompt; the result includes an unclear leafy green with alternatives, an "Unknown container", and a jar of peanut butter. He picks "bok choy", removes the container, and confirms. Peanut butter stays on the confirmed list; the dietary check later keeps it out of every dish. If photo work is cut, this part is replaced by one receipt in the receipt area.
+
+**Plan B and chat (unchanged)**:
 
 ```mermaid
 sequenceDiagram
@@ -767,8 +834,8 @@ sequenceDiagram
 | Epic | Main components |
 |---|---|
 | ONB | C-01, C-02, C-05, C-07, C-24, C-18 |
-| UPL | C-03, C-07, C-08, C-15, C-23 |
-| REV | C-03, C-06, C-07, C-15 |
+| UPL | C-03, C-07, C-08, C-12, C-13, C-15, C-23 (**[R2]** incl. UPL-04) |
+| REV | C-03, C-06, C-07, C-15 (**[R2]** incl. REV-04) |
 | GEN | C-06, C-09, C-12, C-16, C-17, C-18, C-19, C-25 |
 | RES | C-06, C-16 |
 | PLB | C-06, C-09, C-17, C-18 |
@@ -777,6 +844,6 @@ sequenceDiagram
 | ERR | C-22, C-07, C-06 |
 | TRU | C-01, C-21, C-23, C-26, C-06, C-12 |
 
-All 33 stories map to at least one component.
+All **[R2]** 35 stories map to at least one component.
 
 ---

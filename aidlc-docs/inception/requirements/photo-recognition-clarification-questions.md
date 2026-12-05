@@ -20,7 +20,13 @@ B) Use original option B after all: 3-5 photos, mainly fridge shelves
 
 C) Other (please describe the fixture set you want after [Answer]: tag below: number of photos, kinds of photos, and who collects them)
 
-[Answer]: 
+[Answer]: C — 6 photos: 2 fridge shelves, 2 pantry shelves, 2 counter layouts; at least one with non-English packaging and one with look-alike produce (e.g., bok choy / choy sum); each with an expected-ingredients JSON; no people or personal items in frame. [Name who collects them, e.g. "each member takes 1–2 in their own kitchen."] With 11 days left, 6 covers every case we need to test.
+
+---
+
+> **Still needed (2026-12-05)**: the answer still contains the placeholder "[Name who collects them, e.g. ...]". Please write who collects the 6 photos (for example, "each member takes 1-2 in their own kitchen", or names per photo type) on the line below. This is only needed for the Units of Work revision (prerequisites table).
+>
+> Who collects the photo fixtures:
 
 ---
 
@@ -36,7 +42,15 @@ B) Owners have not been agreed yet: keep them blank and record them before Const
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
+
+> **Still needed (2026-12-05)**: option A was chosen again, but no names were added. Please add one line per unit below before the Units of Work revision. Requirements, stories, and design can be revised without them.
+>
+> U1 Foundation:Shuyi
+> U2 Ingredient Intake:Rita
+> U3 Recipe Engine:uki
+> U4 Follow-Up:quintus
+> U5 Planner:zhigu
 
 ---
 
@@ -54,7 +68,7 @@ C) Keep Q14 A, and change Journey B (Omar, peanut allergy) to start from one fri
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: C — Omar is the user with no itemized receipt, so his Journey B should start from a fridge photo. The demo then shows photo recognition and the peanut-allergy check on photo items in one flow, and Journey A stays receipt-only and stable.
 
 ---
 
@@ -70,4 +84,4 @@ B) **Must**: built in U2 right after the receipt flow works. If time runs short,
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A — Should: receipts are the core flow, so the photo work is cut first if time runs short. If it is cut, we tell the TA and update vision.md and README.md.

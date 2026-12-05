@@ -213,3 +213,20 @@ B) One concrete Anthropic client module; tests replace it with monkeypatching
 C) Other (please describe after [Answer]: tag below)
 
 [Answer]: A
+
+---
+
+## 4. [R2] Revision 2: Ingredient-Photo Recognition (2026-12-05)
+
+**Basis**: `requirements.md` and `stories.md` Revision 2 (approved). The structural question for this revision was asked and answered as CR-Q16 (A) in `requirements/photo-recognition-change-questions.md`: one `IngredientExtractionService` for receipts and photos, a separate photo prompt, and a shared `ExtractedItem` model with `source_kind`. No further questions were needed; smaller follow-on choices are recorded as D-7 to D-11 in `components.md` Section 3 for review.
+
+### 4.1 Revision Checklist
+
+- [x] R2.1 Rename C-08 to `IngredientExtractionService`; receipts-then-photos orchestration, `image_kind` status mapping, progress callback (components, methods, services)
+- [x] R2.2 Replace `ReceiptItem` with `ExtractedItem`; extend `IngredientRow`, `ImageExtraction`, `SourceKind` (component-methods)
+- [x] R2.3 Add `photo_extraction_prompt`; rename `extraction_prompt` to `receipt_extraction_prompt`; extraction schemas with `image_kind`
+- [x] R2.4 Add `resolve_unclear`; extend `merge_extractions` and `to_confirmed` (cross-source duplicates, source labels, 60-row block)
+- [x] R2.5 UI: two upload areas, framing reminder, table Source / original-text / alternatives; SessionStore images by kind
+- [x] R2.6 Logging counts; privacy, prompt-injection, and cost rows in cross-cutting patterns; test fixtures and strategies
+- [x] R2.7 Journey data flows: Journey A receipt-only call shape; Journey B photo intake sequence diagram with text alternative (Mermaid validated: alphanumeric participant IDs, no semicolons or unescaped quotes in messages)
+- [x] R2.8 Story coverage (35 stories); regenerate consolidated `application-design.md` from the four artifacts (verified identical to the four sources)
