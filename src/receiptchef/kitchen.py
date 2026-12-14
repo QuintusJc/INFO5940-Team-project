@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import os
+import re
 from typing import Annotated
 
 from anthropic import Anthropic
@@ -70,11 +71,35 @@ def ask(schema, task, inputs=None, photo=None):
 
 
 SAMPLE_GUESS = DishGuess(dish="Egg fried rice", visible=["Rice", "Eggs", "Green onions"])
+SAMPLE_PANTRY = ["Eggs", "Green onions", "Rice"]
 SAMPLE_RECEIPT = Receipt(items=[
-    ReceiptLine(entry="LG EGGS", ingredient="Eggs", uncertain=False),
-    ReceiptLine(entry="GRN ONION BCH", ingredient="Green onions", uncertain=True),
-    ReceiptLine(entry="LONG GRN RICE", ingredient="Rice", uncertain=False),
+    ReceiptLine(entry=entry, ingredient=name, uncertain=unsure) for entry, name, unsure in [
+        ("WBO LG BRN EGG", "Eggs", False),
+        ("ICEPROV COFFEE", "Coffee skyr", True),
+        ("ICEPROV STRWBERRY", "Strawberry yogurt", True),
+        ("ICELANDIC YOGURT", "Skyr", False),
+        ("COCA COLA CLASSIC", "Cola", False),
+        ("BEEF SHAVED STEAK", "Shaved beef", False),
+        ("CARAMELIZED PECANS", "Pecans", False),
+        ("ONION WHITE", "White onion", False),
+        ("WB BAG PET SHAI BO", "Bok choy", True),
+        ("GREEN ONION BUNCH", "Green onions", False),
+        ("MICRO SWEET POTATO", "Sweet potato", False),
+        ("BANANAS", "Bananas", False),
+        ("PEELED GARLIC", "Garlic", False),
+    ]
 ])
+RECEIPT_RECIPE = Recipe(
+    dish="Beef and bok choy stir-fry", minutes=20,
+    ingredients=[Ingredient(ingredient=name, quantity=qty) for name, qty in [
+        ("Shaved beef", "8 oz"), ("Bok choy", "4 small heads, halved"), ("White onion", "1/2, sliced"),
+        ("Garlic", "3 cloves, minced"), ("Green onions", "2 stalks, cut into 2-inch pieces"),
+        ("Soy sauce", "2 tbsp"), ("Cooking oil", "1 tbsp"), ("Rice", "1 cup, cooked, to serve")]],
+    steps=["Slice the onion, mince the garlic, and cut the green onions. Rinse the bok choy well.",
+           "Heat the oil in a skillet over high heat. Stir-fry the beef until browned and cooked through, then set it aside.",
+           "Add the onion and garlic to the pan and cook for 1 minute. Add the bok choy and cook until the leaves wilt.",
+           "Return the beef, add the soy sauce and green onions, toss for 30 seconds, and serve over rice."],
+)
 SAMPLE_RECIPE = Recipe(
     dish="Egg fried rice", minutes=15,
     ingredients=[Ingredient(ingredient=name, quantity=qty) for name, qty in [
@@ -89,3 +114,14 @@ SAMPLE_RECIPE = Recipe(
 
 def named(name, names):
     return name.strip().casefold() in {item.strip().casefold() for item in names}
+
+
+def plain_words(text):
+    return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+
+def closest_name(name, names):
+    """Return the longest catalog name found as whole words inside name, or None."""
+    words = f" {plain_words(name)} "
+    found = [n for n in names if f" {plain_words(n)} " in words]
+    return max(found, key=lambda n: len(plain_words(n)), default=None)

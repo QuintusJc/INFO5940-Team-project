@@ -1,7 +1,7 @@
 [
   {"file": "rice.webp", "label": "Rice", "aliases": ["cooked rice"]},
-  {"file": "eggs.webp", "label": "Eggs", "aliases": ["egg"]},
-  {"file": "scallions.webp", "label": "Green onions", "aliases": ["scallions", "spring onions"]},
+  {"file": "brown-eggs.webp", "label": "Eggs", "aliases": ["egg"]},
+  {"file": "green-onions.webp", "label": "Green onions", "aliases": ["scallions", "spring onions"]},
   {"file": "oil.webp", "label": "Cooking oil", "aliases": ["vegetable oil", "oil"]},
   {"file": "soy.webp", "label": "Soy sauce", "aliases": []},
   {"file": "red-apple.webp", "label": "Red apple", "aliases": ["apple", "apples", "red apples"]},
@@ -9,11 +9,21 @@
   {"file": "tomato.webp", "label": "Tomato", "aliases": ["tomatoes"]},
   {"file": "broccoli.webp", "label": "Broccoli", "aliases": ["broccoli crown", "broccoli florets"]},
   {"file": "red-onion.webp", "label": "Red onion", "aliases": ["red onions", "purple onion", "purple onions"]},
-  {"file": "garlic.webp", "label": "Garlic", "aliases": ["garlic bulb", "garlic clove", "garlic cloves"]},
+  {"file": "garlic-cloves.webp", "label": "Garlic", "aliases": ["garlic bulb", "garlic clove", "garlic cloves"]},
   {"file": "button-mushrooms.webp", "label": "Button mushrooms", "aliases": ["button mushroom", "brown button mushrooms", "mushroom", "mushrooms"]},
   {"file": "potato.webp", "label": "Potato", "aliases": ["potatoes"]},
   {"file": "yellow-bell-pepper.webp", "label": "Yellow bell pepper", "aliases": ["yellow bell peppers"]},
   {"file": "spinach.webp", "label": "Spinach", "aliases": ["fresh spinach", "spinach leaves", "baby spinach"]},
   {"file": "tofu.webp", "label": "Tofu", "aliases": ["firm tofu", "extra-firm tofu", "extra firm tofu"]},
-  {"file": "sandwich-bread.webp", "label": "Sandwich bread", "aliases": ["bread", "sliced bread", "white sandwich bread"]}
+  {"file": "sandwich-bread.webp", "label": "Sandwich bread", "aliases": ["bread", "sliced bread", "white sandwich bread"]},
+  {"file": "shaved-beef.webp", "label": "Shaved beef", "aliases": ["beef", "sliced beef", "shaved steak"]},
+  {"file": "cola.webp", "label": "Cola", "aliases": ["coke", "coca-cola", "soda"]},
+  {"file": "sweet-potato.webp", "label": "Sweet potato", "aliases": ["sweet potatoes"]},
+  {"file": "bok-choy.webp", "label": "Bok choy", "aliases": ["baby bok choy", "petite bok choy"]},
+  {"file": "white-onion.webp", "label": "White onion", "aliases": ["white onions", "onion", "onions"]},
+  {"file": "pecans.webp", "label": "Pecans", "aliases": ["pecan", "candied pecans"]},
+  {"file": "coffee-skyr.webp", "label": "Coffee skyr", "aliases": ["coffee yogurt"]},
+  {"file": "strawberry-yogurt.webp", "label": "Strawberry yogurt", "aliases": ["strawberry skyr"]},
+  {"file": "plain-skyr.webp", "label": "Skyr", "aliases": ["plain skyr", "icelandic yogurt"]},
+  {"file": "bananas.webp", "label": "Bananas", "aliases": ["banana"]}
 ]

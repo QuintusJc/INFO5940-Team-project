@@ -12,7 +12,7 @@ from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[1] / "src/receiptchef/app.py"
 sys.path.insert(0, str(APP.parent))
-from kitchen import SAMPLE_GUESS, SAMPLE_RECIPE
+from kitchen import SAMPLE_GUESS, SAMPLE_RECIPE, closest_name
 
 
 class PrototypeTest(unittest.TestCase):
@@ -40,17 +40,18 @@ class PrototypeTest(unittest.TestCase):
 
             app.tabs[1].button[0].click().run()
             editor = app.tabs[1].data_editor[0]
-            self.assertEqual(editor.value.iloc[1]["entry"], "GRN ONION BCH")
+            self.assertEqual(editor.value.iloc[8]["entry"], "WB BAG PET SHAI BO")
             app.session_state[editor.key] = {
-                "edited_rows": {}, "added_rows": [], "deleted_rows": [0]}
+                "edited_rows": {}, "added_rows": [], "deleted_rows": [8]}
             app.tabs[1].button[0].click().run()
             owned, buy = [el.proto.body for el in app.tabs[1].get("html")]
-            self.assertIn("<strong>Eggs</strong><small>2 large</small>", buy)
-            self.assertIn("<strong>Green onions</strong>", owned)
+            self.assertIn("<strong>Bok choy</strong><small>4 small heads, halved</small>", buy)
+            self.assertIn("<strong>Shaved beef</strong>", owned)
+            self.assertIn("<strong>Bananas</strong><small>Not needed for this dish</small>", owned)
             app.tabs[0].button[0].click().run()
             owned, buy = [el.proto.body for el in app.tabs[0].get("html")]
-            self.assertIn("<strong>Eggs</strong>", buy)
-            self.assertNotIn("<strong>Eggs</strong>", owned)
+            self.assertIn("<strong>Eggs</strong>", owned)
+            self.assertIn("<strong>Rice</strong>", buy)
             self.assertFalse(app.exception)
 
     def test_photo_retry_keeps_corrected_name(self):
@@ -72,6 +73,19 @@ class PrototypeTest(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertEqual(model.call_args.args[2]["dish"], "Scallion egg fried rice")
             self.assertTrue(app.tabs[0].data_editor)
+
+    def test_icon_names_match_longer_receipt_names(self):
+        names = ["eggs", "shaved beef", "coca-cola", "sweet potatoes", "bok choy", "onion", "white onion",
+                 "green onions", "garlic cloves", "pecans", "skyr", "cooking oil", "soy sauce"]
+        for long_name, expected in [
+            ("Shaved beef steak", "shaved beef"), ("Coca-Cola Classic soda", "coca-cola"),
+            ("Microwavable sweet potatoes", "sweet potatoes"), ("Bagged petite Shanghai bok choy", "bok choy"),
+            ("White onion", "white onion"), ("Peeled garlic cloves", "garlic cloves"),
+            ("Green onions (scallions), bunch", "green onions"), ("Caramelized pecans", "pecans"),
+            ("Wegmans organic large brown eggs", "eggs"), ("Icelandic-style yogurt (skyr)", "skyr"),
+            ("Neutral cooking oil", "cooking oil"), ("Black pepper", None), ("Eggplant", None),
+        ]:
+            self.assertEqual(closest_name(long_name, names), expected, long_name)
 
 
 if __name__ == "__main__":

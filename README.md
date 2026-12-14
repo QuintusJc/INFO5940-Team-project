@@ -12,7 +12,7 @@ From the repository root, use **uv** with **Python 3.12 or later** to launch the
 uv run streamlit run src/receiptchef/app.py
 ```
 
-Open the local URL printed in your terminal. In **Dish photo → Grocery list**, select **Try the egg fried rice sample**, then **Make grocery list**. The walkthrough uses a saved recipe and receipt, so you can explore it without an API key. If live mode is enabled, turn on **Use the egg fried rice sample** first.
+Open the local URL printed in your terminal. In **Dish photo → Grocery list**, select **Try the egg fried rice sample**, then **Make grocery list**. The walkthrough uses a saved recipe and receipt, so you can explore it without an API key. In **Grocery receipt → Recipe**, select **Try the Wegmans receipt sample** to review a saved 13-item receipt, then **Confirm groceries and suggest a dish** for a beef and bok choy stir-fry. If live mode is enabled, turn on **Use the saved samples** first.
 
 ![Egg fried rice grocery list showing rice, eggs, and green onions under Already have, with cooking oil and soy sauce under To buy](src/receiptchef/assets/grocery-list-preview.png)
 

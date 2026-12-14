@@ -13,8 +13,8 @@ from PIL import Image
 from pydantic import ValidationError
 
 from kitchen import (
-    SAMPLE_GUESS, SAMPLE_RECEIPT, SAMPLE_RECIPE, DishGuess, Receipt, Recipe,
-    ask, named, prepare_image,
+    RECEIPT_RECIPE, SAMPLE_GUESS, SAMPLE_PANTRY, SAMPLE_RECEIPT, SAMPLE_RECIPE, DishGuess, Receipt, Recipe,
+    ask, closest_name, named, prepare_image,
 )
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -41,7 +41,7 @@ st.html(kitchen_banner())
 api_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
 has_key = bool(api_key and api_key != "your_api_key_here")
 if has_key:
-    sample = st.toggle("Use the egg fried rice sample", value=False)
+    sample = st.toggle("Use the saved samples", value=False)
 else:
     sample = True
 
@@ -71,7 +71,8 @@ def grocery_ticket(title, items, empty, key):
             return
         rows = []
         for name, quantity in items:
-            icon = GROCERY_ICONS.get(name.strip().casefold(), ASSETS / "bag.webp")
+            match = closest_name(name, GROCERY_ICONS)
+            icon = GROCERY_ICONS[match] if match else ASSETS / "bag.webp"
             data = base64.b64encode(icon.read_bytes()).decode()
             rows.append(
                 f'<li><img alt="" src="data:image/webp;base64,{data}">'
@@ -108,9 +109,11 @@ def workflow(kind):
         st.image(photo, caption="Your dish photo" if dish_mode else "Your receipt", width=320)
     if "review" not in state:
         if sample:
-            st.caption("Preview only. The walkthrough uses saved egg fried rice data." if upload else
+            st.caption(("Preview only. The walkthrough uses saved egg fried rice data." if dish_mode else
+                        "Preview only. The walkthrough uses a saved Wegmans receipt.") if upload else
                        "Sample mode · Explore the saved recipe without sending a photo.")
-            if not st.button("Try the egg fried rice sample", key=prefix + "sample", type="primary"):
+            if not st.button("Try the egg fried rice sample" if dish_mode else "Try the Wegmans receipt sample",
+                             key=prefix + "sample", type="primary"):
                 return
             state["review"] = SAMPLE_GUESS if dish_mode else SAMPLE_RECEIPT
             st.rerun()
@@ -127,7 +130,8 @@ def workflow(kind):
             return
 
     if sample:
-        st.caption("Egg fried rice sample · Ingredients and recipe come from the saved example.")
+        st.caption("Egg fried rice sample · Ingredients and recipe come from the saved example." if dish_mode else
+                   "Wegmans receipt sample · Grocery items and recipe come from the saved example.")
     review = state["review"]
     if dish_mode:
         if not review.dish:
@@ -140,7 +144,7 @@ def workflow(kind):
         confirmed = receipt.get("confirmed", {}) if receipt.get("source", (None,))[0] == sample else {}
         pantry = confirmed.get("available")
         if pantry is None:
-            pantry = [line.ingredient for line in SAMPLE_RECEIPT.items] if sample else []
+            pantry = SAMPLE_PANTRY if sample else []
         inputs = {"dish": dish, "visible": review.visible, "available": pantry}
         ready = bool(dish)
         if sample and not named(dish, [SAMPLE_RECIPE.dish]):
@@ -164,7 +168,7 @@ def workflow(kind):
         task = ("Give a plausible recipe for the confirmed dish. Prefer exact names from the available groceries when they match a recipe ingredient. Otherwise reuse visible ingredient names when applicable."
                 if dish_mode else
                 "Suggest one dish using as many confirmed groceries as practical. Reuse their exact names when used. Include all extra ingredients. The user will check available amounts.")
-        recipe = SAMPLE_RECIPE if sample else attempt(lambda: ask(Recipe, task, inputs), "Preparing your recipe…")
+        recipe = (SAMPLE_RECIPE if dish_mode else RECEIPT_RECIPE) if sample else attempt(lambda: ask(Recipe, task, inputs), "Preparing your recipe…")
         if recipe is not None:
             state.update(recipe=recipe, confirmed=inputs, version=uuid4().hex)
             st.rerun()
