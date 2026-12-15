@@ -406,5 +406,10 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | C-17 checks | `check_plan(plan, request, terms, other_restriction_conflicts: list[str] = [])`; `changes_from_request(problems) -> list[str]` | U3-D19, U3-D23 |
 | C-12 prompts | `generation_prompt(request, references, do_not_use)`; `revision_prompt(request, previous: MealPlan \| None, problems, format_error, references, do_not_use)` | U3-D19 |
 | Registry | `Services(llm_client, extraction, pipeline, icons)`; `make_services(llm, reference, terms, icons=None)` | U3-D22 |
+| **[U4]** C-10 `FollowUpContext` | Defined in `domain/followup.py` (plan, confirmed, description, preferences, dietary, conversation, source); `handle_action(action, context)`, `handle_chat(text, context)`; `__init__(llm, pipeline, terms)` | U4-D1, U4-D8 |
+| **[U4]** C-12 prompts | `explain_prompt(context, dish_index, step_index)`; `chat_prompt(context, text)`; schemas `ExplanationSchema`, `ChatReplySchema(kind, text, change)` | BR-Q1, BR-Q2 |
+| **[U4]** C-13 / C-14 | `FollowUpAction.drop_dish_indexes: list[int]` (additive); `FollowUpResult.additional: list[DishAdditional]`, `error_kind` (additive) | U4-D3, U4-D4 |
+| **[U4]** C-20 `additional_items(plan) -> list[DishAdditional]` | Additional and assumed-pantry items per dish (was `dict[int, list[RecipeIngredient]]`) | BR-A7 |
+| **[U4]** C-06 `followup_panel.render(plan, conversation, notice, can_go_back)`; `plan_view.render(..., explanations=None)` | Panel returns an action, chat text or "back" | frontend-components |
 | `services/registry.py` | `Services.pipeline`; `make_services(llm, reference, terms)` | U1-D13 pattern |
 | C-06 widgets | `plan_view.render(result, dietary, catalog=None)`; `preference_form.render(current)` | frontend-components |

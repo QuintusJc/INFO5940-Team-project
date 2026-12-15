@@ -641,3 +641,23 @@
 **Context**: CONSTRUCTION - U3 Gate 2 approved; U4 Gate 1 starts
 
 ---
+## CONSTRUCTION - U4 Follow-Up Gate 1 Artifacts Generated
+**Timestamp**: 2026-12-15T04:45:00Z
+**User Input**: N/A (continuing after U3 Gate 2 approval)
+**AI Response**: "Created U4 Functional Design (construction/u4-follow-up/functional-design/: domain-entities.md with FollowUpContext, DishAdditional, ExplanationSchema, ChatReplySchema, additive contract fields, session additions, TP-U4-1 to TP-U4-6; business-rules.md BR-A (7 buttons), BR-H (chat), BR-R (results), BR-Q (prompts), BR-U (panel), decisions U4-D1 to U4-D12; business-logic-model.md; frontend-components.md), NFR Requirements (NR-U4-1 to NR-U4-9; no new dependencies), NFR Design (PU4-1 to PU4-5; logical components), plans (functional design plan with Q1 chat dietary guard, Q2 failed follow-up keeps the plan, Q3 explanation placement; code generation plan with 11 steps). component-methods.md gained a U4 rows set. Impact check (standing rule): no requirement or story change (U4-D11 builds US-FUP-07 Scenario 2 in U5; story text unchanged). Extension compliance: PBT-01 compliant (TP-U4-1 to 6 identified); PBT-02 (TP-U4-5) and PBT-03 (TP-U4-1 to 4, 6) planned; PBT-07/08/09 planned as in U1-U3; Security and Resiliency baselines disabled."
+**Context**: CONSTRUCTION - U4 Follow-Up Gate 1
+
+---
+## CONSTRUCTION - U4 Follow-Up Gate 1 Approval Prompt
+**Timestamp**: 2026-12-15T04:45:00Z
+**AI Response**: "Presented U4 Gate 1 with the standard 2 options: Request Changes / Continue to Next Stage (U4 Code Generation). Asked for answers to Q1 to Q3 (recommended A for all)."
+**Context**: CONSTRUCTION - U4 Follow-Up Gate 1 approval gate
+
+---
+## CONSTRUCTION - U4 Follow-Up Gate 1 Approved
+**Timestamp**: 2026-12-15T05:04:56Z
+**User Input**: "Continue to next stage"
+**AI Response**: "Recorded U4 Gate 1 approval. Q1 to Q3 were left blank, so the recommended options stand: Q1 A (Python dietary guard on the restated chat change), Q2 A (failed follow-ups keep the current plan), Q3 A (explanations under the step and in the conversation). Committing and pushing to main (team git rule), then starting U4 Code Generation."
+**Context**: CONSTRUCTION - U4 Gate 1 approved; Code Generation starts
+
+---

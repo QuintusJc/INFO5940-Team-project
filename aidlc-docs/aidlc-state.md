@@ -77,6 +77,10 @@
   - [x] U3 Code Generation done (19/19 steps; 320 tests pass, coverage 99%; live run 2/2 ok on call 1) - awaiting Gate 2 approval
   - [x] U3 Gate 2 (code) approved (2026-12-15; reference_recipes.json review still open)
 - [ ] U4 Follow-Up - Gate 1 / Gate 2
+  - [x] U4 Functional Design, NFR Requirements, NFR Design, Code Generation plan written (2026-12-15) - awaiting Gate 1 approval (Q1 to Q3 open)
+  - [x] U4 Gate 1 approved (2026-12-15; Q1 A, Q2 A, Q3 A by default)
+  - [ ] U4 Code Generation done
+  - [ ] U4 Gate 2 (code) approved
 - [ ] U5 Planner - Gate 1 / Gate 2
 - [ ] U1 Could slot (sample mode) - Gate 1 / Gate 2 (only if time allows)
 - [ ] Build and Test gate (2026-12-16, until 6 PM ET)
@@ -110,7 +114,7 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U4 Follow-Up Gate 1 (U3 Recipe Engine approved 2026-12-15)
+- **Current Stage**: U4 Follow-Up Code Generation (Gate 2) - Steps 1-11
 - **Next Stage**: U4 Gate 2 (code), after Gate 1 approval
 - **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected-ingredients drafts await team review); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); team review of data/reference_recipes.json (AI draft, reviewed_by null); team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22
