@@ -73,7 +73,7 @@
   - [x] U3 Functional Design, NFR Requirements, NFR Design, Code Generation plan written (2026-12-15) - awaiting Gate 1 approval (Q1, Q2 open)
   - [x] U3 Gate 1 approved (2026-12-15; Q1 A, Q2 A by default)
   - [x] data/dietary_terms.json drafted by AI (2026-12-15) / reviewed by the team (2026-12-15, ShuYi Wang; corrections applied)
-  - [x] data/reference_recipes.json drafted (2026-12-15, 90 dishes) / [ ] reviewed by the team (before Gate 2)
+  - [x] data/reference_recipes.json drafted (2026-12-15, 90 dishes) / [x] reviewed by the team (2026-12-15, ShuYi Wang, after Build and Test approval)
   - [x] U3 Code Generation done (19/19 steps; 320 tests pass, coverage 99%; live run 2/2 ok on call 1) - awaiting Gate 2 approval
   - [x] U3 Gate 2 (code) approved (2026-12-15; reference_recipes.json review still open)
 - [x] U4 Follow-Up - Gate 1 / Gate 2
@@ -94,7 +94,8 @@
 - [x] Build and Test gate (2026-12-16, until 6 PM ET)
   - [x] Build and test instructions written and run (2026-12-15): build ok; unit 421 passed, 99% coverage; random PBT 283 passed; integration checkpoints 100 passed; live 4/4 ran (receipts 37/38 = 97%, no leaks) - awaiting Build and Test approval
   - [x] Build and Test approved (2026-12-15, Approve & Continue; NFR-5.7 deferred, requirements.md and stories.md QC-8 updated)
-  - Open (reported in build-and-test-summary.md): third receipt fixture (NFR-5.5); receipt expected files and reference_recipes.json not reviewed; NFR-5.7 deferred (was: scripts/check_calories.py missing); manual end-to-end click-through not run; store-hint finding (BR-L4)
+  - [x] Team decisions on open items (2026-12-15): ORTEGA WHL GRN TAC = taco shells (expected file correct, 97% stands); both receipt expected files and reference_recipes.json reviewed (ShuYi Wang); store hint (BR-L4) accepted as a known limitation, no code change
+  - Open (reported in build-and-test-summary.md): third receipt fixture (NFR-5.5, coming shortly; waiting for it); NFR-5.7 deferred; manual end-to-end click-through not run
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
@@ -126,6 +127,6 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Build and Test complete (approved 2026-12-15)
-- **Next Stage**: none this session (Operations is a placeholder and out of scope; stop after Build and Test approval)
-- **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected-ingredients drafts await team review); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); team review of data/reference_recipes.json (AI draft, reviewed_by null); team review of C-23 to C-27; owner name spellings
+- **Next Stage**: none this session (Operations is a placeholder and out of scope). Waiting for the third receipt fixture
+- **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected files reviewed 2026-12-15 by ShuYi Wang); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); ~~team review of data/reference_recipes.json~~ done 2026-12-15 (ShuYi Wang); team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

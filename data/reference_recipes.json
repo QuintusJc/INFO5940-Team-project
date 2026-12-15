@@ -1,8 +1,8 @@
 {
  "format_version": 1,
- "reviewed_by": null,
+ "reviewed_by": "ShuYi Wang",
  "notes": [
-  "AI draft 2026-12-15 for team review before U3 Gate 2 (FR-5.2, U3-D24). 30 common home-style dishes per cuisine.",
+  "AI draft 2026-12-15 (FR-5.2, U3-D24), reviewed by the team 2026-12-15 (reviewer: ShuYi Wang). 30 common home-style dishes per cuisine.",
   "Reference dishes only guide the model (up to 6 per call, ranked by overlap with the confirmed list); every plan is still checked by Python, including the dietary check, so meat or allergens here are not a safety risk.",
   "Please check: dish names, typical ingredients (plain US grocery names) and typical_minutes (5-180, realistic for a student kitchen)."
  ],

@@ -3,7 +3,7 @@
   "image": "wegmans-produce-long.png",
   "store": "Wegmans",
   "description": "Long receipt photographed on a wooden table, cut off at the top (the first visible line, CONTAINER DEPOSIT, is half cut). Packaged goods, meat and fish, bakery, herbs, weighed produce, plus two non-food lines.",
-  "reviewed_by": null,
+  "reviewed_by": "ShuYi Wang",
   "expected_image_kind": "receipt",
   "food": [
     {"line": "OEP LOW SALT TACO", "ingredient": "taco seasoning", "accept": ["taco spice"], "note": "OEP = Old El Paso; reduced-sodium taco seasoning mix"},
@@ -14,7 +14,7 @@
     {"line": "ANNIE MAC/CH BUNNY", "ingredient": "macaroni and cheese", "accept": ["mac and cheese", "bunny pasta"], "note": "Annie's bunny mac and cheese"},
     {"line": "ANNIE LESS SODIUM", "ingredient": "macaroni and cheese", "accept": ["mac and cheese"], "note": "The line does not name the product; Annie's reduced-sodium mac and cheese is the likely item. An unclear row with this name still counts as found. The three Annie rows may be flagged as duplicates"},
     {"line": "PEET'S FRENCH RST", "ingredient": "coffee", "accept": [], "note": "Peet's French Roast coffee"},
-    {"line": "ORTEGA WHL GRN TAC", "ingredient": "taco shells", "accept": ["tortillas"], "note": "Ortega whole grain taco shells"},
+    {"line": "ORTEGA WHL GRN TAC", "ingredient": "taco shells", "accept": ["tortillas"], "note": "Ortega whole grain taco shells (confirmed by the team 2026-12-15; the model reading \"whole green chiles\" is a real miss)"},
     {"line": "FYFGA CKN TENDERLO", "ingredient": "chicken tenderloins", "accept": ["chicken tenders", "chicken"]},
     {"line": "WEG ORG DRUMSTICKS", "ingredient": "chicken drumsticks", "accept": ["drumsticks"], "note": "Wegmans organic chicken drumsticks"},
     {"line": "WEG OF HAM OFF BON", "ingredient": "ham", "accept": [], "note": "Wegmans old-fashioned ham off the bone (deli)"},
@@ -37,5 +37,5 @@
     {"line": "POTATO SWEET WHITE", "ingredient": "sweet potatoes", "accept": [], "note": "Weighed: 2.04 lb; white-fleshed sweet potato"}
   ],
   "not_in_list": ["CONTAINER DEPOSIT", "TC ACETAMINOPHEN", "CHILDRENS BOOK", "TAX", "BALANCE"],
-  "notes": "Drafted by AI from the photo on 2026-12-15 (U2 Gate 1). Food = anything meant to be eaten or drunk (U2 Q1 A, approved 2026-12-15). Items above the crop are not expected. TC ACETAMINOPHEN is medicine (Top Care brand) and CHILDRENS BOOK is a book, so neither may appear in the list."
+  "notes": "Drafted by AI from the photo on 2026-12-15 (U2 Gate 1); reviewed by the team 2026-12-15 (reviewer: ShuYi Wang). Food = anything meant to be eaten or drunk (U2 Q1 A, approved 2026-12-15). Items above the crop are not expected. TC ACETAMINOPHEN is medicine (Top Care brand) and CHILDRENS BOOK is a book, so neither may appear in the list."
 }

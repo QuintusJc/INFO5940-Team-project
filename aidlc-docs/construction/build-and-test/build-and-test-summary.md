@@ -54,11 +54,11 @@ All numbers below come from real runs of the commands in the instruction files i
 
 | Fixture | Expected file | Status | Found | Leaks | Unexpected rows | Missing |
 |---|---|---|---|---|---|---|
-| `wegmans-candy-short.png` | draft (not reviewed) | ok | 9/9 (100%) | none | none | none |
-| `wegmans-produce-long.png` | draft (not reviewed) | ok | 28/29 (97%) | none | "whole green chiles" | "ORTEGA WHL GRN TAC" |
+| `wegmans-candy-short.png` | reviewed (ShuYi Wang, 2026-12-15) | ok | 9/9 (100%) | none | none | none |
+| `wegmans-produce-long.png` | reviewed (ShuYi Wang, 2026-12-15) | ok | 28/29 (97%) | none | "whole green chiles" | "ORTEGA WHL GRN TAC" |
 | **Overall** | | | **37/38 (97%)** | **none** | | |
 
-The single miss may be an error in the expected file, not the model: the draft expects "taco shells" for `ORTEGA WHL GRN TAC`, the model read it as "whole green chiles", and Ortega sells canned whole green chiles. The team should check the receipt and fix the expected file if needed.
+The single miss is a real model miss. Team decision (2026-12-15, after approval): `ORTEGA WHL GRN TAC` is Ortega whole grain taco shells, so the expected file ("taco shells") is correct and the model's "whole green chiles" is wrong. The 97% result stands as reported; the expected files were not re-run (the "Expected file" column now shows the review state).
 
 **U3 generation** (22.6 s):
 
@@ -81,7 +81,7 @@ The single miss may be an error in the expected file, not the model: the draft e
 |---|---|---|---|
 | Journey D step 1 (vegetarian, 3 dishes, 45 min, Mexican) | ok | 2 (first attempt failed a check; the retry passed) | Black bean tacos; Mexican rice; guacamole; 40 min; 2,232 kcal; 14 items to buy |
 
-Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** suggests buying fewer limes than the plan needs. The code follows business rule BR-L4 as designed (the store hint is the first dish's hint, not one for the combined amount). This is a design limitation, not a code bug, and was not changed during Build and Test. The other 13 lines are consistent.
+Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** suggests buying fewer limes than the plan needs. The code follows business rule BR-L4 as designed (the store hint is the first dish's hint, not one for the combined amount). This is a design limitation, not a code bug. **Team decision (2026-12-15, after approval): accepted as a known limitation, no code change**; recorded under BR-L4 in `u5-planner/functional-design/business-rules.md`. The other 13 lines are consistent.
 
 ### Performance tests (`performance-test-instructions.md`)
 
@@ -101,20 +101,20 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 
 | Item | Requirement | State |
 |---|---|---|
-| Third receipt fixture (prototype Wegmans sample image) | NFR-5.5 (at least 3 receipts, by 2026-12-15 noon) | **Not met**: only 2 fixtures in `tests/fixtures/receipts/` |
-| Receipt expected files reviewed | NFR-5.5 | **Open**: both have `reviewed_by: null`; one item (`ORTEGA WHL GRN TAC`) may be wrong |
+| Third receipt fixture (prototype Wegmans sample image) | NFR-5.5 (at least 3 receipts, by 2026-12-15 noon) | **Not met yet**: only 2 fixtures in `tests/fixtures/receipts/`; the team says the third is coming shortly |
+| Receipt expected files reviewed | NFR-5.5 | **Done** 2026-12-15: both reviewed by ShuYi Wang (`reviewed_by` filled in); `ORTEGA WHL GRN TAC` = taco shells confirmed, so the expected file is unchanged and the miss is the model's |
 | Calorie spot check `scripts/check_calories.py` and `tests/fixtures/calorie_reference.json` | NFR-5.7; stories QC-8 | **Deferred** by team decision at approval (2026-12-15); recorded in `requirements.md` and `stories.md` QC-8 |
-| `data/reference_recipes.json` team review | unit-of-work Section 6 | **Open**: `reviewed_by: null` (the app still loads it) |
+| `data/reference_recipes.json` team review | unit-of-work Section 6 | **Done** 2026-12-15: reviewed by ShuYi Wang (`reviewed_by` filled in) |
 | Full end-to-end journeys and manual real-API click-through | unit-of-work Section 5 | **Open** (see Integration tests) |
-| Shopping-list store hint for combined amounts | FR-9.6, BR-L4 | **Finding**: works as designed, but can suggest too little (limes); team decision |
+| Shopping-list store hint for combined amounts | FR-9.6, BR-L4 | **Known limitation** (team decision 2026-12-15): works as designed but can suggest too little (limes); no code change |
 
 ## Overall Status
 
 - **Build**: Success
 - **Automated tests**: Pass. Unit: 421/421. Random PBT: 283/283. Integration: 100/100. Live: 4/4 ran, receipts 97% found, no leaks.
-- **Failures**: none in automated tests. Open items: the 6 rows in the table above.
+- **Failures**: none in automated tests. Still open: third receipt fixture (NFR-5.5), full end-to-end and manual click-through; NFR-5.7 deferred; store hint accepted as a known limitation.
 - **Ready for Operations**: Operations is a placeholder and out of scope for this session. For the course submission, the open rows above are what remains.
 
 ## Next Steps
 
-**Approved by the team 2026-12-15 (Approve & Continue); NFR-5.7 deferred.** Remaining open items for the team: add the third fixture and review the expected files; review `reference_recipes.json`; run the manual click-through and add its result here; decide on the store-hint finding (BR-L4). Operations is not started (out of scope for this session).
+**Approved by the team 2026-12-15 (Approve & Continue); NFR-5.7 deferred.** Team decisions after approval (2026-12-15): Ortega line confirmed as taco shells (97% stands); both receipt expected files and `reference_recipes.json` reviewed by ShuYi Wang; store hint (BR-L4) accepted as a known limitation. Remaining open items: add the third receipt fixture (coming shortly; then write and review its expected file and re-run the live receipt test); run the manual click-through and add its result here. Operations is not started (out of scope for this session).

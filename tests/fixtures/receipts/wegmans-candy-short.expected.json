@@ -3,7 +3,7 @@
   "image": "wegmans-candy-short.png",
   "store": "Wegmans",
   "description": "Short scanned receipt, complete (10 item lines, cash payment). Mostly candy plus four McCormick seasoning mixes. Store address, phone, manager name and a transaction number are printed but are not item lines.",
-  "reviewed_by": null,
+  "reviewed_by": "ShuYi Wang",
   "expected_image_kind": "receipt",
   "food": [
     {"line": "LARABAR APPLE PIE", "ingredient": "fruit and nut bar", "accept": ["larabar", "apple pie bar", "date bar", "snack bar"], "note": "Larabar apple pie flavor (dates, nuts, apples)"},
@@ -17,5 +17,5 @@
     {"line": "SWED FISH ASST BX", "ingredient": "swedish fish", "accept": ["gummy candy", "gummy fish", "chewy candy"], "note": "Swedish Fish assorted box"}
   ],
   "not_in_list": ["TRID BUBLE VAL PK", "TAX", "BALANCE", "CASH", "CHANGE"],
-  "notes": "Drafted by AI from the scan on 2026-12-15 (U2 Gate 1). TRID BUBLE VAL PK (Trident bubble gum value pack) is listed as not-in-list because chewing gum is not food under U2 Q1 option A (approved 2026-12-15). The store manager's name and the store address must not appear anywhere in the list."
+  "notes": "Drafted by AI from the scan on 2026-12-15 (U2 Gate 1); reviewed by the team 2026-12-15 (reviewer: ShuYi Wang). TRID BUBLE VAL PK (Trident bubble gum value pack) is listed as not-in-list because chewing gum is not food under U2 Q1 option A (approved 2026-12-15). The store manager's name and the store address must not appear anywhere in the list."
 }
