@@ -7,10 +7,13 @@ import streamlit as st
 from receiptchef.domain.models import DIETARY_LABELS, DietaryPreferences, make_preferences
 from receiptchef.infra.preferences_store import PreferencesStore
 from receiptchef.ui.session import SessionStore
+from receiptchef.ui.session_reset import set_sample_mode
 from receiptchef.ui.widgets import dietary_form, notices
 
 OLD_PLAN_NOTE = "Your current plan was made with your previous preferences."
 CONFIRM_KEY = "settings_confirm_clear"
+SAMPLE_HELP = "Uses a saved example receipt and plan. No AI calls are made."
+SAMPLE_CLEARS = "Turning sample mode on or off clears your current receipt, list and plans."
 
 
 def describe(prefs: DietaryPreferences | None) -> str:
@@ -61,4 +64,17 @@ def render(store: SessionStore, prefs_store: PreferencesStore) -> None:
         if cancel.button("Cancel", key="settings_clear_cancel"):
             st.session_state[CONFIRM_KEY] = False
             st.rerun()
+    _sample_section(store)
     notices.allergen_notice()
+
+
+def _sample_section(store: SessionStore) -> None:
+    """(Could) Sample mode toggle (FR-10.5, BR-S2 to BR-S4)."""
+    st.divider()
+    st.subheader("Sample mode")
+    on = store.sample_mode()
+    wanted = st.toggle("Sample mode", value=on, key="settings_sample_mode", help=SAMPLE_HELP)
+    st.caption(f"{SAMPLE_HELP} {SAMPLE_CLEARS}")
+    if wanted != on:
+        set_sample_mode(store, wanted)
+        st.rerun()

@@ -41,6 +41,7 @@ from receiptchef.domain.results import (
     PipelineResult,
     PrepareResult,
 )
+from receiptchef.infra.data_loader import placeholder_image
 from receiptchef.infra.image_prep import prepare_image
 from receiptchef.services.registry import Services
 from receiptchef.ui import navigation
@@ -73,6 +74,10 @@ PANTRY_HINT = "Add items you already have, such as oil, salt, rice or soy sauce.
 OLD_PLAN_NOTE = "Your current plan was made with your previous preferences."
 FIRST_CALL = followup_section.FIRST_CALL
 HANDOFF_READY = "Your shopping list is ready on the Planner page."
+SAMPLE_RECEIPT_TEXT = "Sample mode: a saved Wegmans receipt with 13 items. No AI calls are made."
+SAMPLE_RECEIPT_NAME = "sample receipt"
+SAMPLE_PREFS = "The sample plan has 2 Chinese dishes in about 30 minutes."
+SAMPLE_NO_FIT = "The sample plan does not fit your saved preferences, so it is not shown."
 
 # UI-only state (widget versions and one-shot messages); business state lives in SessionStore.
 _UPLOAD_VERSION = "rc_ui_upload_version"
@@ -142,8 +147,24 @@ def _receipt_label(store: SessionStore, index: int) -> str:
 # --- 1. Upload ---------------------------------------------------------------------------------
 
 
+def _sample_receipt_section(store: SessionStore, services: Services) -> None:
+    """(Could) Sample mode replaces the uploader (BR-S8)."""
+    st.caption(SAMPLE_RECEIPT_TEXT)
+    has_list = store.extraction() is not None
+    left, right = st.columns([3, 1])
+    if not has_list and left.button(
+        "Use the sample receipt", key="sample_receipt_button", type="primary"
+    ):
+        _run_extraction(store, services, [placeholder_image()], [SAMPLE_RECEIPT_NAME])
+    if has_list and right.button("Start over", key="start_over_button"):
+        _start_over(store)
+
+
 def _upload_section(store: SessionStore, services: Services) -> None:
     st.subheader("1. Upload receipts")
+    if store.sample_mode():
+        _sample_receipt_section(store, services)
+        return
     files: list[UploadedFile] = (
         st.file_uploader(
             "Receipts",
@@ -424,6 +445,8 @@ def _generate(store: SessionStore, services: Services, prefs: RecipePreferences)
 
 def _preferences_section(store: SessionStore, services: Services) -> None:
     st.subheader("4. Recipe preferences")
+    if store.sample_mode():  # BR-S10 (Q1 A)
+        st.caption(SAMPLE_PREFS)
     dietary = store.dietary()
     chosen = preference_form.render(
         store.recipe_preferences(), free_text=bool(dietary and dietary.other_text)
@@ -448,6 +471,9 @@ def _plan_section(store: SessionStore, services: Services) -> None:
         prefs = store.recipe_preferences()
         if notices.model_error(current.error_kind, key="plan_retry") and prefs is not None:
             _generate(store, services, prefs)
+        return
+    if store.sample_mode() and current.status == "no_safe_plan":  # BR-S11, A-10
+        st.warning(SAMPLE_NO_FIT)
         return
     plan_view.render(current, store.dietary(), services.icons, store.explanations())
     if current.plan is not None:  # BR-O1
@@ -502,4 +528,5 @@ def _followup_section(store: SessionStore, services: Services) -> None:
         source="generator",
         key_prefix="fup",
         handoff=lambda: _handoff(store, services),
+        sample_mode=store.sample_mode(),
     ).render("6. Change or ask about your plan")

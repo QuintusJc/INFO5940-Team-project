@@ -184,3 +184,10 @@ class SessionStore:
 
     def set_planner_unmarked(self, keys: set[str]) -> None:
         self._set("planner_unmarked", set(keys))
+
+    # [U1 Could slot] Sample mode (session only, S-D5)
+    def sample_mode(self) -> bool:
+        return self._get("sample_mode", False)
+
+    def set_sample_mode(self, on: bool) -> None:
+        self._set("sample_mode", on)

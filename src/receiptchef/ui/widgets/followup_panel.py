@@ -53,6 +53,11 @@ BUTTON_KEYS = {  # key suffixes; the full key is f"{key_prefix}_{suffix}"
     "identify_additional": "additional",
 }
 IMMEDIATE = {"other_meals", "identify_additional"}
+SAMPLE_ALLOWED = {"identify_additional"}  # no model call (BR-S12)
+SAMPLE_NOTE = (
+    'In sample mode only "What else do I need to buy?" and "Make a shopping list" work, '
+    "because the other actions need the AI service."
+)
 
 
 def open_key(p: str) -> str:
@@ -157,15 +162,20 @@ def render(
     conversation: list[ChatTurn],
     can_go_back: bool,
     key_prefix: str = "fup",
+    sample_mode: bool = False,
 ) -> PanelInput | None:
     """Buttons, the open action's inputs, conversation and chat (BR-U1 to BR-U3)."""
     p = key_prefix
     clicked: PanelInput | None = None
+    if sample_mode:
+        st.caption(SAMPLE_NOTE)
     rows = [BUTTONS[:4], BUTTONS[4:]]
     for row in rows:
         columns = st.columns(len(row))
         for column, (kind, label) in zip(columns, row, strict=True):
-            if column.button(label, key=f"{p}_{BUTTON_KEYS[kind]}", use_container_width=True):
+            off = sample_mode and kind not in SAMPLE_ALLOWED
+            key = f"{p}_{BUTTON_KEYS[kind]}"
+            if column.button(label, key=key, use_container_width=True, disabled=off):
                 if kind in IMMEDIATE:
                     clicked = FollowUpAction.model_validate({"kind": kind})
                     st.session_state[open_key(p)] = None
@@ -174,6 +184,8 @@ def render(
     if can_go_back and st.button("Back to the previous plan", key=f"{p}_previous"):
         clicked = GoBack()
     open_kind: str | None = st.session_state.get(open_key(p))
+    if sample_mode and open_kind not in SAMPLE_ALLOWED:
+        open_kind = None
     if clicked is None and open_kind is not None:
         with st.container(border=True):
             clicked = _inputs(open_kind, plan, prefs, p)
@@ -186,8 +198,10 @@ def render(
         max_chars=MAX_USER_TEXT_CHARS,
         key=f"{p}_chat_input_{version}",
         placeholder="For example: Can I make dish 2 the night before?",
+        disabled=sample_mode,
     )
-    if st.button("Send message", key=f"{p}_chat_send") and clicked is None:
+    send = st.button("Send message", key=f"{p}_chat_send", disabled=sample_mode)
+    if send and clicked is None:
         if text.strip():
             st.session_state[chat_version_key(p)] = version + 1
             clicked = ChatText(text.strip())

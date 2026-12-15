@@ -47,6 +47,7 @@ class Section:
         source: Literal["generator", "planner"] = "generator",
         key_prefix: str = "fup",
         handoff: Callable[[], None] | None = None,
+        sample_mode: bool = False,
     ) -> None:
         self.slot = slot
         self.services = services
@@ -56,6 +57,7 @@ class Section:
         self.source: Literal["generator", "planner"] = source
         self.p = key_prefix
         self.handoff = handoff
+        self.sample_mode = sample_mode
 
     def context(self, result: PipelineResult) -> FollowUpContext | None:
         prefs = self.slot.recipe_preferences()
@@ -184,7 +186,12 @@ class Section:
         previous = self.slot.previous_result()
         can_go_back = previous is not None and previous.plan is not None
         request = followup_panel.render(
-            context.plan, context.preferences, self.slot.conversation(), can_go_back, self.p
+            context.plan,
+            context.preferences,
+            self.slot.conversation(),
+            can_go_back,
+            self.p,
+            sample_mode=self.sample_mode,
         )
         if isinstance(request, followup_panel.GoBack) and previous is not None:  # BR-A5
             self.slot.push(previous)

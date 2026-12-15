@@ -30,6 +30,10 @@ from receiptchef.ui.widgets import (
 FROM_GENERATOR = "These dishes come from your Generator plan."
 DESCRIBE_HELP = "For example: a vegetarian Mexican dinner for two, nothing too spicy."
 ACCEPT_HINT = "Happy with these dishes? Use them to make a shopping list."
+SAMPLE_NOTE = (
+    "Describing a meal needs the AI service. In sample mode, use Make a shopping list "
+    "on the Generator page."
+)
 
 
 def _slot(store: SessionStore) -> PlanSlot:
@@ -55,6 +59,7 @@ def render(store: SessionStore, services: Services) -> None:
         description=store.planner_description(),
         source="planner",
         key_prefix="planner_fup",
+        sample_mode=store.sample_mode(),
     ).render("3. Change or ask about your dishes")
     if sl is not None and store.planner_accepted():
         _shopping_section(store, services, sl)
@@ -85,12 +90,16 @@ def _propose(store: SessionStore, services: Services, text: str, prefs: RecipePr
 
 def _describe_section(store: SessionStore, services: Services) -> None:
     st.subheader("1. Describe what you want")
+    sample = store.sample_mode()
+    if sample:  # BR-S13
+        st.caption(SAMPLE_NOTE)
     text = st.text_area(
         "What would you like to eat?",
         value=store.planner_description() or "",
         max_chars=MAX_USER_TEXT_CHARS,
         key="planner_description_input",
         placeholder=DESCRIBE_HELP,
+        disabled=sample,
     )
     dietary = store.dietary()
     chosen = preference_form.render(  # BR-N1
@@ -98,11 +107,11 @@ def _describe_section(store: SessionStore, services: Services) -> None:
         free_text=bool(dietary and dietary.other_text),
         key_prefix="planner_pref",
         submit_label="Suggest dishes",
-        disabled=not text.strip(),
+        disabled=sample or not text.strip(),
     )
-    if not text.strip():
+    if not sample and not text.strip():
         st.caption("Describe what you want to eat to get dish suggestions.")
-    if chosen is not None and text.strip():
+    if chosen is not None and text.strip() and not sample:
         _propose(store, services, text.strip(), chosen)
 
 

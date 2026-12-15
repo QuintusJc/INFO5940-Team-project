@@ -10,14 +10,18 @@ from receiptchef.infra.data_loader import (
     load_dietary_terms,
     load_icon_catalog,
     load_reference_recipes,
+    load_sample_responses,
 )
 from receiptchef.infra.llm_client import AnthropicLLMClient
 from receiptchef.infra.logging_setup import configure_logging
 from receiptchef.infra.preferences_store import PreferencesStore
+from receiptchef.infra.sample_llm_client import SampleLLMClient
 from receiptchef.services.registry import Services, make_services
 from receiptchef.ui import navigation
 from receiptchef.ui.pages import generator, onboarding, planner, settings
 from receiptchef.ui.session import SessionStore
+from receiptchef.ui.session_reset import set_sample_mode
+from receiptchef.ui.widgets import notices
 from receiptchef.ui.widgets.banner import render_banner
 
 SETUP_STEPS = """
@@ -25,6 +29,11 @@ SETUP_STEPS = """
 2. Put your key after `ANTHROPIC_API_KEY=`.
 3. Restart the app with `uv run streamlit run src/receiptchef/app.py`.
 """
+
+
+SAMPLE_OFFER = (
+    "No key yet? You can **try sample mode**: a saved example receipt and plan, with no AI calls."
+)
 
 
 @st.cache_resource(show_spinner=False)
@@ -38,8 +47,22 @@ def _cached_services(api_key: str, model: str, effort: Effort) -> Services:
     )
 
 
-def build_services(config: Settings) -> Services:
-    """Create the services once per process and model (U1-D13)."""
+@st.cache_resource(show_spinner=False)
+def _cached_sample_services() -> Services:
+    """(Could) Normal services on recorded responses; cached apart from the real ones (S-D7)."""
+    return make_services(
+        SampleLLMClient(load_sample_responses()),
+        load_reference_recipes(),
+        load_dietary_terms(),
+        load_icon_catalog(),
+    )
+
+
+def build_services(config: Settings, sample: bool = False) -> Services:
+    """Create the services once per process and model (U1-D13); sample mode never builds the
+    Anthropic client (FR-10.5, NR-S-1)."""
+    if sample:
+        return _cached_sample_services()
     if config.api_key is None:
         raise RuntimeError("build_services needs an API key")
     return _cached_services(config.api_key.get_secret_value(), config.model, config.effort)
@@ -52,9 +75,13 @@ def show_data_error(error: DataFileError) -> None:
     )
 
 
-def show_setup_message() -> None:
+def show_setup_message(store: SessionStore) -> None:
     st.error("ReceiptChef needs an Anthropic API key")
     st.markdown(SETUP_STEPS)
+    st.markdown(SAMPLE_OFFER)  # BR-S1
+    if st.button("Try sample mode", key="try_sample_mode"):
+        set_sample_mode(store, True)
+        st.rerun()
 
 
 def main() -> None:
@@ -62,11 +89,14 @@ def main() -> None:
     configure_logging()
     config = load_settings()
     render_banner()
-    if config.api_key is None:  # BR-S1: no client, no model call
-        show_setup_message()
-        return
-
     store = SessionStore()
+    sample = store.sample_mode()
+    if config.api_key is None and not sample:  # BR-S1: no client, no model call
+        show_setup_message(store)
+        return
+    if sample:  # BR-S14
+        notices.sample_banner()
+
     prefs_store = PreferencesStore(config.preferences_path)
     loaded = prefs_store.load()
     if loaded.status == "ok":
@@ -86,7 +116,7 @@ def main() -> None:
         ]
     else:  # BR-S3
         try:
-            services = build_services(config)
+            services = build_services(config, sample)
         except DataFileError as error:  # U3-D22
             show_data_error(error)
             return

@@ -1,0 +1,266 @@
+{
+  "format_version": 1,
+  "description": "Sample mode (FR-10.5, D-14): recorded responses converted from the prototype snapshot e797206 (SAMPLE_RECEIPT, RECEIPT_RECIPE, SAMPLE_RECIPE). Keyed by schema class name (S-D1). Calories and store units are estimates.",
+  "responses": {
+    "ReceiptExtractionSchema": {
+      "image_kind": "receipt",
+      "items": [
+        {
+          "raw_text": "WBO LG BRN EGG",
+          "ingredient_name": "eggs",
+          "quantity": 12,
+          "unit": null,
+          "status": "food",
+          "explanation": "Wegmans large brown eggs, one dozen"
+        },
+        {
+          "raw_text": "ICEPROV COFFEE",
+          "ingredient_name": "coffee skyr",
+          "quantity": 1,
+          "unit": null,
+          "status": "unclear",
+          "explanation": "Probably Icelandic Provisions coffee skyr (a thick yogurt); please check"
+        },
+        {
+          "raw_text": "ICEPROV STRWBERRY",
+          "ingredient_name": "strawberry yogurt",
+          "quantity": 1,
+          "unit": null,
+          "status": "unclear",
+          "explanation": "Probably Icelandic Provisions strawberry skyr; please check"
+        },
+        {
+          "raw_text": "ICELANDIC YOGURT",
+          "ingredient_name": "skyr",
+          "quantity": 1,
+          "unit": null,
+          "status": "food",
+          "explanation": "Icelandic-style plain yogurt"
+        },
+        {
+          "raw_text": "COCA COLA CLASSIC",
+          "ingredient_name": "cola",
+          "quantity": 1,
+          "unit": null,
+          "status": "food",
+          "explanation": null
+        },
+        {
+          "raw_text": "BEEF SHAVED STEAK",
+          "ingredient_name": "shaved beef",
+          "quantity": 1.02,
+          "unit": "lb",
+          "status": "food",
+          "explanation": "Thinly shaved beef steak"
+        },
+        {
+          "raw_text": "CARAMELIZED PECANS",
+          "ingredient_name": "pecans",
+          "quantity": 1,
+          "unit": null,
+          "status": "food",
+          "explanation": "Caramelized pecans (a snack)"
+        },
+        {
+          "raw_text": "ONION WHITE",
+          "ingredient_name": "white onion",
+          "quantity": 0.61,
+          "unit": "lb",
+          "status": "food",
+          "explanation": null
+        },
+        {
+          "raw_text": "WB BAG PET SHAI BO",
+          "ingredient_name": "bok choy",
+          "quantity": 1,
+          "unit": null,
+          "status": "unclear",
+          "explanation": "Probably Wegmans bagged petite Shanghai bok choy; please check"
+        },
+        {
+          "raw_text": "GREEN ONION BUNCH",
+          "ingredient_name": "green onions",
+          "quantity": 1,
+          "unit": null,
+          "status": "food",
+          "explanation": null
+        },
+        {
+          "raw_text": "MICRO SWEET POTATO",
+          "ingredient_name": "sweet potato",
+          "quantity": 1,
+          "unit": null,
+          "status": "food",
+          "explanation": "Microwavable sweet potato"
+        },
+        {
+          "raw_text": "BANANAS",
+          "ingredient_name": "bananas",
+          "quantity": 2.3,
+          "unit": "lb",
+          "status": "food",
+          "explanation": null
+        },
+        {
+          "raw_text": "PEELED GARLIC",
+          "ingredient_name": "garlic",
+          "quantity": 1,
+          "unit": null,
+          "status": "food",
+          "explanation": "Peeled garlic cloves"
+        }
+      ]
+    },
+    "GenerationSchema": {
+      "outcome": "plan",
+      "dishes": [
+        {
+          "name": "Beef and bok choy stir-fry",
+          "cuisine": "chinese",
+          "ingredients": [
+            {
+              "name": "shaved beef",
+              "quantity": "8 oz",
+              "estimated_kcal": 480,
+              "source": "confirmed",
+              "allergen_tags": [
+                "no_beef",
+                "vegetarian",
+                "vegan"
+              ],
+              "store_unit_hint": "1 package (1 lb)"
+            },
+            {
+              "name": "bok choy",
+              "quantity": "4 small heads, halved",
+              "estimated_kcal": 40,
+              "source": "confirmed",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bag"
+            },
+            {
+              "name": "white onion",
+              "quantity": "1/2, sliced",
+              "estimated_kcal": 25,
+              "source": "confirmed",
+              "allergen_tags": [],
+              "store_unit_hint": "1 onion"
+            },
+            {
+              "name": "garlic",
+              "quantity": "3 cloves, minced",
+              "estimated_kcal": 15,
+              "source": "confirmed",
+              "allergen_tags": [],
+              "store_unit_hint": "1 head"
+            },
+            {
+              "name": "green onions",
+              "quantity": "2 stalks, cut into 2-inch pieces",
+              "estimated_kcal": 10,
+              "source": "confirmed",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bunch"
+            },
+            {
+              "name": "soy sauce",
+              "quantity": "2 tbsp",
+              "estimated_kcal": 20,
+              "source": "assumed_pantry",
+              "allergen_tags": [
+                "gluten"
+              ],
+              "store_unit_hint": "1 bottle"
+            },
+            {
+              "name": "cooking oil",
+              "quantity": "1 tbsp",
+              "estimated_kcal": 120,
+              "source": "assumed_pantry",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bottle"
+            },
+            {
+              "name": "rice",
+              "quantity": "1 cup, cooked, to serve",
+              "estimated_kcal": 205,
+              "source": "assumed_pantry",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bag (2 lb)"
+            }
+          ],
+          "steps": [
+            "Slice the onion, mince the garlic, and cut the green onions. Rinse the bok choy well.",
+            "Heat the oil in a skillet over high heat. Stir-fry the beef until browned and cooked through, then set it aside.",
+            "Add the onion and garlic to the pan and cook for 1 minute. Add the bok choy and cook until the leaves wilt.",
+            "Return the beef, add the soy sauce and green onions, toss for 30 seconds, and serve over rice."
+          ]
+        },
+        {
+          "name": "Egg fried rice",
+          "cuisine": "chinese",
+          "ingredients": [
+            {
+              "name": "rice",
+              "quantity": "1 cup, cooked and chilled",
+              "estimated_kcal": 205,
+              "source": "assumed_pantry",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bag (2 lb)"
+            },
+            {
+              "name": "eggs",
+              "quantity": "2 large",
+              "estimated_kcal": 145,
+              "source": "confirmed",
+              "allergen_tags": [
+                "eggs",
+                "vegan"
+              ],
+              "store_unit_hint": "1 dozen"
+            },
+            {
+              "name": "green onions",
+              "quantity": "2 stalks",
+              "estimated_kcal": 10,
+              "source": "confirmed",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bunch"
+            },
+            {
+              "name": "cooking oil",
+              "quantity": "2 tsp",
+              "estimated_kcal": 80,
+              "source": "assumed_pantry",
+              "allergen_tags": [],
+              "store_unit_hint": "1 bottle"
+            },
+            {
+              "name": "soy sauce",
+              "quantity": "1 tsp",
+              "estimated_kcal": 5,
+              "source": "assumed_pantry",
+              "allergen_tags": [
+                "gluten"
+              ],
+              "store_unit_hint": "1 bottle"
+            }
+          ],
+          "steps": [
+            "Slice the green onions and beat the eggs.",
+            "Heat the oil in a skillet. Scramble the eggs until set.",
+            "Add the chilled cooked rice and stir-fry until steaming hot throughout.",
+            "Stir in the green onions and soy sauce, then serve."
+          ]
+        }
+      ],
+      "total_minutes": 30,
+      "time_assumptions": [
+        "Rice is already cooked (leftover or made earlier).",
+        "Both dishes share one skillet, cooked one after the other."
+      ],
+      "conflict_explanation": null,
+      "other_restriction_conflicts": []
+    }
+  }
+}

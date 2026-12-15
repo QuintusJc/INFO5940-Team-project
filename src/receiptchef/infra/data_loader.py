@@ -9,7 +9,9 @@ from pydantic import BaseModel, ValidationError
 
 from receiptchef.domain.dietary import DietaryTerms
 from receiptchef.domain.ingredient_art import IconCatalog
+from receiptchef.domain.models import PreparedImage
 from receiptchef.domain.reference_search import ReferenceData
+from receiptchef.infra.sample_llm_client import SampleResponses
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -20,6 +22,8 @@ REFERENCE_RECIPES_PATH = DATA_DIR / "reference_recipes.json"
 DIETARY_TERMS_PATH = DATA_DIR / "dietary_terms.json"
 ICON_CATALOG_PATH = ASSETS_DIR / "ingredient-catalog.json"
 ICON_DIR = ASSETS_DIR / "ingredients"
+SAMPLE_PATH = DATA_DIR / "sample" / "journey_a.json"
+PLACEHOLDER_IMAGE = ASSETS_DIR / "bag.webp"
 
 
 class DataFileError(Exception):
@@ -62,3 +66,16 @@ def load_icon_catalog(path: Path = ICON_CATALOG_PATH, icon_dir: Path = ICON_DIR)
         if not (icon_dir / entry.file).is_file():
             raise DataFileError(path, f"lists a missing icon file ({entry.file})")
     return catalog
+
+
+def load_sample_responses(path: Path = SAMPLE_PATH) -> SampleResponses:
+    """(Could) Recorded responses for sample mode (C-28, D-14)."""
+    return load_json_model(path, SampleResponses)
+
+
+def placeholder_image(path: Path = PLACEHOLDER_IMAGE) -> PreparedImage:
+    """(Could) The image passed to the sample extraction call (S-D3); never sent anywhere."""
+    try:
+        return PreparedImage(data=path.read_bytes(), media_type="image/webp")
+    except OSError as exc:
+        raise DataFileError(path, "cannot be read") from exc

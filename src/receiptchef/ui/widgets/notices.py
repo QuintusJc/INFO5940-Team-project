@@ -14,6 +14,7 @@ ALLERGEN_NOTICE = (
     "medical advice. Always check ingredient labels."
 )
 CALORIE_NOTICE = "Calories are approximate estimates."
+SAMPLE_LABEL = "Sample - saved example data"
 
 _UNREACHABLE = "We couldn't reach the AI service. Your work is saved. Please try again."
 ERROR_MESSAGES: dict[ErrorKind, str] = {
@@ -56,3 +57,8 @@ def model_error(error_kind: ErrorKind | None, key: str = "model_error_retry") ->
     if kind in NO_RETRY:
         return False
     return st.button("Try again", key=key, type="primary")
+
+
+def sample_banner() -> None:
+    """(Could) Label on every page while sample mode is on (FR-10.5, BR-S14)."""
+    st.info(SAMPLE_LABEL, icon=":material/science:")

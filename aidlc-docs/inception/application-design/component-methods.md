@@ -417,5 +417,9 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | **[U5]** C-06 widgets | `followup_section.Section(slot, services, dietary, confirmed, description, source, key_prefix, handoff).render(title)` (moved from `generator.py`); `followup_panel.render(..., key_prefix="fup")`; `preference_form.render(current, free_text, key_prefix, submit_label, disabled)`; `shopping_list_view.render(sl, catalog) -> tuple[set[str], set[str]]` (keys marked, keys unmarked) | U5-D2, U5-D9, BR-L7 |
 | **[U5]** C-01 helper | `ui/navigation.register(pages)`, `go_to(name) -> bool` | U5-D3, U5-D12 |
 | **[U5]** Registry | `Services.planner` (same `make_services` signature) | U1-D13 pattern |
+| **[U1 Could]** C-28 | `SampleLLMClient(recorded: SampleResponses)` implements `vision_json` / `text_json`; recordings keyed `"ReceiptExtractionSchema"` and `"GenerationSchema"` (not `"MealPlan"`); unrecorded -> `unavailable("sample_mode")` | S-D1, S-D2 |
+| **[U1 Could]** C-25 loaders | `load_sample_responses(path)`, `placeholder_image(path)` (bundled bag icon) | S-D3 |
+| **[U1 Could]** C-01 / C-07 | `build_services(config, sample=False)`; `show_setup_message(store)` offers sample mode; `SessionStore.sample_mode()` / `set_sample_mode(on)`; `ui/session_reset.clear_work(state)`, `set_sample_mode(store, on)`; `notices.sample_banner()` | S-D4, S-D5, S-D7 |
+| **[U1 Could]** C-06 | `followup_panel.render(..., sample_mode=False)`; `followup_section.Section(..., sample_mode=False)` | BR-S12 |
 | `services/registry.py` | `Services.pipeline`; `make_services(llm, reference, terms)` | U1-D13 pattern |
 | C-06 widgets | `plan_view.render(result, dietary, catalog=None)`; `preference_form.render(current)` | frontend-components |
