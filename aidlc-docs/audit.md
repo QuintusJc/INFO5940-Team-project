@@ -735,3 +735,23 @@
 **Context**: CONSTRUCTION - U5 Gate 2 approved; U1 Could slot starts
 
 ---
+## CONSTRUCTION - U1 Could Slot (Sample Mode) Gate 1 Artifacts Generated
+**Timestamp**: 2026-12-15T05:38:10Z
+**User Input**: N/A (continuing after U5 Gate 2 approval)
+**AI Response**: "Created sample-mode design in construction/u1-sample-mode/ (domain-entities: SampleResponses, SampleLLMClient, recorded data from prototype snapshot e797206, session flag, TP-S-1 to TP-S-3; business-rules BR-S1 to BR-S15, decisions S-D1 to S-D8; business-logic-model; frontend-components), NFR Requirements (NR-S-1 to NR-S-5; no new dependencies; no live test), NFR Design (PS-1 to PS-3, logical components), plans (functional design plan with Q1 preferences in sample mode; code generation plan with 10 steps). Impact check: none (S-D1 corrects the recording key name in the design text). Extension compliance: PBT-01 compliant (TP-S-1 to 3); PBT-03 and PBT-07/08/09 planned; PBT-02 N/A (no new serialized model besides SampleResponses, which is loaded only); Security and Resiliency baselines disabled."
+**Context**: CONSTRUCTION - U1 Could slot Gate 1
+
+---
+## CONSTRUCTION - U1 Could Slot Gate 1 Approval Prompt
+**Timestamp**: 2026-12-15T05:38:10Z
+**AI Response**: "Presented sample-mode Gate 1 with the standard 2 options: Request Changes / Continue to Next Stage (Code Generation). Asked for the answer to Q1 (recommended A)."
+**Context**: CONSTRUCTION - U1 Could slot Gate 1 approval gate
+
+---
+## CONSTRUCTION - U1 Could Slot Gate 1 Approved
+**Timestamp**: 2026-12-15T05:38:45Z
+**User Input**: "continue to next stage"
+**AI Response**: "Recorded sample-mode Gate 1 approval. Q1 left blank, so the recommended option stands: Q1 A (preference form stays usable; other choices give Plan B). Committing and pushing to main (team git rule), then executing the sample-mode code generation plan."
+**Context**: CONSTRUCTION - U1 Could slot Gate 1 approved; Code Generation starts
+
+---
