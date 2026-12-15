@@ -411,5 +411,11 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | **[U4]** C-13 / C-14 | `FollowUpAction.drop_dish_indexes: list[int]` (additive); `FollowUpResult.additional: list[DishAdditional]`, `error_kind` (additive) | U4-D3, U4-D4 |
 | **[U4]** C-20 `additional_items(plan) -> list[DishAdditional]` | Additional and assumed-pantry items per dish (was `dict[int, list[RecipeIngredient]]`) | BR-A7 |
 | **[U4]** C-06 `followup_panel.render(plan, conversation, notice, can_go_back)`; `plan_view.render(..., explanations=None)` | Panel returns an action, chat text or "back" | frontend-components |
+| **[U5]** C-11 PlannerService | `propose(description, preferences, dietary, on_progress=None)`; `from_generator(result, preferences, confirmed) -> PlannerState(result, preferences, confirmed)`; `shopping_list(plan, confirmed, marks, unmarked)`; `followup_confirmed(confirmed, have)` | U5-D11, BR-F2p |
+| **[U5]** C-20 shopping | `parse_quantity(text)`, `combine_quantities(quantities)`, `shopping_key(name)`, `build_shopping_list(plan, confirmed, marks, unmarked)` | BR-L1 to BR-L6, U5-D13 |
+| **[U5]** C-07 | `PlanSlot(store, "generator" \| "planner")` replaces `planner_state()`; `SessionStore` adds `raw`/`set_raw` and Planner keys (description, confirmed, accepted, from_generator, marks, unmarked) | U5-D1 |
+| **[U5]** C-06 widgets | `followup_section.Section(slot, services, dietary, confirmed, description, source, key_prefix, handoff).render(title)` (moved from `generator.py`); `followup_panel.render(..., key_prefix="fup")`; `preference_form.render(current, free_text, key_prefix, submit_label, disabled)`; `shopping_list_view.render(sl, catalog) -> tuple[set[str], set[str]]` (keys marked, keys unmarked) | U5-D2, U5-D9, BR-L7 |
+| **[U5]** C-01 helper | `ui/navigation.register(pages)`, `go_to(name) -> bool` | U5-D3, U5-D12 |
+| **[U5]** Registry | `Services.planner` (same `make_services` signature) | U1-D13 pattern |
 | `services/registry.py` | `Services.pipeline`; `make_services(llm, reference, terms)` | U1-D13 pattern |
 | C-06 widgets | `plan_view.render(result, dietary, catalog=None)`; `preference_form.render(current)` | frontend-components |

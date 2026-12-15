@@ -701,3 +701,37 @@
 **Context**: CONSTRUCTION - U5 Gate 1 approved; U5 Code Generation starts
 
 ---
+## CONSTRUCTION - U5 Code Generation: Design Decisions Recorded Before Code
+**Timestamp**: 2026-12-15T05:25:24Z
+**User Input**: N/A (executing the approved U5 code generation plan)
+**AI Response**: "Recorded U5-D11 (planner_confirmed is a copy of the session's Generator confirmed list taken at the handoff and at a Planner request from scratch; the request from scratch still sends confirmed=None; used for auto-marks and Planner follow-ups, per FR-9.7) and U5-D12 (page objects for navigation kept per browser session in st.session_state) in u5-planner business-rules.md and domain-entities.md before the dependent code. Impact check: none; U5-D11 follows FR-9.7 and US-PLN-03 Scenario 1 as written."
+**Context**: CONSTRUCTION - U5 Code Generation (standing rule: decisions before code)
+
+---
+## CONSTRUCTION - U5 Code Generation: Decision U5-D13 Recorded Before Fix
+**Timestamp**: 2026-12-15T05:31:36Z
+**User Input**: N/A (executing the approved U5 code generation plan)
+**AI Response**: "Live run (2 real calls) showed model quantities with notes such as '1 can (15 oz), drained' displayed as '1 can oz drained'. Recorded U5-D13 in business-rules.md before the fix: an amount that appears once keeps its original text; the summing unit is the text before any '(' or ','. Impact check: none (BR-L3 meaning unchanged)."
+**Context**: CONSTRUCTION - U5 Code Generation (standing rule: decisions before code)
+
+---
+## CONSTRUCTION - U5 Planner Code Generation Complete
+**Timestamp**: 2026-12-15T05:35:08Z
+**User Input**: N/A (executing the approved U5 code generation plan)
+**AI Response**: "Executed all 11 steps of u5-planner-code-generation-plan.md. New: planner_service.py, plan_slot.py, navigation.py, followup_section.py (U4 section 6 moved, U5-D2), shopping_list_view.py, Planner page; changed: shopping.py, registry.py, session.py, followup_panel.py (key_prefix), preference_form.py (options), generator.py (handoff buttons), app.py (page registration). Decisions U5-D11 to U5-D13 recorded before the dependent code; component-methods.md U5 rows added. Tests: test_u5_shopping, test_u5_planner_service, test_u5_planner_page, test_u5_planner_live, tests/u5_data.py, U5 strategies. Found and fixed: zero denominator crash in parse_quantity; quantities with notes shown mangled (live run, U5-D13). Results: ruff and ruff format (src, tests) pass; mypy strict pass (48 files); pytest 405 passed, 4 deselected; coverage 99%; all U2-U4 Generator UI tests unchanged and passing; headless health 200; full-app handoff switches to the Planner page. Live run twice (2 calls each): Journey D vegetarian plan ok on call 2, no dietary problems, 15-line list. Requirements/stories impact: none. Extension compliance: PBT-02 (TP-U5-5) compliant; PBT-03 (TP-U5-1 to 4, 6) compliant; PBT-07, PBT-08, PBT-09 compliant; Security and Resiliency baselines disabled (skipped)."
+**Context**: CONSTRUCTION - U5 Planner Gate 2
+
+---
+## CONSTRUCTION - U5 Planner Gate 2 Approval Prompt
+**Timestamp**: 2026-12-15T05:35:08Z
+**AI Response**: "Presented U5 Code Generation completion with the standard 2 options: Request Changes / Continue to Next Stage (U1 Could slot, sample mode, if time allows; else Build and Test)."
+**Context**: CONSTRUCTION - U5 Planner Gate 2 approval gate
+
+---
+## CONSTRUCTION - U5 Planner Gate 2 Approved
+**Timestamp**: 2026-12-15T05:35:54Z
+**User Input**: "Continue to next stage"
+**AI Response**: "Recorded U5 Gate 2 approval (U5 Planner complete; all Must units done). data/reference_recipes.json review still open. Committing and pushing to main (team git rule). Deadline 2026-12-16 11:59 PM ET leaves time, so proceeding to the U1 Could slot (sample mode, US-TRU-04) Gate 1, then Build and Test."
+**Context**: CONSTRUCTION - U5 Gate 2 approved; U1 Could slot starts
+
+---

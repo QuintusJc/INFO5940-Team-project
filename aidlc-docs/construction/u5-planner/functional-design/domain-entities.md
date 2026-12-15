@@ -2,7 +2,7 @@
 
 **Stage**: CONSTRUCTION - Functional Design (minimal, R3-Q1 A) | **Unit**: U5 Planner | **Date**: 2026-12-15
 **Builds on**: U1 contracts (`ShoppingList`, `ShoppingListItem`, `RecipePreferences`), U2 `normalize_name`, U3 (`PlanRequest`, `RecipePipeline`, `PipelineResult`, `plan_view`, `preference_form`, icons), U4 (`FollowUpService`, `followup_panel`, `additional_items`)
-**Decisions**: U5-D1 to U5-D10 in `business-rules.md` Section 7
+**Decisions**: U5-D1 to U5-D12 in `business-rules.md` Section 7
 
 ## 1. Shared Contracts U5 Uses (unchanged)
 
@@ -23,7 +23,7 @@ class PlannerState(FrozenModel):         # what the Generator hands to the Plann
 
 ## 3. Plan Slots (`ui/plan_slot.py`, U5-D1)
 
-The Generator and the Planner each keep their own plan history, explanations, follow-up notice, pending follow-up, conversation and recipe preferences. `PlanSlot(store, "generator" | "planner")` gives both pages the same methods (`current_result`, `previous_result`, `push_result`, `recipe_preferences`, `explanations`, `followup_notice`, `pending_followup`, `conversation`, ...). The Generator slot uses the existing U1-U4 session keys unchanged; the Planner slot uses keys with a `planner_` prefix. Planner-only state in `SessionStore` (additive): `planner_description`, `planner_confirmed` (handoff list), `planner_accepted` ("Use these dishes" clicked), `planner_marks` (names marked "already have"), `planner_unmarked` (auto marks the user undid).
+The Generator and the Planner each keep their own plan history, explanations, follow-up notice, pending follow-up, conversation and recipe preferences. `PlanSlot(store, "generator" | "planner")` gives both pages the same methods (`current_result`, `previous_result`, `push_result`, `recipe_preferences`, `explanations`, `followup_notice`, `pending_followup`, `conversation`, ...). The Generator slot uses the existing U1-U4 session keys unchanged; the Planner slot uses keys with a `planner_` prefix. Planner-only state in `SessionStore` (additive): `planner_description`, `planner_confirmed` (copy of the Generator confirmed list, taken at the handoff or at a request from scratch, U5-D11), `planner_accepted` ("Use these dishes" clicked), `planner_marks` (names marked "already have"), `planner_unmarked` (auto marks the user undid).
 
 ## 4. Shopping List Functions (`domain/shopping.py`, C-20; U5 owns the file)
 

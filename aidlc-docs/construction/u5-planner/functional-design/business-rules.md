@@ -29,7 +29,7 @@
 | BR-L2 | Lines are combined by `shopping_key` (U2 `normalize_name`: "Green Onions" and "green onion" are one line); the name shown is the first spelling in the plan; lines keep plan order | FR-9.5 |
 | BR-L3 | **[Q1]** Amounts with the same unit are summed (fractions kept exact, shown as decimals with at most 2 places, "5 cloves", "1.5 cups"); different units or amounts without a number are joined with " + " in first-seen order | US-PLN-02 Scenario 1 |
 | BR-L4 | Store unit: the first non-empty `store_unit_hint` among the lines, shown as "about 1 bunch (approximate)" | FR-9.6, A-6, US-PLN-02 Scenario 2 |
-| BR-L5 | Auto-mark: when the Planner has a confirmed list, a line whose name `names_match`es a confirmed item is "already have" with the note "From your confirmed ingredient list", unless the user undid it (`planner_unmarked`) | FR-9.7, US-PLN-03 Scenarios 1-2, US-PLN-04 Scenario 2 |
+| BR-L5 | Auto-mark: when the Planner has a confirmed list (copied at the handoff or at a request from scratch, U5-D11), a line whose name `names_match`es a confirmed item is "already have" with the note "From your confirmed ingredient list", unless the user undid it (`planner_unmarked`) | FR-9.7, US-PLN-03 Scenarios 1-2, US-PLN-04 Scenario 2 |
 | BR-L6 | Manual mark: any to-buy line can be marked "already have" and any already-have line unmarked; marks are kept by key, so they survive plan changes for the same ingredient; no confirmed list -> nothing auto-marked | FR-9.8, US-PLN-03 Scenarios 3-4 |
 | BR-L7 | Display: two columns "To buy" and "Already have" (prototype grocery-ticket layout, D-15); each line "name: amount - about <store unit> (approximate)"; **[Q2]** each line starts with the U3 icon (bag icon when none matches); empty column says "Nothing here" | US-PLN-02, FR-9.11 |
 
@@ -66,5 +66,8 @@
 | U5-D8 | **[Q3]** Planner follow-ups treat marked items as "already have" ingredients | FR-8.4 wording |
 | U5-D9 | `preference_form` gains `key_prefix`, `submit_label`, `disabled` | Same form on both pages without shared widget keys |
 | U5-D10 | A Planner from scratch has no confirmed list, so the model must mark items as pantry or to buy (U3 BR-K5 flags any "confirmed" item) | U3 rule reused unchanged |
+| U5-D11 | **(Code Generation)** `planner_confirmed` is a copy of the session's Generator confirmed list taken at the handoff **and** when a Planner request is made from scratch (if one exists). The request from scratch still sends `confirmed=None` (BR-N2); the copy is used only for auto-marks (BR-L5) and Planner follow-ups (BR-F2p) | FR-9.7 says auto-mark whenever a confirmed Generator list exists in the session, not only after a handoff; a copy keeps the Planner stable if the Generator list is edited later |
+| U5-D12 | **(Code Generation)** `ui/navigation.py` keeps this browser session's page objects in `st.session_state` (not a module variable) | Page callbacks capture the session's `SessionStore`; a shared module variable would switch another user's page |
+| U5-D13 | **(Code Generation, after the live run)** An amount that appears only once keeps its original text ("1 can (15 oz), drained"); the unit used for summing is the text before any "(" or "," ("1 cup (200 g)" + "1/2 cup" = "1.5 cups") | The live run showed model quantities with notes, which were shown mangled ("1 can oz drained"); BR-L3 is unchanged in meaning |
 
 **Requirements and stories impact (standing rule)**: none. The rules implement FR-9 and US-PLN-01 to 04 as written; U5-D4 matches Journey C.

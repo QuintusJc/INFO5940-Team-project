@@ -1,4 +1,5 @@
-"""Recipe preferences form (C-06; BR-F1 to BR-F4, US-GEN-01)."""
+"""Recipe preferences form (C-06; BR-F1 to BR-F4, US-GEN-01). U5-D9: the Planner uses it with
+`key_prefix="planner_pref"`; the Generator keeps the U3 keys."""
 
 from __future__ import annotations
 
@@ -31,16 +32,25 @@ CALORIE_HELP = "Calories are per dish, for all the quantities in the recipe, not
 FREE_TEXT_NOTE = "Other restrictions you typed are checked by AI only."
 
 
-def render(current: RecipePreferences | None, free_text: bool = False) -> RecipePreferences | None:
-    """Return the choices when "Suggest recipes" is clicked, else None."""
+def render(
+    current: RecipePreferences | None,
+    free_text: bool = False,
+    key_prefix: str = "pref",
+    submit_label: str = "Suggest recipes",
+    disabled: bool = False,
+) -> RecipePreferences | None:
+    """Return the choices when the submit button is clicked, else None."""
     start = current or DEFAULT
-    with st.form("recipe_preferences_form", border=True):
+    p = key_prefix
+    form_key = "recipe_preferences_form" if p == "pref" else f"{p}_form"
+    submit_key = "suggest_recipes_button" if p == "pref" else f"{p}_submit"
+    with st.form(form_key, border=True):
         dishes = st.radio(
             "Number of dishes",
             DISH_COUNTS,
             index=DISH_COUNTS.index(start.dish_count),
             horizontal=True,
-            key="pref_dishes",
+            key=f"{p}_dishes",
         )
         minutes = st.radio(
             "Maximum total time",
@@ -48,7 +58,7 @@ def render(current: RecipePreferences | None, free_text: bool = False) -> Recipe
             index=MINUTES.index(start.max_total_minutes),
             format_func=lambda m: f"{m} minutes",
             horizontal=True,
-            key="pref_minutes",
+            key=f"{p}_minutes",
         )
         st.caption(TIME_HELP)
         calories = st.radio(
@@ -57,7 +67,7 @@ def render(current: RecipePreferences | None, free_text: bool = False) -> Recipe
             index=list(CalorieRange).index(start.calorie_range),
             format_func=lambda c: CALORIE_LABELS[c],
             horizontal=True,
-            key="pref_calories",
+            key=f"{p}_calories",
         )
         st.caption(CALORIE_HELP)
         cuisine = st.radio(
@@ -66,12 +76,12 @@ def render(current: RecipePreferences | None, free_text: bool = False) -> Recipe
             index=list(Cuisine).index(start.cuisine),
             format_func=lambda c: CUISINE_LABELS[c],
             horizontal=True,
-            key="pref_cuisine",
+            key=f"{p}_cuisine",
         )
         if free_text:  # BR-F4
             st.caption(FREE_TEXT_NOTE)
         submitted = st.form_submit_button(
-            "Suggest recipes", type="primary", key="suggest_recipes_button"
+            submit_label, type="primary", key=submit_key, disabled=disabled
         )
     if not submitted:
         return None

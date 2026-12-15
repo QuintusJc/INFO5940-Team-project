@@ -12,17 +12,17 @@
 
 ## Steps
 
-- [ ] **Step 1 - `domain/shopping.py`**: `parse_quantity`, `combine_quantities`, `shopping_key`, `build_shopping_list` (BR-L1 to BR-L6); tests TP-U5-1 to TP-U5-4, TP-U5-6, examples ("2 cloves" + "3 cloves" = "5 cloves", "1/2 cup" + "1 cup" = "1.5 cups", "2 tbsp + 1/4 cup", auto-mark, undo, manual mark).
-- [ ] **Step 2 - `services/planner_service.py`**: `PlannerState`, `propose`, `from_generator`, `shopping_list`; `Services.planner`; tests (request fields, no call on handoff, TP-U5-5).
-- [ ] **Step 3 - Session and slot**: Planner-only methods in `SessionStore`; `ui/plan_slot.py`; tests with a plain dict.
-- [ ] **Step 4 - Shared follow-up section**: move U4 section 6 into `ui/widgets/followup_section.py` (slot-based), `followup_panel` `key_prefix`; Generator uses it; all U4 UI tests still pass unchanged.
-- [ ] **Step 5 - `preference_form` options and `ui/navigation.py`**; `app.py` registers the pages.
-- [ ] **Step 6 - `ui/widgets/shopping_list_view.py`** (BR-L7, icons if Q2 A).
-- [ ] **Step 7 - Planner page** (frontend-components Section 1) and **Generator handoff buttons** (BR-O1 to BR-O3).
-- [ ] **Step 8 - UI tests** `tests/test_u5_planner_page.py` (`AppTest`): Journey D, Journey C steps 3-4, list follows a follow-up, unavailable + Try again, icons. (Integration checkpoint 5.)
-- [ ] **Step 9 - Live test** `tests/test_u5_planner_live.py`: Journey D step 1 (vegetarian, 3 dishes, 45 minutes, Mexican) and its shopping list; report only. Run once (up to 3 calls).
-- [ ] **Step 10 - Quality gates**: ruff, ruff format (src, tests), mypy strict, pytest with coverage >= 80%, headless start.
-- [ ] **Step 11 - Code summary** `aidlc-docs/construction/u5-planner/code/code-summary.md`; `component-methods.md` U5 rows.
+- [x] **Step 1 - `domain/shopping.py`**: `parse_quantity`, `combine_quantities`, `shopping_key`, `build_shopping_list` (BR-L1 to BR-L6); tests TP-U5-1 to TP-U5-4, TP-U5-6, examples ("2 cloves" + "3 cloves" = "5 cloves", "1/2 cup" + "1 cup" = "1.5 cups", "2 tbsp + 1/4 cup", auto-mark, undo, manual mark).
+- [x] **Step 2 - `services/planner_service.py`**: `PlannerState`, `propose`, `from_generator`, `shopping_list`; `Services.planner`; tests (request fields, no call on handoff, TP-U5-5).
+- [x] **Step 3 - Session and slot**: Planner-only methods in `SessionStore`; `ui/plan_slot.py`; tests with a plain dict.
+- [x] **Step 4 - Shared follow-up section**: move U4 section 6 into `ui/widgets/followup_section.py` (slot-based), `followup_panel` `key_prefix`; Generator uses it; all U4 UI tests still pass unchanged.
+- [x] **Step 5 - `preference_form` options and `ui/navigation.py`**; `app.py` registers the pages.
+- [x] **Step 6 - `ui/widgets/shopping_list_view.py`** (BR-L7, icons if Q2 A).
+- [x] **Step 7 - Planner page** (frontend-components Section 1) and **Generator handoff buttons** (BR-O1 to BR-O3).
+- [x] **Step 8 - UI tests** `tests/test_u5_planner_page.py` (`AppTest`): Journey D, Journey C steps 3-4, list follows a follow-up, unavailable + Try again, icons. (Integration checkpoint 5.)
+- [x] **Step 9 - Live test** `tests/test_u5_planner_live.py`: Journey D step 1 (vegetarian, 3 dishes, 45 minutes, Mexican) and its shopping list; report only. Run once (up to 3 calls).
+- [x] **Step 10 - Quality gates**: ruff, ruff format (src, tests), mypy strict, pytest with coverage >= 80%, headless start.
+- [x] **Step 11 - Code summary** `aidlc-docs/construction/u5-planner/code/code-summary.md`; `component-methods.md` U5 rows.
 
 ## Estimated Scope
 

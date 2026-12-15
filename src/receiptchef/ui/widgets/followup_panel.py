@@ -1,6 +1,7 @@
 """Follow-up panel (C-06; U4 frontend-components Section 2, BR-U1 to BR-U3, FR-8.1 to FR-8.3).
 
-Reused by the Planner page in U5. Returns what the user asked for; the page runs it.
+Reused by the Planner page (U5) with `key_prefix="planner_fup"`; the Generator keeps "fup".
+Returns what the user asked for; the page runs it.
 """
 
 from __future__ import annotations
@@ -42,53 +43,59 @@ BUTTONS: list[tuple[str, str]] = [  # FR-8.1 order
     ("other_meals", "Other meals with these ingredients"),
     ("identify_additional", "What else do I need to buy?"),
 ]
-BUTTON_KEYS = {
-    "replace_ingredient": "fup_replace",
-    "different_dish": "fup_different",
-    "change_dish_count": "fup_count",
-    "adjust_preferences": "fup_adjust",
-    "explain_step": "fup_explain",
-    "other_meals": "fup_other",
-    "identify_additional": "fup_additional",
+BUTTON_KEYS = {  # key suffixes; the full key is f"{key_prefix}_{suffix}"
+    "replace_ingredient": "replace",
+    "different_dish": "different",
+    "change_dish_count": "count",
+    "adjust_preferences": "adjust",
+    "explain_step": "explain",
+    "other_meals": "other",
+    "identify_additional": "additional",
 }
 IMMEDIATE = {"other_meals", "identify_additional"}
-OPEN_KEY = "rc_ui_fup_open"
-CHAT_VERSION = "rc_ui_fup_chat_version"
+
+
+def open_key(p: str) -> str:
+    return f"rc_ui_{p}_open"
+
+
+def chat_version_key(p: str) -> str:
+    return f"rc_ui_{p}_chat_version"
 
 
 def _dish_label(plan: MealPlan) -> dict[int, str]:
     return {i: f"{i + 1}. {d.name}" for i, d in enumerate(plan.dishes)}
 
 
-def _choose_dish(plan: MealPlan) -> int:
+def _choose_dish(plan: MealPlan, p: str) -> int:
     labels = _dish_label(plan)
     chosen: int | None = st.selectbox(
-        "Dish", list(labels), format_func=lambda i: labels[i], key="fup_dish"
+        "Dish", list(labels), format_func=lambda i: labels[i], key=f"{p}_dish"
     )
     return chosen if chosen is not None else 0
 
 
-def _inputs(kind: str, plan: MealPlan, prefs: RecipePreferences) -> FollowUpAction | None:
+def _inputs(kind: str, plan: MealPlan, prefs: RecipePreferences, p: str) -> FollowUpAction | None:
     """Structured inputs for the open action (FR-8.2); returns the action on Send."""
     fields: dict[str, object] = {"kind": kind}
     if kind == "replace_ingredient":
-        dish = _choose_dish(plan)
+        dish = _choose_dish(plan, p)
         names = [i.name for i in plan.dishes[dish].ingredients]
         fields["dish_index"] = dish
-        fields["ingredient_name"] = st.selectbox("Ingredient", names, key="fup_ingredient")
+        fields["ingredient_name"] = st.selectbox("Ingredient", names, key=f"{p}_ingredient")
         replacement = st.text_input(
             "Replace with (optional)",
             max_chars=MAX_NAME_CHARS,
-            key="fup_replacement",
+            key=f"{p}_replacement",
             help="Leave empty to let the app choose, preferring your confirmed ingredients.",
         )
         fields["replacement"] = replacement.strip() or None
     elif kind == "different_dish":
-        fields["dish_index"] = _choose_dish(plan)
+        fields["dish_index"] = _choose_dish(plan, p)
     elif kind == "change_dish_count":
         current = len(plan.dishes)
         options = [n for n in (1, 2, 3) if n != current]
-        new = st.radio("Number of dishes", options, horizontal=True, key="fup_new_count")
+        new = st.radio("Number of dishes", options, horizontal=True, key=f"{p}_new_count")
         fields["new_dish_count"] = new
         if new is not None and new < current:
             n = current - new
@@ -98,7 +105,7 @@ def _inputs(kind: str, plan: MealPlan, prefs: RecipePreferences) -> FollowUpActi
                 list(labels),
                 format_func=lambda i: labels[i],
                 max_selections=n,
-                key="fup_drop",
+                key=f"{p}_drop",
             )
     elif kind == "adjust_preferences":
         minutes = st.radio(
@@ -107,7 +114,7 @@ def _inputs(kind: str, plan: MealPlan, prefs: RecipePreferences) -> FollowUpActi
             index=MINUTES.index(prefs.max_total_minutes),
             format_func=lambda m: f"{m} minutes",
             horizontal=True,
-            key="fup_minutes",
+            key=f"{p}_minutes",
         )
         calories = st.radio(
             "Calories per dish",
@@ -115,7 +122,7 @@ def _inputs(kind: str, plan: MealPlan, prefs: RecipePreferences) -> FollowUpActi
             index=list(CalorieRange).index(prefs.calorie_range),
             format_func=lambda c: CALORIE_LABELS[c],
             horizontal=True,
-            key="fup_calories",
+            key=f"{p}_calories",
         )
         fields["new_preferences"] = prefs.model_copy(
             update={
@@ -129,11 +136,11 @@ def _inputs(kind: str, plan: MealPlan, prefs: RecipePreferences) -> FollowUpActi
             "Step",
             steps,
             format_func=lambda ds: f"Dish {ds[0] + 1} - Step {ds[1] + 1}",
-            key="fup_step",
+            key=f"{p}_step",
         )
         dish, step = chosen if chosen is not None else (0, 0)
         fields["dish_index"], fields["step_index"] = dish, step
-    if st.button("Send", key="fup_send", type="primary"):
+    if st.button("Send", key=f"{p}_send", type="primary"):
         return FollowUpAction.model_validate(fields)
     return None
 
@@ -149,37 +156,39 @@ def render(
     prefs: RecipePreferences,
     conversation: list[ChatTurn],
     can_go_back: bool,
+    key_prefix: str = "fup",
 ) -> PanelInput | None:
     """Buttons, the open action's inputs, conversation and chat (BR-U1 to BR-U3)."""
+    p = key_prefix
     clicked: PanelInput | None = None
     rows = [BUTTONS[:4], BUTTONS[4:]]
     for row in rows:
         columns = st.columns(len(row))
         for column, (kind, label) in zip(columns, row, strict=True):
-            if column.button(label, key=BUTTON_KEYS[kind], use_container_width=True):
+            if column.button(label, key=f"{p}_{BUTTON_KEYS[kind]}", use_container_width=True):
                 if kind in IMMEDIATE:
                     clicked = FollowUpAction.model_validate({"kind": kind})
-                    st.session_state[OPEN_KEY] = None
+                    st.session_state[open_key(p)] = None
                 else:
-                    st.session_state[OPEN_KEY] = kind
-    if can_go_back and st.button("Back to the previous plan", key="fup_previous"):
+                    st.session_state[open_key(p)] = kind
+    if can_go_back and st.button("Back to the previous plan", key=f"{p}_previous"):
         clicked = GoBack()
-    open_kind: str | None = st.session_state.get(OPEN_KEY)
+    open_kind: str | None = st.session_state.get(open_key(p))
     if clicked is None and open_kind is not None:
         with st.container(border=True):
-            clicked = _inputs(open_kind, plan, prefs)
+            clicked = _inputs(open_kind, plan, prefs, p)
 
     st.markdown("**Ask about your plan**")
     _conversation(conversation)
-    version: int = st.session_state.get(CHAT_VERSION, 0)
+    version: int = st.session_state.get(chat_version_key(p), 0)
     text = st.text_area(
         "Your question or change",
         max_chars=MAX_USER_TEXT_CHARS,
-        key=f"fup_chat_input_{version}",
+        key=f"{p}_chat_input_{version}",
         placeholder="For example: Can I make dish 2 the night before?",
     )
-    if st.button("Send message", key="fup_chat_send") and clicked is None:
+    if st.button("Send message", key=f"{p}_chat_send") and clicked is None:
         if text.strip():
-            st.session_state[CHAT_VERSION] = version + 1
+            st.session_state[chat_version_key(p)] = version + 1
             clicked = ChatText(text.strip())
     return clicked

@@ -141,3 +141,46 @@ class SessionStore:
 
     def set_pending_followup(self, request: FollowUpAction | str | None) -> None:
         self._set("pending_followup", request)
+
+    # [U5] Raw access for PlanSlot (U5-D1) and Planner-only state (U5 domain-entities Section 3)
+    def raw(self, key: str, default: T) -> T:
+        return self._get(key, default)
+
+    def set_raw(self, key: str, value: object) -> None:
+        self._set(key, value)
+
+    def planner_description(self) -> str | None:
+        return self._get("planner_description", None)
+
+    def set_planner_description(self, text: str | None) -> None:
+        self._set("planner_description", text)
+
+    def planner_confirmed(self) -> ConfirmedIngredientList | None:
+        return self._get("planner_confirmed", None)
+
+    def set_planner_confirmed(self, lst: ConfirmedIngredientList | None) -> None:
+        self._set("planner_confirmed", lst)
+
+    def planner_accepted(self) -> bool:
+        return self._get("planner_accepted", False)
+
+    def set_planner_accepted(self, accepted: bool) -> None:
+        self._set("planner_accepted", accepted)
+
+    def planner_from_generator(self) -> bool:
+        return self._get("planner_from_generator", False)
+
+    def set_planner_from_generator(self, value: bool) -> None:
+        self._set("planner_from_generator", value)
+
+    def planner_marks(self) -> set[str]:
+        return set(self._get("planner_marks", set()))
+
+    def set_planner_marks(self, keys: set[str]) -> None:
+        self._set("planner_marks", set(keys))
+
+    def planner_unmarked(self) -> set[str]:
+        return set(self._get("planner_unmarked", set()))
+
+    def set_planner_unmarked(self, keys: set[str]) -> None:
+        self._set("planner_unmarked", set(keys))

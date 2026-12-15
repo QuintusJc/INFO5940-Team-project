@@ -10,6 +10,7 @@ from receiptchef.domain.reference_search import ReferenceData
 from receiptchef.infra.llm_client import LLMClient
 from receiptchef.services.extraction_service import ReceiptExtractionService
 from receiptchef.services.followup_service import FollowUpService
+from receiptchef.services.planner_service import PlannerService
 from receiptchef.services.recipe_pipeline import RecipePipeline
 
 
@@ -19,6 +20,7 @@ class Services:
     extraction: ReceiptExtractionService
     pipeline: RecipePipeline
     followup: FollowUpService
+    planner: PlannerService
     icons: IconCatalog | None = None  # (Could) C-27
 
 
@@ -35,5 +37,6 @@ def make_services(
         extraction=ReceiptExtractionService(llm),
         pipeline=pipeline,
         followup=FollowUpService(llm, pipeline, terms),
+        planner=PlannerService(pipeline),
         icons=icons,
     )

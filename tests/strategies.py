@@ -5,6 +5,7 @@ Each unit adds strategies for the models it introduces.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from typing import get_args
 
 from hypothesis import strategies as st
@@ -39,7 +40,8 @@ from receiptchef.domain.models import (
 )
 from receiptchef.domain.reference_search import ReferenceData, ReferenceDish
 from receiptchef.domain.requests import PlanRequest
-from receiptchef.domain.results import ImageExtraction, LLMResponse
+from receiptchef.domain.results import ImageExtraction, LLMResponse, PipelineResult
+from receiptchef.services.planner_service import PlannerState
 from receiptchef.services.prompts import (
     ChatReplySchema,
     ExplanationSchema,
@@ -564,3 +566,60 @@ def actions_for(draw: st.DrawFn, plan: MealPlan) -> FollowUpAction:
     if kind == "adjust_preferences":
         fields["new_preferences"] = draw(recipe_preferences())
     return FollowUpAction.model_validate(fields)
+
+
+# --- U5 Planner (PBT-07) -----------------------------------------------------------------------
+
+U5_UNITS = ["cup", "cups", "clove", "cloves", "tbsp", "tablespoons", "g", "", "bunch"]
+
+
+def amounts() -> st.SearchStrategy[Fraction]:
+    """Whole numbers, halves and quarters: exact in the 2-decimal display."""
+    return st.builds(lambda n, d: Fraction(n, d), st.integers(1, 40), st.sampled_from([1, 2, 4]))
+
+
+def amount_text(value: Fraction) -> str:
+    if value.denominator == 1:
+        return str(value.numerator)
+    whole, part = divmod(value.numerator, value.denominator)
+    fraction = f"{part}/{value.denominator}"
+    return f"{whole} {fraction}" if whole else fraction
+
+
+def quantity_texts() -> st.SearchStrategy[str]:
+    free = st.sampled_from(["to taste", "a pinch", "as needed", "some"])
+    numbered = st.builds(
+        lambda a, u: f"{amount_text(a)} {u}".strip(), amounts(), st.sampled_from(U5_UNITS)
+    )
+    return numbered | free
+
+
+def shopping_plans() -> st.SearchStrategy[MealPlan]:
+    """Checked plans whose quantities come from `quantity_texts` (repeats are common)."""
+
+    def requantify(plan: MealPlan, data: st.DataObject) -> MealPlan:
+        dishes = [
+            d.model_copy(
+                update={
+                    "ingredients": [
+                        i.model_copy(update={"quantity": data.draw(quantity_texts())})
+                        for i in d.ingredients
+                    ]
+                }
+            )
+            for d in plan.dishes
+        ]
+        return plan.model_copy(update={"dishes": dishes})
+
+    return st.builds(requantify, checked_plans(), st.data())
+
+
+def planner_states() -> st.SearchStrategy[PlannerState]:
+    return st.builds(
+        PlannerState,
+        result=st.builds(
+            PipelineResult, status=st.just("ok"), plan=checked_plans(), generation_calls=st.just(1)
+        ),
+        preferences=recipe_preferences(),
+        confirmed=st.none() | confirmed_lists(),
+    )

@@ -1,5 +1,6 @@
 """Generator page (C-03): upload receipts, review and confirm the ingredient list (U2);
-recipe preferences and the plan (U3, sections 4-5); follow-ups (U4, section 6).
+recipe preferences and the plan (U3, sections 4-5); follow-ups (U4, section 6, shared widget
+since U5-D2); "Make a shopping list" handoff to the Planner (U5 BR-O1 to BR-O3).
 
 U4 design: aidlc-docs/construction/u4-follow-up/functional-design/ (business-logic-model.md
 Section 3, BR-R1 to BR-R5, U4-D9, U4-D10, U4-D15).
@@ -17,7 +18,6 @@ from typing import Any
 import streamlit as st
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
-from receiptchef.domain.followup import CHAT_TURNS_SENT, FollowUpContext, new_preferences
 from receiptchef.domain.ingredients import (
     ConfirmCheck,
     EditMessage,
@@ -29,9 +29,7 @@ from receiptchef.domain.ingredients import (
     to_confirmed,
 )
 from receiptchef.domain.models import (
-    ChatTurn,
     DietaryPreferences,
-    FollowUpAction,
     IngredientRow,
     PreparedImage,
     RecipePreferences,
@@ -39,16 +37,17 @@ from receiptchef.domain.models import (
 from receiptchef.domain.requests import PlanRequest
 from receiptchef.domain.results import (
     ExtractionResult,
-    FollowUpResult,
     ImageExtraction,
     PipelineResult,
     PrepareResult,
 )
 from receiptchef.infra.image_prep import prepare_image
 from receiptchef.services.registry import Services
+from receiptchef.ui import navigation
+from receiptchef.ui.plan_slot import PlanSlot
 from receiptchef.ui.session import SessionStore
 from receiptchef.ui.widgets import (
-    followup_panel,
+    followup_section,
     ingredient_table,
     notices,
     plan_view,
@@ -72,7 +71,8 @@ EDIT_MESSAGES: dict[EditMessage, str] = {
 }
 PANTRY_HINT = "Add items you already have, such as oil, salt, rice or soy sauce."
 OLD_PLAN_NOTE = "Your current plan was made with your previous preferences."
-FIRST_CALL = "Creating your plan..."
+FIRST_CALL = followup_section.FIRST_CALL
+HANDOFF_READY = "Your shopping list is ready on the Planner page."
 
 # UI-only state (widget versions and one-shot messages); business state lives in SessionStore.
 _UPLOAD_VERSION = "rc_ui_upload_version"
@@ -81,6 +81,7 @@ _TABLE_VERSION = "rc_ui_table_version"
 _PREP_CACHE = "rc_ui_prep_cache"
 _REEXTRACT_ARMED = "rc_ui_reextract_armed"
 _EDIT_MESSAGES = "rc_ui_edit_messages"
+_HANDOFF_DONE = "rc_ui_handoff_done"
 
 
 def render(store: SessionStore, services: Services) -> None:
@@ -400,10 +401,6 @@ def _confirm_section(store: SessionStore, rows: list[IngredientRow]) -> None:
 # --- 4. Recipe preferences and 5. Your plan (U3) ----------------------------------------------
 
 
-def _progress_label(call: int, total: int) -> str:
-    return FIRST_CALL if call == 1 else f"Checking and improving the plan (try {call} of {total})"
-
-
 def _generate(store: SessionStore, services: Services, prefs: RecipePreferences) -> None:
     """Business logic model Section 1: build the request, run the pipeline, keep the result."""
     dietary = store.dietary() or DietaryPreferences(onboarding_state="none")
@@ -416,7 +413,7 @@ def _generate(store: SessionStore, services: Services, prefs: RecipePreferences)
     with st.status(FIRST_CALL) as status:
 
         def on_progress(call: int, total: int) -> None:  # BR-G10
-            status.update(label=_progress_label(call, total))
+            status.update(label=followup_section.progress_label(call, total))
 
         result = services.pipeline.run(request, on_progress=on_progress)
         status.update(label="Finished", state="complete")
@@ -453,160 +450,56 @@ def _plan_section(store: SessionStore, services: Services) -> None:
             _generate(store, services, prefs)
         return
     plan_view.render(current, store.dietary(), services.icons, store.explanations())
+    if current.plan is not None:  # BR-O1
+        _handoff_button(store, services)
 
 
-# --- 6. Follow-ups (U4) -------------------------------------------------------------------------
+# --- 6. Follow-ups (U4; shared with the Planner since U5-D2) and the handoff (U5) ------------
 
-UPDATING = "Updating your plan..."
-EXPLAINING = "Explaining the step..."
-THINKING = "Thinking about your question..."
-NOT_CHANGED = "I couldn't make that change safely, so your plan is unchanged."
-UPDATED = "I updated your plan."
+
+def _slot(store: SessionStore) -> PlanSlot:
+    return PlanSlot(store, "generator")
 
 
 def _push(store: SessionStore, result: PipelineResult) -> None:
-    """A new current plan: explanations and the last notice belong to the old one (U4-D15)."""
-    store.push_result(result)
-    store.clear_explanations()
-    store.set_followup_notice(None)
+    _slot(store).push(result)
 
 
-def _context(store: SessionStore, result: PipelineResult) -> FollowUpContext | None:
-    prefs = store.recipe_preferences()
-    if result.plan is None or prefs is None:
-        return None
-    return FollowUpContext(
-        plan=result.plan,
-        confirmed=store.confirmed_list(),
-        preferences=prefs,
-        dietary=store.dietary() or DietaryPreferences(onboarding_state="none"),
-        conversation=store.conversation()[-CHAT_TURNS_SENT:],
-        source="generator",
-    )
-
-
-def _say(store: SessionStore, text: str) -> None:
-    store.append_turn(ChatTurn(role="assistant", text=text))
-
-
-def _run_followup(
-    store: SessionStore,
-    services: Services,
-    context: FollowUpContext,
-    request: FollowUpAction | str,
-) -> None:
-    """Business logic model Section 3 (BR-R1, BR-R2, BR-R4)."""
-    store.set_pending_followup(request)
-    store.set_followup_notice(None)
-    is_chat = isinstance(request, str)
-    label = THINKING if is_chat else UPDATING
-    if isinstance(request, FollowUpAction) and request.kind == "explain_step":
-        label = EXPLAINING
-    if isinstance(request, str):
-        store.append_turn(ChatTurn(role="user", text=request))
-    with st.status(label) as status:
-
-        def on_progress(call: int, total: int) -> None:
-            status.update(label=_progress_label(call, total))
-
-        if isinstance(request, str):
-            result = services.followup.handle_chat(request, context, on_progress=on_progress)
-        else:
-            result = services.followup.handle_action(request, context, on_progress=on_progress)
-        status.update(label="Finished", state="complete")
-    _apply_followup(store, context, request, result)
-    st.rerun()
-
-
-def _apply_followup(
-    store: SessionStore,
-    context: FollowUpContext,
-    request: FollowUpAction | str,
-    result: FollowUpResult,
-) -> None:
-    is_chat = isinstance(request, str)
-    failed = result.kind == "unavailable" or (
-        result.pipeline is not None and result.pipeline.status == "unavailable"
-    )
-    if not failed:  # keep the request for "Try again" (BR-R4)
-        store.set_pending_followup(None)
-    if result.kind == "plan_updated" and result.pipeline is not None:
-        if result.pipeline.plan is not None:  # BR-R1
-            _push(store, result.pipeline)
-            if isinstance(request, FollowUpAction):
-                store.set_recipe_preferences(new_preferences(request, context.preferences))
-            if is_chat:
-                _say(store, result.text or UPDATED)
-        else:  # Q2 A: keep the current plan
-            store.set_followup_notice(result)
-            if is_chat:
-                _say(store, NOT_CHANGED)
+def _handoff(store: SessionStore, services: Services) -> None:
+    """Generator -> Planner without a model call (BR-O1 to BR-O3, U5-D4, U5-D11)."""
+    current, prefs = store.current_result(), store.recipe_preferences()
+    if current is None or current.plan is None or prefs is None:
         return
-    if result.kind == "explanation" and isinstance(request, FollowUpAction):  # BR-R2
-        dish, step = request.dish_index or 0, request.step_index or 0
-        store.add_explanation(plan_view.explanation_key(dish, step), result.text or "")
-        _say(store, f"Dish {dish + 1} - Step {step + 1}: {result.text}")
-        return
-    if is_chat and result.kind in {"answer", "declined"}:
-        _say(store, result.text or "")
-        return
-    store.set_followup_notice(result)
+    state = services.planner.from_generator(current, prefs, store.confirmed_list())
+    planner = PlanSlot(store, "planner")
+    planner.reset()
+    planner.push(state.result)
+    planner.set_recipe_preferences(state.preferences)
+    store.set_planner_confirmed(state.confirmed)
+    store.set_planner_description(None)
+    store.set_planner_marks(set())
+    store.set_planner_unmarked(set())
+    store.set_planner_accepted(True)
+    store.set_planner_from_generator(True)
+    if not navigation.go_to("planner"):
+        st.session_state[_HANDOFF_DONE] = True
+        st.rerun()
 
 
-def _notice(store: SessionStore, services: Services, context: FollowUpContext) -> None:
-    notice = store.followup_notice()
-    if notice is None:
-        return
-    if notice.kind == "additional_list":  # BR-A7
-        lines = []
-        for d in notice.additional:
-            parts = []
-            if d.to_buy:
-                parts.append("You'll also need: " + ", ".join(i.name for i in d.to_buy))
-            if d.pantry:
-                parts.append(
-                    "Assumed pantry items (please check): " + ", ".join(i.name for i in d.pantry)
-                )
-            text = "; ".join(parts) or "Nothing extra"
-            lines.append(
-                f"- **Dish {d.dish_index + 1}. {plan_view.md(d.dish_name)}** - {plan_view.md(text)}"
-            )
-        st.markdown("**What else you need**\n\n" + "\n".join(lines))
-        return
-    if notice.kind == "declined":
-        st.info(notice.text or "")
-        return
-    if notice.kind == "plan_updated" and notice.pipeline is not None:
-        if notice.pipeline.status != "unavailable":  # no safe plan: plan kept (Q2 A)
-            plan_view.render(notice.pipeline, store.dietary())
-            st.caption("Your current plan above is unchanged.")
-            return
-        kind = notice.pipeline.error_kind
-    else:
-        kind = notice.error_kind
-    pending = store.pending_followup()
-    if notices.model_error(kind, key="fup_retry") and pending is not None:  # BR-R4
-        _run_followup(store, services, context, pending)
+def _handoff_button(store: SessionStore, services: Services) -> None:
+    if st.session_state.pop(_HANDOFF_DONE, False):
+        st.success(HANDOFF_READY)
+    if st.button("Make a shopping list", key="make_shopping_list"):
+        _handoff(store, services)
 
 
 def _followup_section(store: SessionStore, services: Services) -> None:
-    current = store.current_result()
-    if current is None:
-        return
-    context = _context(store, current)
-    if context is None:  # BR-U1
-        return
-    st.subheader("6. Change or ask about your plan")
-    _notice(store, services, context)
-    previous = store.previous_result()
-    can_go_back = previous is not None and previous.plan is not None
-    request = followup_panel.render(
-        context.plan, context.preferences, store.conversation(), can_go_back
-    )
-    if isinstance(request, followup_panel.GoBack) and previous is not None:  # BR-A5
-        _push(store, previous)
-        st.rerun()
-    elif isinstance(request, followup_panel.ChatText):
-        _run_followup(store, services, context, request.text)
-    elif isinstance(request, FollowUpAction):
-        _run_followup(store, services, context, request)
+    followup_section.Section(
+        _slot(store),
+        services,
+        store.dietary(),
+        store.confirmed_list(),
+        source="generator",
+        key_prefix="fup",
+        handoff=lambda: _handoff(store, services),
+    ).render("6. Change or ask about your plan")

@@ -15,6 +15,7 @@ from receiptchef.infra.llm_client import AnthropicLLMClient
 from receiptchef.infra.logging_setup import configure_logging
 from receiptchef.infra.preferences_store import PreferencesStore
 from receiptchef.services.registry import Services, make_services
+from receiptchef.ui import navigation
 from receiptchef.ui.pages import generator, onboarding, planner, settings
 from receiptchef.ui.session import SessionStore
 from receiptchef.ui.widgets.banner import render_banner
@@ -89,18 +90,23 @@ def main() -> None:
         except DataFileError as error:  # U3-D22
             show_data_error(error)
             return
+        generator_page = st.Page(
+            lambda: generator.render(store, services),
+            title="Generator",
+            url_path="generator",
+            default=True,
+        )
+        planner_page = st.Page(
+            lambda: planner.render(store, services), title="Planner", url_path="planner"
+        )
         pages = [
-            st.Page(
-                lambda: generator.render(store, services),
-                title="Generator",
-                url_path="generator",
-                default=True,
-            ),
-            st.Page(lambda: planner.render(store, services), title="Planner", url_path="planner"),
+            generator_page,
+            planner_page,
             st.Page(
                 lambda: settings.render(store, prefs_store), title="Settings", url_path="settings"
             ),
         ]
+        navigation.register({"generator": generator_page, "planner": planner_page})  # U5-D3
     st.navigation(pages).run()
 
 
