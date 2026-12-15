@@ -62,6 +62,18 @@ class SessionStore:
         images[index] = image
         self.set_images(images)
 
+    # [U2] Receipt file names, same order as images(); shown in messages only (U2-D1)
+    def image_names(self) -> list[str]:
+        return list(self._get("image_names", []))
+
+    def set_image_names(self, names: list[str]) -> None:
+        self._set("image_names", list(names))
+
+    def replace_image_name(self, index: int, name: str) -> None:
+        names = self.image_names()
+        names[index] = name
+        self.set_image_names(names)
+
     # Extraction and review
     def extraction(self) -> ExtractionResult | None:
         return self._get("extraction", None)

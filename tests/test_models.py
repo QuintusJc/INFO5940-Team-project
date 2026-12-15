@@ -151,3 +151,13 @@ def test_preferences_load_result_consistency() -> None:
         )
     with pytest.raises(ValidationError):
         PreferencesLoadResult(status="ok")
+
+
+def test_image_extraction_error_kind_is_optional() -> None:
+    """[U2] U2-D2: additive field, default None, round-trips."""
+    from receiptchef.domain.results import ImageExtraction
+
+    plain = ImageExtraction(image_index=0, status="ok", items=[])
+    failed = ImageExtraction(image_index=1, status="unavailable", items=[], error_kind="timeout")
+    assert plain.error_kind is None
+    assert ImageExtraction.model_validate_json(failed.model_dump_json()) == failed

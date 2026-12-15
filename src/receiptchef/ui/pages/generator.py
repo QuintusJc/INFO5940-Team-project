@@ -1,13 +1,365 @@
-"""Generator page placeholder (U1-D11). U2 replaces the body."""
+"""Generator page (C-03): upload receipts, review and confirm the ingredient list (U2).
+
+U3 adds preferences and results below the confirmed list; U4 adds the follow-up panel.
+Design: aidlc-docs/construction/u2-receipt-intake/functional-design/ (frontend-components.md,
+business-logic-model.md Sections 1-5, business-rules.md BR-I, BR-R, BR-K, U2-D16).
+"""
 
 from __future__ import annotations
 
-import streamlit as st
+from typing import Any
 
+import streamlit as st
+from streamlit.runtime.uploaded_file_manager import UploadedFile
+
+from receiptchef.domain.ingredients import (
+    ConfirmCheck,
+    EditMessage,
+    TableRow,
+    apply_edits,
+    confirm_check,
+    pending_review_count,
+    resolve_duplicate,
+    to_confirmed,
+)
+from receiptchef.domain.models import IngredientRow, PreparedImage
+from receiptchef.domain.results import ExtractionResult, ImageExtraction, PrepareResult
+from receiptchef.infra.image_prep import prepare_image
 from receiptchef.services.registry import Services
 from receiptchef.ui.session import SessionStore
+from receiptchef.ui.widgets import ingredient_table, notices
+
+MAX_RECEIPTS = 3
+FILE_TYPES = ["jpg", "jpeg", "png", "webp"]
+TOO_MANY_FILES = "You can upload at most three receipts. Only the first three are used."
+REJECTED = {
+    "too_large": "is larger than 10 MB. Please choose a smaller image.",
+    "unsupported_type": "is not a JPEG, PNG or WebP image.",
+    "unreadable": "could not be opened as an image.",
+}
+REEXTRACT_WARNING = "Extracting again replaces your list and your edits. Click again to continue."
+NO_FOOD = "We didn't find any food on your receipts. You can add ingredients to the table yourself."
+EDIT_MESSAGES: dict[EditMessage, str] = {
+    "name_too_long": "Names can have at most 60 characters.",
+    "name_blank": "To remove an item, delete its row.",
+    "list_full": "The list can have at most 60 items.",
+}
+PANTRY_HINT = "Add items you already have, such as oil, salt, rice or soy sauce."
+
+# UI-only state (widget versions and one-shot messages); business state lives in SessionStore.
+_UPLOAD_VERSION = "rc_ui_upload_version"
+_REPLACE_VERSION = "rc_ui_replace_version"
+_TABLE_VERSION = "rc_ui_table_version"
+_PREP_CACHE = "rc_ui_prep_cache"
+_REEXTRACT_ARMED = "rc_ui_reextract_armed"
+_EDIT_MESSAGES = "rc_ui_edit_messages"
 
 
 def render(store: SessionStore, services: Services) -> None:
     st.title("Generator")
-    st.write("This part of ReceiptChef is being built.")
+    _upload_section(store, services)
+    extraction = store.extraction()
+    if extraction is not None:
+        _problems_section(store, services, extraction)
+    if extraction is not None or store.rows():
+        _review_section(store, extraction)
+
+
+# --- helpers ---------------------------------------------------------------------------------
+
+
+def _version(key: str) -> int:
+    value: int = st.session_state.get(key, 0)
+    return value
+
+
+def _bump(key: str) -> None:
+    st.session_state[key] = _version(key) + 1
+
+
+def _safe(name: str) -> str:
+    return name.replace("`", "'")
+
+
+def _prepare(file: UploadedFile) -> PrepareResult:
+    """Prepare each uploaded file once (BR-I2 to BR-I4); results stay in memory."""
+    cache: dict[str, PrepareResult] = st.session_state.setdefault(_PREP_CACHE, {})
+    result = cache.get(file.file_id)
+    if result is None:
+        result = prepare_image(file.getvalue())
+        cache[file.file_id] = result
+    return result
+
+
+def _set_rows(store: SessionStore, rows: list[IngredientRow]) -> None:
+    store.set_rows(rows)
+    _bump(_TABLE_VERSION)
+
+
+def _as_table(rows: list[IngredientRow]) -> list[TableRow]:
+    return [TableRow(row_id=r.row_id, name=r.name, ok=not r.needs_review) for r in rows]
+
+
+def _receipt_label(store: SessionStore, index: int) -> str:
+    names = store.image_names()
+    name = names[index] if index < len(names) else ""
+    return f"Receipt {index + 1} (`{_safe(name)}`)" if name else f"Receipt {index + 1}"
+
+
+# --- 1. Upload ---------------------------------------------------------------------------------
+
+
+def _upload_section(store: SessionStore, services: Services) -> None:
+    st.subheader("1. Upload receipts")
+    files: list[UploadedFile] = (
+        st.file_uploader(
+            "Receipts",
+            type=FILE_TYPES,
+            accept_multiple_files=True,
+            key=f"receipt_upload_{_version(_UPLOAD_VERSION)}",
+            help="Up to three photos of grocery receipts: JPEG, PNG or WebP, 10 MB each.",
+        )
+        or []
+    )
+    if len(files) > MAX_RECEIPTS:  # BR-I1
+        st.warning(TOO_MANY_FILES)
+        files = files[:MAX_RECEIPTS]
+    images: list[PreparedImage] = []
+    names: list[str] = []
+    for file in files:
+        result = _prepare(file)
+        if result.status == "ok" and result.image is not None:
+            images.append(result.image)
+            names.append(file.name)
+        elif result.reason is not None:
+            st.warning(f"`{_safe(file.name)}` {REJECTED[result.reason]}")
+    current = {f.file_id for f in files}
+    cache: dict[str, Any] = st.session_state.get(_PREP_CACHE, {})
+    for file_id in [k for k in cache if k not in current]:
+        del cache[file_id]
+
+    confirmed = store.confirmed_list() is not None
+    has_list = store.extraction() is not None
+    left, right = st.columns([3, 1])
+    if images and (not has_list or images != store.images()):
+        label = "Extract again (replaces list)" if has_list else "Extract ingredients"
+        clicked = left.button(label, key="extract_button", type="primary", disabled=confirmed)
+        if confirmed:
+            left.caption("Click Edit list below to change your receipts.")
+        if clicked:
+            if store.rows() and not st.session_state.get(_REEXTRACT_ARMED):  # BR-K6
+                st.session_state[_REEXTRACT_ARMED] = True
+            else:
+                _run_extraction(store, services, images, names)
+        if st.session_state.get(_REEXTRACT_ARMED):
+            st.warning(REEXTRACT_WARNING)
+    elif not images and not has_list:
+        left.button("Extract ingredients", key="extract_button", type="primary", disabled=True)
+    if (files or has_list) and right.button("Start over", key="start_over_button"):
+        _start_over(store)
+
+
+def _run_extraction(
+    store: SessionStore, services: Services, images: list[PreparedImage], names: list[str]
+) -> None:
+    store.set_images(images)
+    store.set_image_names(names)
+    with st.status("Reading receipts...") as status:
+
+        def on_progress(position: int, total: int) -> None:
+            status.update(label=f"Reading receipt {position} of {total}")
+
+        result = services.extraction.extract(images, on_progress=on_progress)
+        status.update(label="Finished reading receipts", state="complete")
+    store.set_extraction(result)  # stored before any message is drawn (FR-10.2)
+    store.set_confirmed_list(None)
+    st.session_state[_REEXTRACT_ARMED] = False
+    _set_rows(store, result.rows)
+    st.rerun()
+
+
+def _start_over(store: SessionStore) -> None:
+    store.set_images([])
+    store.set_image_names([])
+    store.set_extraction(None)
+    store.set_rows([])
+    store.set_confirmed_list(None)
+    st.session_state[_REEXTRACT_ARMED] = False
+    st.session_state[_PREP_CACHE] = {}
+    for key in (_UPLOAD_VERSION, _REPLACE_VERSION, _TABLE_VERSION):
+        _bump(key)
+    st.rerun()
+
+
+# --- Failed receipts (US-UPL-03, FR-10.2) ---------------------------------------------------
+
+
+def _problems_section(
+    store: SessionStore, services: Services, extraction: ExtractionResult
+) -> None:
+    failed = [e for e in extraction.per_image if e.status != "ok"]
+    if extraction.per_image and not failed and not extraction.rows and not store.rows():
+        st.info(NO_FOOD)
+    for e in failed:
+        label = _receipt_label(store, e.image_index)
+        n = e.image_index + 1
+        if e.status == "unreadable":
+            st.warning(f"{label} couldn't be read. Please upload a clearer photo of it.")
+        elif e.status == "not_a_receipt":
+            st.warning(
+                f"{label} doesn't look like a grocery receipt. Please upload a grocery receipt."
+            )
+        else:
+            st.markdown(f"**{label}:**")
+            if notices.model_error(e.error_kind, key=f"retry_receipt_{n}"):
+                _read_again(
+                    store, services, extraction, e.image_index, store.images()[e.image_index]
+                )
+        replacement = st.file_uploader(
+            f"Replace receipt {n}",
+            type=FILE_TYPES,
+            key=f"replace_receipt_{n}_{_version(_REPLACE_VERSION)}",
+        )
+        if replacement is not None:
+            result = prepare_image(replacement.getvalue())
+            if result.status == "ok" and result.image is not None:
+                store.replace_image(e.image_index, result.image)
+                store.replace_image_name(e.image_index, replacement.name)
+                _bump(_REPLACE_VERSION)
+                _read_again(store, services, extraction, e.image_index, result.image)
+            elif result.reason is not None:
+                st.warning(f"`{_safe(replacement.name)}` {REJECTED[result.reason]}")
+
+
+def _read_again(
+    store: SessionStore,
+    services: Services,
+    extraction: ExtractionResult,
+    index: int,
+    image: PreparedImage,
+) -> None:
+    """Read one receipt again and add its items without losing edits (BR-D5)."""
+    with notices.progress(f"Reading receipt {index + 1}"):
+        new: ImageExtraction = services.extraction.extract_one(image, index)
+    per_image = [new if e.image_index == index else e for e in extraction.per_image]
+    rows = store.rows()
+    if new.status == "ok":
+        rows = services.extraction.merge_into(rows, new)
+        store.set_confirmed_list(None)
+    store.set_extraction(ExtractionResult(per_image=per_image, rows=rows))
+    _set_rows(store, rows)
+    st.rerun()
+
+
+# --- 2. Review and 3. Confirm ----------------------------------------------------------------
+
+
+def _review_section(store: SessionStore, extraction: ExtractionResult | None) -> None:
+    st.subheader("2. Review your ingredients")
+    rows = store.rows()
+    if store.confirmed_list() is not None:  # BR-K5
+        ingredient_table.render_read_only(rows)
+        st.success(f"Ingredient list confirmed ({len(rows)} items).")
+        if st.button("Edit list", key="edit_list_button"):
+            store.set_confirmed_list(None)
+            st.rerun()
+        st.caption("Next: choose your recipe preferences.")
+        return
+
+    pending = pending_review_count(rows)
+    if pending:  # BR-R9
+        st.info("1 item needs review." if pending == 1 else f"{pending} items need review.")
+    for row in [r for r in rows if r.needs_review]:  # BR-R2, U2-D16
+        text, button = st.columns([5, 1])
+        text.warning(
+            f"{row.raw_text or '(no receipt text)'} - **{row.name}** - "
+            f"{row.explanation or 'no explanation'}"
+        )
+        if button.button("Looks right", key=f"looks_right_{row.row_id}"):
+            _set_rows(
+                store,
+                [
+                    r.model_copy(update={"needs_review": False}) if r.row_id == row.row_id else r
+                    for r in rows
+                ],  # fmt: skip
+            )
+            st.rerun()
+
+    for message in st.session_state.pop(_EDIT_MESSAGES, []):
+        st.warning(EDIT_MESSAGES[message])
+    edited = ingredient_table.render(rows, key=f"ingredient_table_{_version(_TABLE_VERSION)}")
+    _apply(store, rows, edited)
+
+    name_col, add_col = st.columns([4, 1])
+    new_name = name_col.text_input(
+        "Add an ingredient",
+        key=f"add_ingredient_input_{_version(_TABLE_VERSION)}",
+        max_chars=60,
+        placeholder="for example rice or soy sauce",
+        help=PANTRY_HINT,
+    )
+    if add_col.button("Add", key="add_ingredient_button"):
+        _apply(store, rows, [*_as_table(rows), TableRow(name=new_name, ok=True)], force=True)
+    st.caption(PANTRY_HINT + " You can also type in the last row of the table.")
+
+    _duplicate_boxes(store, rows)
+    _confirm_section(store, rows)
+
+
+def _apply(
+    store: SessionStore, rows: list[IngredientRow], edited: list[TableRow], force: bool = False
+) -> None:
+    outcome = apply_edits(rows, edited)
+    if outcome.rows != rows or outcome.messages or force:
+        st.session_state[_EDIT_MESSAGES] = outcome.messages
+        _set_rows(store, outcome.rows)
+        st.rerun()
+
+
+def _duplicate_boxes(store: SessionStore, rows: list[IngredientRow]) -> None:
+    groups: list[str] = []
+    for r in rows:
+        if r.duplicate_group is not None and r.duplicate_group not in groups:
+            groups.append(r.duplicate_group)
+    for group in groups:  # BR-R8
+        members = [r for r in rows if r.duplicate_group == group]
+        with st.container(border=True):
+            listed = "; ".join(
+                f"{m.name} ({ingredient_table.source_label(m)}"
+                + (f", {m.on_receipt}" if m.on_receipt else "")
+                + ")"
+                for m in members
+            )
+            st.markdown(f"**Possible duplicate:** {listed}")
+            merge, keep = st.columns(2)
+            if merge.button("Merge", key=f"dup_merge_{group}"):
+                _set_rows(store, resolve_duplicate(rows, group, "merge"))
+                st.rerun()
+            if keep.button("Keep both", key=f"dup_keep_{group}"):
+                _set_rows(store, resolve_duplicate(rows, group, "keep_both"))
+                st.rerun()
+
+
+def _blocked_text(check: ConfirmCheck, rows: list[IngredientRow]) -> str:
+    if check == "pending_review":
+        n = pending_review_count(rows)
+        return "1 item still needs review." if n == 1 else f"{n} items still need review."
+    if check == "empty":
+        return "Add at least one ingredient."
+    return f"Remove items until the list has 60 or fewer (now {len(rows)})."
+
+
+def _confirm_section(store: SessionStore, rows: list[IngredientRow]) -> None:
+    st.subheader("3. Confirm")
+    check = confirm_check(rows)
+    clicked = st.button(
+        "Confirm ingredient list",
+        key="confirm_list_button",
+        type="primary",
+        disabled=check != "ok",
+    )
+    if check != "ok":  # BR-K2
+        st.caption(_blocked_text(check, rows))
+    if clicked:
+        store.set_confirmed_list(to_confirmed(rows))
+        st.rerun()

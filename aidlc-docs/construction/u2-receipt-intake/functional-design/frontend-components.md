@@ -18,8 +18,9 @@ Generator page (ui/pages/generator.py, C-03; U2 replaces the U1 placeholder)
 |   +-- "Try again" (notices.model_error)     key: retry_receipt_{N}
 |   +-- uploader "Replace receipt N"          key: replace_receipt_{N}
 +-- Section 2 "Review your ingredients"
-|   +-- pending count + unclear warning lines
-|   +-- ingredient_table (ui/widgets/ingredient_table.py, C-06)   key: ingredient_table
+|   +-- pending count + unclear warning lines, each with "Looks right"   key: looks_right_{row_id}
+|   +-- ingredient_table (ui/widgets/ingredient_table.py, C-06)   key: ingredient_table_{version}
+|   +-- "Add an ingredient" box + "Add"     keys: add_ingredient_input, add_ingredient_button
 |   +-- edit messages
 |   +-- duplicate boxes: "Merge" / "Keep both"  keys: dup_merge_{group}, dup_keep_{group}
 +-- Section 3 "Confirm"
@@ -36,6 +37,7 @@ Streamlit has no `data-testid` attributes for custom elements; the fixed widget 
 - Uses `st.data_editor` on a list of dicts with `num_rows="dynamic"` (add and delete rows) and a hidden `row_id` column.
 - Columns: `Name` (TextColumn, editable, `max_chars=60`, required), `OK` (CheckboxColumn, editable), `Review` (text: "Needs review", "Duplicate - see below" or empty), `On receipt`, `Receipt text`, `Explanation`, `Source` (all read-only).
 - Returns `TableRow` dicts (`row_id: str | None`, `name: str | None`, `ok: bool`) in table order; the domain function `apply_edits` turns them into rows (business-logic-model Section 4). The widget holds no rules.
+- After any change the page stores the rows and redraws the table under a new key version, so the editor never re-applies old edits (U2-D16).
 - Pantry staples hint under the table: "Add items you already have, such as oil, salt, rice or soy sauce, in the last row."
 
 ## 3. Messages (plain language, NFR-4.2)

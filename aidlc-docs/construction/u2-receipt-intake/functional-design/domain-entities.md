@@ -26,9 +26,9 @@ class ReceiptLineSchema(BaseModel):            # extra="forbid"
     raw_text: str            # 1-120 chars, the item line as printed
     ingredient_name: str     # 1-60 chars, plain English generic name
     quantity: float | None   # >= 0; count or weight when printed
-    unit: str | None         # 1-20 chars, e.g. "lb", "oz"; None for a count
+    unit: str | None         # at most 20 chars, e.g. "lb", "oz"; None for a count (blank -> None, U2-D15)
     status: Literal["food", "unclear", "non_food"]
-    explanation: str | None  # 1-200 chars; required for "unclear", optional for unfamiliar food
+    explanation: str | None  # at most 200 chars; for "unclear" and unfamiliar food (blank -> None, U2-D15)
 
 class ReceiptExtractionSchema(BaseModel):      # extra="forbid"
     image_kind: Literal["receipt", "other"]    # D-7 (reduced)

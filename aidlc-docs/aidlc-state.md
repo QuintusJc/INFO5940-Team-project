@@ -4,7 +4,7 @@
 - **Project Name**: ReceiptChef
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T02:05:39Z
-- **Current Stage**: CONSTRUCTION - U2 Receipt Intake Gate 1 (U1 Foundation approved 2026-12-15)
+- **Current Stage**: CONSTRUCTION - U3 Recipe Engine Gate 1 (U2 Receipt Intake approved 2026-12-15)
 
 ## Workspace State
 - **Existing Code**: Prototype only (commit `07ef6ac` plus snapshot `e797206` on branch `prototype/reference-snapshot`), built outside the workflow; treated as reference, not as an existing system (no reverse engineering; reuse map in `components.md` D-15)
@@ -64,11 +64,11 @@
   - [x] U1 Gate 1 approved (2026-12-14, Q1 A)
   - [x] U1 Code Generation done (21/21 steps; 116 tests pass, coverage 98.8%) - awaiting Gate 2 approval
   - [x] U1 Gate 2 (code) approved (2026-12-15, Approve & Continue; team ran tests: 116 passed, 1 skipped)
-- [ ] U2 Receipt Intake - Gate 1 / Gate 2 (after receipt fixtures, 2026-12-15 noon)
+- [x] U2 Receipt Intake - Gate 1 / Gate 2 (after receipt fixtures, 2026-12-15 noon)
   - [x] U2 Functional Design, NFR Requirements, NFR Design, Code Generation plan written (2026-12-15); expected-ingredients drafts for 2 fixtures - awaiting Gate 1 approval (Q1, Q2 open)
   - [x] U2 Gate 1 approved (2026-12-15, Q1 A, Q2 A)
-  - [ ] U2 Code Generation done
-  - [ ] U2 Gate 2 (code) approved
+  - [x] U2 Code Generation done (15/15 steps; 200 tests pass, coverage 99.3%; live receipt test 37/38 = 97%) - awaiting Gate 2 approval
+  - [x] U2 Gate 2 (code) approved (2026-12-15)
 - [ ] U3 Recipe Engine - Gate 1 / dietary_terms.json review / Gate 2
 - [ ] U4 Follow-Up - Gate 1 / Gate 2
 - [ ] U5 Planner - Gate 1 / Gate 2
@@ -104,7 +104,7 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U2 Receipt Intake Code Generation (Gate 2) - in progress
-- **Next Stage**: U2 Receipt Intake Gate 2 (code)
+- **Current Stage**: U3 Recipe Engine Gate 1 - in progress
+- **Next Stage**: U3 dietary_terms.json review, then U3 Gate 2
 - **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected-ingredients drafts await team review); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); team review of the AI-drafted dietary_terms.json during U3; team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

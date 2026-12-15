@@ -384,6 +384,6 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | C-12 `ReceiptExtractionSchema` | `image_kind: Literal["receipt", "other"]`, `items: list[ReceiptLineSchema]` (0-100); `ReceiptLineSchema(raw_text, ingredient_name, quantity, unit, status, explanation)` with field limits; purchased item lines only | U2-D3, U2-D5 |
 | C-08 `ReceiptExtractionService` | One retry for any `invalid_output`, none extra for `unavailable`; applies `redact_numbers`; `merge_into` delegates to `domain.ingredients.add_extraction` | U2-D4, U2-D6, U2-D12 |
 | C-15 `domain/ingredients.py` | Adds `normalize_name`, `format_on_receipt`, `redact_numbers`, `add_extraction`, `apply_edits(previous, edited: list[TableRow]) -> EditOutcome`, `confirm_check(rows) -> ConfirmCheck`; `to_confirmed` raises `ConfirmationBlockedError` when blocked | U2-D7 to U2-D10 |
-| C-06 `ingredient_table.render` | Returns `list[TableRow]` (row id, name, OK) instead of `list[IngredientRow]`; `apply_edits` builds the rows | U2-D10 |
+| C-06 `ingredient_table.render` | `render(rows, key) -> list[TableRow]` (row id, name, OK) instead of `list[IngredientRow]`; `apply_edits` builds the rows; `key` is versioned by the page (U2-D16); adds `render_read_only(rows)` for the confirmed list and helpers `source_label(row)`, `review_label(row)` | U2-D10, U2-D16 |
 | C-07 SessionStore | Adds `image_names()`, `set_image_names(names)`, `replace_image_name(index, name)` | U2-D1 |
-| `services/registry.py` | `Services` gains `extraction: ReceiptExtractionService` | U1-D13 pattern |
+| `services/registry.py` | `Services` gains `extraction: ReceiptExtractionService`; new helper `make_services(llm) -> Services` builds every service from one client (used by `app.py` and UI tests) | U1-D13 pattern |

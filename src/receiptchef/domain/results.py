@@ -60,6 +60,7 @@ class ImageExtraction(FrozenModel):
     image_index: int
     status: Literal["ok", "unreadable", "not_a_receipt", "invalid_output", "unavailable"]
     items: list[ExtractedItem]
+    error_kind: ErrorKind | None = None  # [U2] U2-D2: set for invalid_output / unavailable
 
 
 class ExtractionResult(FrozenModel):

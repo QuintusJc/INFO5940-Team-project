@@ -2,7 +2,7 @@
 
 **Stage**: CONSTRUCTION - Functional Design (minimal) | **Unit**: U2 Receipt Intake | **Date**: 2026-12-15
 **Stories**: US-UPL-01, US-UPL-02, US-UPL-03, US-REV-01, US-REV-02, US-REV-03, US-TRU-02
-**Questions**: Q1 and Q2 (answered A and A, 2026-12-15) in `aidlc-docs/construction/plans/u2-receipt-intake-functional-design-plan.md` (rules below use the recommended answers; marked **[Q1]** / **[Q2]**; both answered A on 2026-12-15)
+**Questions**: Q1 and Q2 (answered A and A, 2026-12-15) in `aidlc-docs/construction/plans/u2-receipt-intake-functional-design-plan.md`; rules that depend on them are marked **[Q1]** / **[Q2]**
 
 ## 1. Image Intake (C-23 `infra/image_prep.py`, C-03 upload section)
 
@@ -33,7 +33,7 @@
 | ID | Rule | Source |
 |---|---|---|
 | BR-V1 | `redact_numbers(text)` replaces any run of 8 or more digits (spaces and dashes inside the run allowed) and any masked card pattern (2 or more of `X`, `*` or `#` followed by 4 digits) with `[number removed]`. The service applies it to `raw_text`, `ingredient_name` and `explanation` of every item before building rows. It is a second line of defence behind BR-X7 | FR-2.9, NFR-2.3, US-TRU-02 Scenario 2 |
-| BR-V2 | If the redacted `ingredient_name` is empty or only `[number removed]`, the item is dropped | NFR-2.3 |
+| BR-V2 | If the redacted `ingredient_name` is empty or only `[number removed]`, the item is dropped; a longer name is cut to 60 characters (U2-D15) | NFR-2.3 |
 
 ## 4. Merging and Duplicates (C-15 `domain/ingredients.py`)
 
@@ -90,6 +90,8 @@
 | U2-D11 | Highlight = "Needs review" status column plus warning lines above the table (no cell colouring) | `st.data_editor` cannot colour rows while editable; the warning lines also give the side-by-side view FR-3.2 asks for |
 | U2-D12 | Replace and "Try again" are offered only for failed receipts; their items are added with `add_extraction` | US-UPL-03 Scenario 3 without touching edited rows |
 | U2-D13 | Tests for U2 stay in the flat `tests/` folder with a `test_u2_` prefix (U1 used flat files) | Same layout as the approved U1 code; `unit-of-work.md` Section 3 lists unit folders, the prefix keeps unit ownership visible |
+| U2-D15 | (Code Generation) `unit` and `explanation` have no minimum length in the schema; the service turns blank values into `None`. After `redact_numbers`, a name longer than 60 characters is cut to 60 | A blank unit is harmless and should not cost a retry call (NFR-3.2); redaction can lengthen a name, and `ExtractedItem` allows 60 characters |
+| U2-D16 | (Code Generation) Each unclear warning line above the table has a "Looks right" button (same effect as ticking OK), and an "Add an ingredient" box with an "Add" button sits under the table (same rules as adding a row: BR-R5 to BR-R7). After any change the table is redrawn from the stored rows (versioned widget key) | One-click resolve next to the side-by-side explanation (US-REV-01); quick pantry-staple entry (US-REV-02); and Streamlit's test runner cannot type into `st.data_editor`, so these controls make Journey A steps 3-4 testable. Redrawing avoids the editor re-applying old edits to new rows |
 | U2-D14 | **[Q1]** Food / non_food boundary as BR-X6; fixtures drafted with it | Edible items stay so recipes can use them (chocolate chips, nuts); the user removes what they do not want |
 
 **Requirements and stories impact (standing rule)**: none from these rules. U2-D3 is an interpretation of FR-2.3 / FR-2.5 (the excluded lines are simply never returned) and keeps US-UPL-02 Scenario 2 testable with `FakeLLMClient`. **[Q2]** answered A: NFR-5.5 unchanged (the third fixture is the prototype Wegmans sample image).

@@ -48,3 +48,14 @@ def test_images_and_conversation_are_copies() -> None:
     assert store.images() == [b]
     store.append_turn(ChatTurn(role="user", text="hi"))
     assert [t.text for t in store.conversation()] == ["hi"]
+
+
+def test_image_names_follow_images() -> None:
+    """[U2] U2-D1: names kept in the same order as images."""
+    store = SessionStore({})
+    assert store.image_names() == []
+    store.set_image_names(["a.jpg", "b.png"])
+    store.image_names().append("c.webp")
+    assert store.image_names() == ["a.jpg", "b.png"]
+    store.replace_image_name(1, "b2.png")
+    assert store.image_names() == ["a.jpg", "b2.png"]

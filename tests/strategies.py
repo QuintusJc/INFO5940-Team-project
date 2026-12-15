@@ -9,6 +9,7 @@ from typing import get_args
 
 from hypothesis import strategies as st
 
+from receiptchef.domain.ingredients import TableRow
 from receiptchef.domain.models import (
     MAX_NAME_CHARS,
     MAX_OTHER_TEXT_CHARS,
@@ -34,7 +35,8 @@ from receiptchef.domain.models import (
     ShoppingList,
     ShoppingListItem,
 )
-from receiptchef.domain.results import LLMResponse
+from receiptchef.domain.results import ImageExtraction, LLMResponse
+from receiptchef.services.prompts import ReceiptExtractionSchema, ReceiptLineSchema
 
 ERROR_KINDS: tuple[ErrorKind, ...] = get_args(ErrorKind)
 
@@ -255,3 +257,128 @@ def llm_responses() -> st.SearchStrategy[LLMResponse[DietaryPreferences]]:
         st.sampled_from(["unavailable", "invalid_output"]), st.sampled_from(ERROR_KINDS)
     ).map(lambda t: LLMResponse[DietaryPreferences](status=t[0], error_kind=t[1]))
     return ok | failed
+
+
+# --- U2 Receipt Intake (PBT-07) ------------------------------------------------------------
+# A small pool of realistic names (with case, plural and spacing variants) makes duplicates
+# actually occur; mixed with arbitrary names for edge cases.
+NAME_POOL = (
+    "eggs",
+    "Eggs",
+    "egg",
+    "green onions",
+    "Green Onion",
+    "rice",
+    "milk",
+    " milk ",
+    "garlic",
+)
+
+
+def pooled_names() -> st.SearchStrategy[str]:
+    return st.sampled_from(NAME_POOL) | names().filter(lambda n: n.strip() != "")
+
+
+@st.composite
+def items_for_image(draw: st.DrawFn, image_index: int) -> list[ExtractedItem]:
+    return draw(
+        st.lists(
+            st.builds(
+                ExtractedItem,
+                image_index=st.just(image_index),
+                raw_text=_text,
+                ingredient_name=pooled_names(),
+                quantity=quantities(),
+                unit=st.none() | st.sampled_from(["lb", "oz", "ct"]),
+                status=st.sampled_from(ItemStatus),
+                explanation=st.none() | _text,
+            ),
+            max_size=8,
+        )
+    )
+
+
+@st.composite
+def image_extractions(draw: st.DrawFn) -> list[ImageExtraction]:
+    """1-3 receipts with distinct indexes; only `ok` receipts carry items."""
+    indexes = draw(st.lists(st.integers(0, 2), min_size=1, max_size=3, unique=True))
+    result: list[ImageExtraction] = []
+    for index in indexes:
+        status = draw(
+            st.sampled_from(["ok", "ok", "unreadable", "not_a_receipt", "invalid_output"])
+        )
+        items = draw(items_for_image(index)) if status == "ok" else []
+        result.append(ImageExtraction(image_index=index, status=status, items=items))
+    return result
+
+
+@st.composite
+def review_rows(draw: st.DrawFn, max_size: int = 12) -> list[IngredientRow]:
+    """Rows with unique ids, pooled names, review flags and duplicate groups."""
+    count = draw(st.integers(0, max_size))
+    rows: list[IngredientRow] = []
+    for i in range(count):
+        source = draw(st.sampled_from(["receipt", "user"]))
+        rows.append(
+            IngredientRow(
+                row_id=f"t{i}",
+                name=draw(pooled_names()),
+                on_receipt=draw(st.none() | st.sampled_from(["1 lb", "2", "0.5 oz"])),
+                raw_text=draw(st.none() | _text),
+                explanation=draw(st.none() | _text),
+                needs_review=draw(st.booleans()),
+                duplicate_group=draw(st.none() | st.sampled_from(["d1", "d2"])),
+                source=source,
+                source_index=draw(st.integers(0, 2)) if source == "receipt" else None,
+            )
+        )
+    return rows
+
+
+@st.composite
+def table_edits(draw: st.DrawFn, previous: list[IngredientRow]) -> list[TableRow]:
+    """What the table may return: some old rows (renamed, blanked, too long), plus new rows."""
+    kept = (
+        draw(st.lists(st.sampled_from(previous), unique_by=lambda r: r.row_id)) if previous else []
+    )
+    name_change = st.none() | pooled_names() | st.just("") | st.just("x" * (MAX_NAME_CHARS + 1))
+    edited: list[TableRow] = []
+    for r in kept:
+        change = draw(name_change)
+        edited.append(
+            TableRow(
+                row_id=r.row_id, name=r.name if change is None else change, ok=draw(st.booleans())
+            )
+        )
+    new_rows = draw(
+        st.lists(
+            st.builds(
+                TableRow,
+                row_id=st.none() | st.just("unknown-id"),
+                name=st.none() | st.just("") | pooled_names() | st.just("y" * 70),
+                ok=st.booleans(),
+            ),
+            max_size=5,
+        )
+    )
+    return edited + new_rows
+
+
+def receipt_lines() -> st.SearchStrategy[ReceiptLineSchema]:
+    return st.builds(
+        ReceiptLineSchema,
+        raw_text=_non_blank.map(lambda t: t[:120]),
+        ingredient_name=pooled_names(),
+        quantity=quantities(),
+        unit=st.none() | st.sampled_from(["lb", "oz", "", " "]),
+        status=st.sampled_from(["food", "unclear", "non_food"]),
+        explanation=st.none() | _text,
+    )
+
+
+def receipt_extractions() -> st.SearchStrategy[ReceiptExtractionSchema]:
+    return st.builds(
+        ReceiptExtractionSchema,
+        image_kind=st.sampled_from(["receipt", "receipt", "other"]),
+        items=st.lists(receipt_lines(), max_size=10),
+    )

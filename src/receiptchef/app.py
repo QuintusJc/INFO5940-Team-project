@@ -8,7 +8,7 @@ from receiptchef.infra.config import Effort, Settings, load_settings
 from receiptchef.infra.llm_client import AnthropicLLMClient
 from receiptchef.infra.logging_setup import configure_logging
 from receiptchef.infra.preferences_store import PreferencesStore
-from receiptchef.services.registry import Services
+from receiptchef.services.registry import Services, make_services
 from receiptchef.ui.pages import generator, onboarding, planner, settings
 from receiptchef.ui.session import SessionStore
 from receiptchef.ui.widgets.banner import render_banner
@@ -22,7 +22,7 @@ SETUP_STEPS = """
 
 @st.cache_resource(show_spinner=False)
 def _cached_services(api_key: str, model: str, effort: Effort) -> Services:
-    return Services(llm_client=AnthropicLLMClient(api_key=api_key, model=model, effort=effort))
+    return make_services(AnthropicLLMClient(api_key=api_key, model=model, effort=effort))
 
 
 def build_services(config: Settings) -> Services:

@@ -567,3 +567,23 @@
 **Context**: CONSTRUCTION - U2 Gate 1 approved; Gate 2 starts
 
 ---
+## CONSTRUCTION - U2 Receipt Intake Code Generation Complete
+**Timestamp**: 2026-12-15T01:31:10Z
+**User Input**: N/A (executing the approved U2 code generation plan)
+**AI Response**: "Executed all 15 steps of u2-receipt-intake-code-generation-plan.md. Created domain/ingredients.py, infra/image_prep.py, services/prompts.py (ReceiptExtractionSchema, receipt prompt with the Q1 A food rule), services/extraction_service.py, ui/widgets/ingredient_table.py, the Generator page (upload, extract with progress, failed-receipt messages with try again and replace, review with unclear warnings, duplicate boxes, add box, confirm / edit list / start over); additive changes to results.py (ImageExtraction.error_kind), session.py (image names), registry.py (Services.extraction, make_services), app.py. Tests: U2 strategies, test_u2_ingredients (TP-U2-1 to 7, 10), test_u2_image_prep (TP-U2-8), test_u2_prompts (TP-U2-9), test_u2_extraction_service, test_u2_generator_page (AppTest Journey A steps 2-5, Journey B steps 2-3), test_u2_receipt_fixtures, live test. Decisions documented before the dependent code: U2-D15 (blank unit/explanation -> None; redacted names cut to 60) and U2-D16 ('Looks right' button, 'Add an ingredient' box, versioned table key, because AppTest cannot edit st.data_editor); component-methods.md and application-design.md Section 9 updated. Results: ruff and ruff format pass; mypy strict pass (29 files); pytest 200 passed, 1 skipped, 1 deselected; coverage 99.3%; headless app health 200. Live receipt test run once with claude-sonnet-5-5 (2 receipt calls, no retry): candy 9/9, produce 28/29 (missing ORTEGA WHL GRN TAC), overall 37/38 = 97%, no leaks; report now prints unmatched row names. Requirements/stories impact from coding: none. Extension compliance: PBT-02 (TP-U2-9) compliant, PBT-03 (TP-U2-1 to 8) compliant, PBT-07 compliant (generators in tests/strategies.py with a name pool so duplicates occur), PBT-08 compliant (U1 ci profile, shrinking on), PBT-09 compliant; Security and Resiliency baselines disabled."
+**Context**: CONSTRUCTION - U2 Receipt Intake Gate 2
+
+---
+## CONSTRUCTION - U2 Receipt Intake Gate 2 Approval Prompt
+**Timestamp**: 2026-12-15T01:31:10Z
+**AI Response**: "Presented U2 Code Generation completion with the standard 2 options: Request Changes / Continue to Next Stage (U3 Recipe Engine Gate 1)."
+**Context**: CONSTRUCTION - U2 Receipt Intake Gate 2 approval gate
+
+---
+## CONSTRUCTION - U2 Receipt Intake Gate 2 Approved
+**Timestamp**: 2026-12-15T01:37:19Z
+**User Input**: "continue to next stage"
+**AI Response**: "Recorded U2 Gate 2 approval (U2 Receipt Intake complete). Committing and pushing all changes to main (team git rule), then starting U3 Recipe Engine Gate 1."
+**Context**: CONSTRUCTION - U2 Gate 2 approved; U3 Gate 1 starts
+
+---
