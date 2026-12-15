@@ -4,7 +4,7 @@
 - **Project Name**: ReceiptChef
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T02:05:39Z
-- **Current Stage**: CONSTRUCTION - Build and Test (started 2026-12-15)
+- **Current Stage**: CONSTRUCTION - Build and Test complete (approved 2026-12-15); stopped before Operations
 
 ## Workspace State
 - **Existing Code**: Prototype only (commit `07ef6ac` plus snapshot `e797206` on branch `prototype/reference-snapshot`), built outside the workflow; treated as reference, not as an existing system (no reverse engineering; reuse map in `components.md` D-15)
@@ -56,7 +56,7 @@
 - [ ] NFR Design - EXECUTE (minimal)
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE
-- [ ] Build and Test - EXECUTE
+- [x] Build and Test - EXECUTE (approved 2026-12-15)
 
 **[R3] Per-unit gates** (schedule in `unit-of-work.md` Section 7):
 - [x] U1 Foundation - Gate 1 (design + code plan) / Gate 2 (code)
@@ -91,7 +91,10 @@
   - [x] Gate 1 approved (2026-12-15; Q1 A by default)
   - [x] Code Generation done (10/10 steps; 421 tests pass, coverage 99%) - awaiting Gate 2 approval
   - [x] Gate 2 (code) approved (2026-12-15, Approve & Continue; team ran tests: 421 passed, 4 live deselected)
-- [ ] Build and Test gate (2026-12-16, until 6 PM ET)
+- [x] Build and Test gate (2026-12-16, until 6 PM ET)
+  - [x] Build and test instructions written and run (2026-12-15): build ok; unit 421 passed, 99% coverage; random PBT 283 passed; integration checkpoints 100 passed; live 4/4 ran (receipts 37/38 = 97%, no leaks) - awaiting Build and Test approval
+  - [x] Build and Test approved (2026-12-15, Approve & Continue; NFR-5.7 deferred, requirements.md and stories.md QC-8 updated)
+  - Open (reported in build-and-test-summary.md): third receipt fixture (NFR-5.5); receipt expected files and reference_recipes.json not reviewed; NFR-5.7 deferred (was: scripts/check_calories.py missing); manual end-to-end click-through not run; store-hint finding (BR-L4)
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
@@ -122,7 +125,7 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Build and Test
-- **Next Stage**: Build and Test approval (Operations is out of scope for now)
+- **Current Stage**: Build and Test complete (approved 2026-12-15)
+- **Next Stage**: none this session (Operations is a placeholder and out of scope; stop after Build and Test approval)
 - **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected-ingredients drafts await team review); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); team review of data/reference_recipes.json (AI draft, reviewed_by null); team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

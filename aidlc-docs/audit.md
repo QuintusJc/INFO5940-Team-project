@@ -775,3 +775,31 @@
 **Context**: CONSTRUCTION - U1 Could slot Gate 2 approved; Build and Test starts
 
 ---
+## Build and Test Stage
+**Timestamp**: 2026-12-15T20:34:17Z
+**User Input**: N/A (continuing after U1 Could slot Gate 2 approval)
+**AI Response**: "Wrote build and test instructions and ran every documented command. Build: uv sync --frozen ok; ruff check and ruff format --check pass; mypy strict pass (50 files); uv build ok; headless app health 200. Unit: 421 passed, 0 failed, 4 live deselected; coverage 99%. Random-profile PBT: 283 passed. Integration checkpoints (AppTest + FakeLLMClient, 7 files): 100 passed. Live (ANTHROPIC_API_KEY set in .env; claude-sonnet-5-5, effort low): 4/4 ran; receipts 37/38 found (97%), no payment leaks; U3 2/2 ok in 1 call each; U4 replace/explain/decline as designed; U5 Journey D ok in 2 calls. Findings: ORTEGA WHL GRN TAC expected as taco shells but read as whole green chiles (expected file may be wrong); shopping line 'lime: 2 - about 1 lime' (BR-L4 works as designed; design limitation, code not changed). Not met / open: third receipt fixture (NFR-5.5); expected files and reference_recipes.json unreviewed; scripts/check_calories.py and calorie_reference.json missing (NFR-5.7, QC-8); full end-to-end journeys and manual click-through not run; spinner not asserted by tests. Requirements/stories impact: the instruction files change neither; resolving NFR-5.7 or NFR-5.5 by deferral would change requirements.md (and QC-8 in stories.md), so the team is asked. Extension compliance: PBT-02, 03, 07, 08, 09 compliant (suites pass; random run passes); others advisory; Security and Resiliency baselines disabled (skipped)."
+**Build Status**: Success
+**Test Status**: Pass (automated); open items listed in build-and-test-summary.md
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- live-test-instructions.md
+- performance-test-instructions.md
+- build-and-test-summary.md
+
+---
+## Build and Test Approval Prompt
+**Timestamp**: 2026-12-15T20:34:17Z
+**AI Response**: "Presented Build and Test completion with options Request Changes / Approve & Continue. Per the team's instruction, the workflow stops after Build and Test approval and does not continue to Operations. Asked the team to decide on NFR-5.7 (build the calorie spot check or record a deferral, which would change requirements.md and stories.md QC-8)."
+**Context**: CONSTRUCTION - Build and Test approval gate
+
+---
+## Build and Test Approved
+**Timestamp**: 2026-12-15T20:39:49Z
+**User Input**: "Approve & Continue, record NFR-5.7 as deferred"
+**AI Response**: "Recorded Build and Test approval. NFR-5.7 (calorie spot check script) marked DEFERRED [B&T] in requirements.md (row struck through, revision note added); stories.md QC-8 updated to drop the script cross-check; build-and-test-summary.md and aidlc-state.md updated. Requirements/stories impact: yes, as instructed by the team (NFR-5.7, QC-8); technical-environment.md line 164 still describes the script (team input document, not edited). Committing and pushing to main (team git rule). Stopping here: Operations not started, as the team instructed."
+**Context**: CONSTRUCTION - Build and Test approved; workflow stopped before Operations
+
+---

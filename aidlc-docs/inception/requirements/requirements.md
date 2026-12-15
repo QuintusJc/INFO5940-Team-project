@@ -8,6 +8,8 @@
 
 > **Revision 3 (2026-12-14)**: the 2026-12-11 photo cut point passed, so all ingredient-photo work is **cut** under the CR-CQ4 A cut rule. The prototype committed outside the workflow (`07ef6ac`, snapshot `e797206` on branch `prototype/reference-snapshot`) is reference only; two of its features are adopted as **Could** requirements (ingredient art, sample mode). Cut items are kept in ~~strikethrough~~ for traceability. Changed or new items are marked **[R3]**. See Section 10 for the change summary.
 
+> **[B&T] Build and Test (2026-12-15)**: NFR-5.7 (calorie spot check script) is **deferred** by team decision; marked **[B&T]**. No other requirement changed.
+
 ---
 
 ## 1. Intent Analysis Summary
@@ -313,7 +315,7 @@ The Security Baseline extension is disabled (Q23), but these project-specific ba
 | NFR-5.4 | **[R3]** Pure functions (calorie totals, constraint checks, shopping-list combination, reference lookup, image preparation, schema validation, preferences file read / write, merging receipt items with source labels and duplicate flags, ingredient-icon matching) are unit tested directly. |
 | NFR-5.5 | **[R3]** Receipt fixtures (R3-Q12): at least 3 real receipts: the Wegmans receipt used by the prototype sample plus at least 2 more (other stores preferred: Tops, Aldi, Walmart / Target, an Asian grocery store), with card numbers and loyalty IDs blurred, stored in `tests/fixtures/receipts/` by 2026-12-15 noon ET, each paired with an expected-ingredients JSON file. ~~5-10 receipts covering all five store types.~~ |
 | NFR-5.6 | A manually run `@pytest.mark.live` test calls the real API and **reports** the percentage of expected ingredients found. No pass/fail threshold for the MVP (Q21). |
-| NFR-5.7 | Calorie spot check: `scripts/check_calories.py` compares about 10 estimates against `tests/fixtures/calorie_reference.json`; run manually. |
+| NFR-5.7 | **[B&T] DEFERRED** (team decision at Build and Test, 2026-12-15; not built for the MVP): ~~Calorie spot check: `scripts/check_calories.py` compares about 10 estimates against `tests/fixtures/calorie_reference.json`; run manually.~~ Calories stay labeled "approximate" (NFR-4.3); calorie-total tests (NFR-5.1) are unaffected. |
 | NFR-5.8 | **[R3]** Test scenarios must cover: receipt interpretation, recipe clarity, dietary-preference handling, shopping-list consistency, and behavior when conditions cannot be met (Plan B). |
 | NFR-5.9 | **[R3] CUT** ~~**[R2] (Should)** Photo fixtures (CR-CQ1: C): 6 photos from team members' own kitchens, stored in `tests/fixtures/photos/`: 2 fridge shelves, 2 pantry shelves, and 2 counter layouts; at least one with non-English packaging and one with look-alike produce (for example, bok choy / choy sum). No people, mail, ID cards, medication, or screens in frame. Each photo is paired with an expected-ingredients JSON file.~~ |
 | NFR-5.10 | **[R3] CUT** ~~**[R2] (Should)** The live test also runs on the photo fixtures and **reports**, per photo and overall: percentage of expected ingredients found, count of wrongly named items (named items not in the expected list), and number of confirmations (unclear items). No pass/fail threshold (CR-Q11). The confirmation count is used to revisit CR-Q6 after the MVP.~~ |

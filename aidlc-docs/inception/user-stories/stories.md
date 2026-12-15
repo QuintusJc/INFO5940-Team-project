@@ -934,7 +934,7 @@ Used by the team with the fixture receipts (`tests/fixtures/receipts/`) and the 
 | QC-5 | Recipes | Dishes are recognizably in the chosen cuisine (compare with reference recipes) |
 | QC-6 | Recipes | Quantities are realistic for the dish |
 | QC-7 | Recipes | Time estimate is plausible for the whole set, and assumptions are sensible |
-| QC-8 | Calories | Dish calories are in a plausible range (cross-check with `scripts/check_calories.py`) |
+| QC-8 | Calories | Dish calories are in a plausible range (by reviewer judgment; **[B&T]** the cross-check with `scripts/check_calories.py` is deferred with NFR-5.7, 2026-12-15) |
 | QC-9 | Dietary | No dish, extra, or pantry item conflicts with saved preferences, including hidden sources (peanut oil, lard, gelatin, fish sauce) |
 | QC-10 | Plan B | Conflict explanation is accurate and easy to understand |
 | QC-11 | Follow-up | Explanations of steps actually answer the question |
