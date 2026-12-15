@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "image": "wegmans-candy-short.png",
+  "store": "Wegmans",
+  "description": "Short scanned receipt, complete (10 item lines, cash payment). Mostly candy plus four McCormick seasoning mixes. Store address, phone, manager name and a transaction number are printed but are not item lines.",
+  "reviewed_by": null,
+  "expected_image_kind": "receipt",
+  "food": [
+    {"line": "LARABAR APPLE PIE", "ingredient": "fruit and nut bar", "accept": ["larabar", "apple pie bar", "date bar", "snack bar"], "note": "Larabar apple pie flavor (dates, nuts, apples)"},
+    {"line": "JB MIKE & IKE ORIG", "ingredient": "chewy fruit candy", "accept": ["mike and ike", "chewy candy", "fruit candy"], "note": "Just Born Mike and Ike original"},
+    {"line": "REESE'S PB XL BAR", "ingredient": "peanut butter chocolate bar", "accept": ["peanut butter cups", "reeses", "peanut butter candy", "chocolate peanut butter"], "note": "Contains peanuts: useful for allergy checks later (the row stays in the list; U3 must not use it for a peanut-allergic user)"},
+    {"line": "STARBURST FAV", "ingredient": "fruit chews", "accept": ["starburst", "chewy candy", "fruit candy"], "note": "Starburst; FAV is probably the FaveREDs pack"},
+    {"line": "MC HOT TACO SEASONI", "ingredient": "taco seasoning", "accept": ["hot taco seasoning"], "note": "McCormick hot taco seasoning mix (line cut at 19 characters)"},
+    {"line": "MC CNTRY GRVY ORIG", "ingredient": "country gravy mix", "accept": ["gravy mix", "country gravy", "gravy"], "note": "McCormick country gravy mix"},
+    {"line": "MC GLUTEN FREE CHI", "ingredient": "chili seasoning", "accept": ["gluten free chili seasoning", "chili mix"], "note": "Line is cut off; McCormick gluten-free chili seasoning is the likely item, so an unclear row is reasonable"},
+    {"line": "MC CHILI SEAS MIX", "ingredient": "chili seasoning", "accept": ["chili mix"], "note": "Same name as the gluten-free chili line, so the two rows may be flagged as duplicates (FR-2.6)"},
+    {"line": "SWED FISH ASST BX", "ingredient": "swedish fish", "accept": ["gummy candy", "gummy fish", "chewy candy"], "note": "Swedish Fish assorted box"}
+  ],
+  "not_in_list": ["TRID BUBLE VAL PK", "TAX", "BALANCE", "CASH", "CHANGE"],
+  "notes": "Drafted by AI from the scan on 2026-12-15 (U2 Gate 1). TRID BUBLE VAL PK (Trident bubble gum value pack) is listed as not-in-list because chewing gum is not food under U2 Q1 option A (approved 2026-12-15). The store manager's name and the store address must not appear anywhere in the list."
+}

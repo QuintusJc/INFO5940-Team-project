@@ -372,3 +372,18 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | `PipelineResult` | Adds `error_kind: ErrorKind \| None` (set when `status == "unavailable"`); `generation_calls` may be 0 when no call was made | U1-D19 |
 | UI signatures (Code Generation) | `onboarding.render(store, prefs_store, corrupt=False)`; `dietary_form.render(current, key, offer_none_and_skip=True)`; `notices.model_error(error_kind, key="model_error_retry")`; `SessionStore(state=None)` (a dict in tests) | U1 code summary |
 
+
+---
+
+## 9. [U2] Refinements From U2 Construction Design (2026-12-15)
+
+| Item | Refinement | Decision |
+|---|---|---|
+| C-23 `prepare_image` | `prepare_image(data: bytes) -> PrepareResult`; the `filename` parameter is dropped (file names stay in the UI); output always JPEG | U2-D1, BR-I4 |
+| `ImageExtraction` | Adds `error_kind: ErrorKind \| None = None` (additive) | U2-D2 |
+| C-12 `ReceiptExtractionSchema` | `image_kind: Literal["receipt", "other"]`, `items: list[ReceiptLineSchema]` (0-100); `ReceiptLineSchema(raw_text, ingredient_name, quantity, unit, status, explanation)` with field limits; purchased item lines only | U2-D3, U2-D5 |
+| C-08 `ReceiptExtractionService` | One retry for any `invalid_output`, none extra for `unavailable`; applies `redact_numbers`; `merge_into` delegates to `domain.ingredients.add_extraction` | U2-D4, U2-D6, U2-D12 |
+| C-15 `domain/ingredients.py` | Adds `normalize_name`, `format_on_receipt`, `redact_numbers`, `add_extraction`, `apply_edits(previous, edited: list[TableRow]) -> EditOutcome`, `confirm_check(rows) -> ConfirmCheck`; `to_confirmed` raises `ConfirmationBlockedError` when blocked | U2-D7 to U2-D10 |
+| C-06 `ingredient_table.render` | Returns `list[TableRow]` (row id, name, OK) instead of `list[IngredientRow]`; `apply_edits` builds the rows | U2-D10 |
+| C-07 SessionStore | Adds `image_names()`, `set_image_names(names)`, `replace_image_name(index, name)` | U2-D1 |
+| `services/registry.py` | `Services` gains `extraction: ReceiptExtractionService` | U1-D13 pattern |

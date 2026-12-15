@@ -540,3 +540,30 @@
 **Context**: CONSTRUCTION - U1 Foundation Gate 2 approved; team git rule recorded; U2 Gate 1 starts
 
 ---
+## CONSTRUCTION - Revision 3 and U1 Committed and Pushed
+**Timestamp**: 2026-12-15T01:13:53Z
+**User Input**: N/A (team git rule from the previous entry)
+**AI Response**: "Checked the staged diff for secrets (only a fake 'sk-ant-secret' string inside a logging test; .env is git-ignored), ran pytest (116 passed, 1 skipped), committed all changes as b3cac6c 'Inception Revision 3 and U1 Foundation (Gates 1 and 2 approved)' and pushed to origin/main (1c84544..b3cac6c). Saved the team git rule to project memory."
+**Context**: CONSTRUCTION - team git rule applied after U1 Gate 2
+
+---
+## CONSTRUCTION - U2 Receipt Intake Gate 1 Artifacts Generated
+**Timestamp**: 2026-12-15T01:13:53Z
+**User Input**: N/A (continuing to U2 as asked)
+**AI Response**: "Viewed both receipt fixtures. Created U2 Functional Design (construction/u2-receipt-intake/functional-design/: domain-entities.md with the ReceiptExtractionSchema, U2 domain types, session additions, the receipt fixture format (<image-stem>.expected.json, format_version 1, food lines with ingredient/accept terms, not_in_list, reviewed_by) and scoring rule, shared-contract note, Testable Properties TP-U2-1 to TP-U2-10; business-rules.md BR-I, BR-X, BR-V, BR-D, BR-R, BR-K and decisions U2-D1 to U2-D14; business-logic-model.md; frontend-components.md), NFR Requirements (NR-U2-1 to NR-U2-13; no new dependencies), NFR Design (PU2-1 to PU2-6; logical components), and the plans in construction/plans/ (functional design plan with open questions Q1 food boundary and Q2 third fixture / NFR-5.5; code generation plan with 15 steps). Drafted tests/fixtures/receipts/wegmans-produce-long.expected.json (29 food lines; not in list: CONTAINER DEPOSIT, TC ACETAMINOPHEN, CHILDRENS BOOK, TAX, BALANCE) and wegmans-candy-short.expected.json (9 food lines; not in list: TRID BUBLE VAL PK, TAX, BALANCE, CASH, CHANGE), both with reviewed_by null, using the recommended Q1 answer. Recorded method refinements in component-methods.md Section 9 and application-design.md Section 9. Verified Streamlit 1.68 AppTest supports file_uploader and data_editor. Impact check (standing rule): no requirement or story change from the design; Q2 option B would reword NFR-5.5. Extension compliance: PBT-01 compliant (Testable Properties section); PBT-02 (TP-U2-9) and PBT-03 (TP-U2-1 to TP-U2-8) identified; PBT-07 generators planned in tests/strategies.py; PBT-08 uses the U1 ci profile; PBT-09 compliant (Hypothesis already chosen); Security and Resiliency baselines disabled (skipped)."
+**Context**: CONSTRUCTION - U2 Receipt Intake Gate 1
+
+---
+## CONSTRUCTION - U2 Receipt Intake Gate 1 Approval Prompt
+**Timestamp**: 2026-12-15T01:13:53Z
+**AI Response**: "Presented U2 Gate 1 (Functional Design + NFR Requirements + NFR Design + Code Generation plan + expected-ingredients drafts) with the standard 2 options: Request Changes / Continue to Next Stage (U2 Code Generation). Asked for answers to Q1 and Q2 (recommended A for both) and for a team review of the two expected-ingredients drafts."
+**Context**: CONSTRUCTION - U2 Receipt Intake Gate 1 approval gate
+
+---
+## CONSTRUCTION - U2 Receipt Intake Gate 1 Approved
+**Timestamp**: 2026-12-15T01:19:31Z
+**User Input**: "Continue to Next Stage, Q1 is A, Q2 is A"
+**AI Response**: "Recorded U2 Gate 1 approval (Functional Design, NFR Requirements, NFR Design, Code Generation plan, shared-contract note). Q1 A: food = anything meant to be eaten or drunk; gum, medicine, books non_food (fixture drafts already use it; notes updated). Q2 A: the third fixture is the prototype's Wegmans sample receipt image; NFR-5.5 unchanged; its expected file will be drafted from the prototype's 13 lines when the image arrives. Impact check: no requirement or story change. The expected-ingredients drafts keep reviewed_by null until a team member reviews them. Committing and pushing to main (team git rule), then starting U2 Code Generation (Part 2)."
+**Context**: CONSTRUCTION - U2 Gate 1 approved; Gate 2 starts
+
+---

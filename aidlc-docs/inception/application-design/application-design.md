@@ -189,6 +189,7 @@ These follow from the answers but were not asked directly. Please review them.
 **[R3] Revision 3 (2026-12-14)**: ingredient photos cut (R3-Q6 A): photo fields, statuses, prompt, and `resolve_unclear` removed (D-12); `SourceKind` removed; class renamed back to `ReceiptExtractionService` (D-11). Added ingredient icons (C-27, D-13) and sample mode (C-28, D-14). Changed items marked **[R3]**; removed items in ~~strikethrough~~.
 
 **[U1] Construction update (2026-12-14)**: refinements from U1 Functional Design and NFR Design are listed in Section 8 (decisions U1-D1 to U1-D17 in `aidlc-docs/construction/u1-foundation/functional-design/business-rules.md`). No requirement or story changed.
+**[U2] Construction update (2026-12-15)**: refinements from U2 Functional Design are listed in Section 9 (decisions U2-D1 to U2-D14 in `aidlc-docs/construction/u2-receipt-intake/functional-design/business-rules.md`). No requirement or story changed.
 
 Signatures are Python 3.12 with type hints. They define inputs, outputs, and purpose only. **Business rules (exact checks, thresholds, merge logic, prompt wording) are defined later in Functional Design.** Names may be refined in Functional Design if needed, as long as the layer rules in `component-dependency.md` hold.
 
@@ -556,6 +557,20 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | C-03 / C-04 pages | U1 creates placeholder Generator and Planner pages; U2 and U5 replace their bodies | U1-D11 |
 | `PipelineResult` | Adds `error_kind: ErrorKind \| None` (set when `status == "unavailable"`); `generation_calls` may be 0 when no call was made | U1-D19 |
 | UI signatures (Code Generation) | `onboarding.render(store, prefs_store, corrupt=False)`; `dietary_form.render(current, key, offer_none_and_skip=True)`; `notices.model_error(error_kind, key="model_error_retry")`; `SessionStore(state=None)` (a dict in tests) | U1 code summary |
+
+
+### 9. [U2] Refinements From U2 Construction Design (2026-12-15)
+
+| Item | Refinement | Decision |
+|---|---|---|
+| C-23 `prepare_image` | `prepare_image(data: bytes) -> PrepareResult`; the `filename` parameter is dropped (file names stay in the UI); output always JPEG | U2-D1, BR-I4 |
+| `ImageExtraction` | Adds `error_kind: ErrorKind \| None = None` (additive) | U2-D2 |
+| C-12 `ReceiptExtractionSchema` | `image_kind: Literal["receipt", "other"]`, `items: list[ReceiptLineSchema]` (0-100); `ReceiptLineSchema(raw_text, ingredient_name, quantity, unit, status, explanation)` with field limits; purchased item lines only | U2-D3, U2-D5 |
+| C-08 `ReceiptExtractionService` | One retry for any `invalid_output`, none extra for `unavailable`; applies `redact_numbers`; `merge_into` delegates to `domain.ingredients.add_extraction` | U2-D4, U2-D6, U2-D12 |
+| C-15 `domain/ingredients.py` | Adds `normalize_name`, `format_on_receipt`, `redact_numbers`, `add_extraction`, `apply_edits(previous, edited: list[TableRow]) -> EditOutcome`, `confirm_check(rows) -> ConfirmCheck`; `to_confirmed` raises `ConfirmationBlockedError` when blocked | U2-D7 to U2-D10 |
+| C-06 `ingredient_table.render` | Returns `list[TableRow]` (row id, name, OK) instead of `list[IngredientRow]`; `apply_edits` builds the rows | U2-D10 |
+| C-07 SessionStore | Adds `image_names()`, `set_image_names(names)`, `replace_image_name(index, name)` | U2-D1 |
+| `services/registry.py` | `Services` gains `extraction: ReceiptExtractionService` | U1-D13 pattern |
 
 ---
 
