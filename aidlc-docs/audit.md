@@ -607,3 +607,17 @@
 **Context**: CONSTRUCTION - U3 Gate 1 approved; Code Generation starts
 
 ---
+## CONSTRUCTION - U3 dietary_terms.json Draft Written
+**Timestamp**: 2026-12-15T01:44:18Z
+**User Input**: N/A (continuing after U3 Gate 1 approval)
+**AI Response**: "Drafted data/dietary_terms.json (11 options, about 258 terms, 91 exceptions, includes for vegan/vegetarian/halal, reviewed_by null, notes listing open decisions for reviewers). Clarified BR-T2 and domain-entities 4.1 before code: each option is checked with its own exceptions only; optional notes field; options_to_check method. Impact check: none (stricter check). Work stopped here because the usage limit was reached; code generation Steps 1-8 not started; draft not yet committed."
+**Context**: CONSTRUCTION - U3 Code Generation, before Step 1
+
+---
+## CONSTRUCTION - U3 dietary_terms.json Team Review
+**Timestamp**: 2026-12-15T03:53:26Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. The team reviewed data/dietary_terms.json (reviewed by ShuYi Wang). Corrections: add "breaded", "batter", "pita", "naan", "flatbread", "tempura", "pizza" to gluten; add "hamburger", "burger", "meatball" to no_beef. Decisions: coconut is not a tree nut (keep as drafted). Wine vinegar and vanilla extract stay allowed for halal, and fish stays allowed for no_pork, no_beef and halal (keep as drafted; the team did not ask to change these). Chinese cooking wines (Shaoxing, mirin, rice wine) stay blocked for halal. Please apply these corrections, fill in reviewed_by, log the review in audit.md, and continue U3 Code Generation. Remember our standing rules, and after each approved gate commit and push to main."
+**AI Response**: "Applied the team review to data/dietary_terms.json: gluten + breaded, batter, pita, naan, flatbread, tempura ('pizza' was already in the draft, not duplicated); no_beef + hamburger, burger, meatball; reviewed_by = 'ShuYi Wang'; notes now record the corrections and the team decisions (coconut not a tree nut; wine vinegar and vanilla extract allowed for halal; fish allowed for no_pork/no_beef/halal; Shaoxing, mirin, rice wine blocked for halal; egg noodles caught by eggs and gluten, kept as drafted since the team did not raise it). Matching side notes: whole-word matching means 'hamburger' does not trigger 'ham' (no_pork) and 'breaded' is not caught by 'bread', hence the explicit term; 'burger' and 'meatball' will also flag e.g. 'turkey burger' or 'chicken meatball' for No beef (broad by design: a false positive only causes a revision). Impact check (standing rule): no change to requirements.md (FR-1.2 lists the options only) or stories.md. Code generation plan Step 9 (data gate) marked done; Steps 1-8 were not started earlier, so generation resumes at Step 1. Committing and pushing to main (team git rule: data-review gate approved)."
+**Context**: CONSTRUCTION - U3 Code Generation, Step 9 data gate (dietary terms review approved)
+
+---

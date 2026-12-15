@@ -24,7 +24,7 @@
 - [ ] **Step 8 - (Could, only if Q2 A) Icons**: `domain/ingredient_art.py` (`match_icon`, adapted from the prototype `closest_name`), `load_icon_catalog`, `ui/widgets/ingredient_icon.py`; tests TP-U3-9 and US-RES-01 Scenario 4 examples.
 
 ### Gate
-- [ ] **Step 9 - GATE: `data/dietary_terms.json` reviewed by the team** (`reviewed_by` filled in). The AI draft is written right after Gate 1 approval and is not used by any code or test before this step.
+- [x] **Step 9 - GATE: `data/dietary_terms.json` reviewed by the team** (`reviewed_by` filled in). The AI draft is written right after Gate 1 approval and is not used by any code or test before this step. **Done 2026-12-15: reviewed by ShuYi Wang, corrections applied (audit.md).**
 
 ### After the dietary review
 - [ ] **Step 10 - `domain/dietary.py` + `load_dietary_terms`**: `TermEntry`, `DietaryTerms` (validation: all 11 options, no `includes` cycles, reviewed), `find_conflicts` (BR-T1 to BR-T5); tests TP-U3-3 with hand-made terms, the peanut examples of US-PLB-03 Scenario 1, "eggplant" not eggs, "peanut butter" not dairy, step text caught; a test that the reviewed shipped file loads.

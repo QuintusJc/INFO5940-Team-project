@@ -66,6 +66,7 @@ class GenerationSchema(BaseModel):
 {
   "format_version": 1,
   "reviewed_by": null,
+  "notes": ["optional review notes"],
   "options": {
     "peanuts":  {"terms": ["peanut", "groundnut", "satay"], "exceptions": [], "includes": []},
     "dairy":    {"terms": ["milk", "butter", "cheese"], "exceptions": ["peanut butter", "coconut milk"], "includes": []},
@@ -82,7 +83,7 @@ class GenerationSchema(BaseModel):
 | `includes` | Other options whose terms also apply (vegan includes vegetarian, dairy, eggs; halal includes no_pork). No cycles (loader check) |
 | `reviewed_by` | `null` while AI-drafted; the reviewer writes their name. `load_dietary_terms` **rejects a file with `reviewed_by: null`** (U3-D4), so an unreviewed draft can never be used by the app (R3-Q13 B). Unit tests use small hand-made term sets, never the draft |
 
-Domain type `DietaryTerms` (`domain/dietary.py`): `options: dict[DietaryOption, TermEntry]`, `TermEntry(terms, exceptions, includes)`; method `terms_for(option) -> TermEntry` with includes resolved.
+Domain type `DietaryTerms` (`domain/dietary.py`): `options: dict[DietaryOption, TermEntry]`, `TermEntry(terms, exceptions, includes)`, optional `notes: list[str]` (review notes; not used by code); method `options_to_check(option) -> list[DietaryOption]` (the option plus its `includes`, recursively). Each option is matched with its own exceptions only (BR-T2).
 
 ### 4.2 `data/reference_recipes.json` (AI drafts during U3 Code Generation; team reviews before U3 Gate 2)
 

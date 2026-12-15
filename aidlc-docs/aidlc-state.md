@@ -72,7 +72,7 @@
 - [ ] U3 Recipe Engine - Gate 1 / dietary_terms.json review / Gate 2
   - [x] U3 Functional Design, NFR Requirements, NFR Design, Code Generation plan written (2026-12-15) - awaiting Gate 1 approval (Q1, Q2 open)
   - [x] U3 Gate 1 approved (2026-12-15; Q1 A, Q2 A by default)
-  - [ ] data/dietary_terms.json drafted by AI / reviewed by the team
+  - [x] data/dietary_terms.json drafted by AI (2026-12-15) / reviewed by the team (2026-12-15, ShuYi Wang; corrections applied)
   - [ ] data/reference_recipes.json drafted / reviewed by the team
   - [ ] U3 Code Generation done
   - [ ] U3 Gate 2 (code) approved
@@ -110,7 +110,7 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U3 Recipe Engine Code Generation (Gate 2) - Steps 1-8; dietary_terms.json draft awaiting team review
-- **Next Stage**: U3 dietary_terms.json review, then U3 Gate 2
-- **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected-ingredients drafts await team review); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); team review of the AI-drafted dietary_terms.json during U3; team review of C-23 to C-27; owner name spellings
+- **Current Stage**: U3 Recipe Engine Code Generation (Gate 2) - Steps 1-19 (dietary_terms.json reviewed 2026-12-15)
+- **Next Stage**: U3 reference_recipes.json team review, then U3 Gate 2
+- **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected-ingredients drafts await team review); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

@@ -54,7 +54,7 @@
 | ID | Rule | Source |
 |---|---|---|
 | BR-T1 | Text is normalized like U2 (`casefold`, non-letters to spaces) and every word made singular; a term matches when its words appear in order as whole words ("egg" does not match "eggplant") | Q8 A |
-| BR-T2 | For each selected option (with `includes` resolved): remove its exception phrases from the text, then look for its terms in every ingredient name (all sources: from your list, pantry and to buy), every dish name and every step | US-PLB-03 Scenario 1 (dish name, ingredient, to-buy and pantry items) |
+| BR-T2 | For each selected option and every option it `includes` (resolved recursively), checked **one option at a time with that option's own exceptions only** (an exception of No beef such as "tuna steak" must never hide "tuna" from the vegetarian check): remove that option's exception phrases from the text, then look for its terms in every ingredient name (all sources: from your list, pantry and to buy), every dish name and every step | US-PLB-03 Scenario 1 (dish name, ingredient, to-buy and pantry items) |
 | BR-T3 | A model `allergen_tags` entry equal to a selected option is a conflict, even if no term matched ("conflict from either source fails") | C-18, Q8 A |
 | BR-T4 | Free-text restrictions (`other_text`) are passed to the model as data; any entry in `other_restriction_conflicts` is a `dietary` problem | D-4 |
 | BR-T5 | Dietary problems are never relaxed, never listed as a change, and block any plan after the last call (BR-G8) | FR-1.8, FR-7.5, US-PLB-03 Scenarios 2-4 |
