@@ -9,7 +9,7 @@
 | Entity | How U4 uses it |
 |---|---|
 | `FollowUpAction` | One button action with its structured inputs (FR-8.2). **Additive change (U4-D3)**: `drop_dish_indexes: list[int] = []` for "Change the number of dishes" when lowering the count; `drop_dish_index` stays unused (kept for compatibility) |
-| `FollowUpResult` | `kind` explanation / plan_updated / additional_list / declined / unavailable; `text`; `pipeline`. **Additive change (U4-D4)**: `additional: list[DishAdditional] = []` for "What else do I need to buy?"; `error_kind: ErrorKind \| None = None` for explain / chat failures |
+| `FollowUpResult` | `kind` explanation / plan_updated / additional_list / declined / unavailable, **plus `answer` (U4-D13)**; `text`; `pipeline`. **Additive change (U4-D4)**: `additional: list[DishAdditional] = []` for "What else do I need to buy?"; `error_kind: ErrorKind \| None = None` for explain / chat failures |
 | `ChatTurn` | Conversation lines (user max 500 characters), session only (FR-8.8) |
 | `PlanRequest` (U3) | Plan changes use `source="followup"`, `current_plan`, `change` (plain sentence, max 500, U3-D1) |
 

@@ -9,6 +9,7 @@ from receiptchef.domain.ingredient_art import IconCatalog
 from receiptchef.domain.reference_search import ReferenceData
 from receiptchef.infra.llm_client import LLMClient
 from receiptchef.services.extraction_service import ReceiptExtractionService
+from receiptchef.services.followup_service import FollowUpService
 from receiptchef.services.recipe_pipeline import RecipePipeline
 
 
@@ -17,6 +18,7 @@ class Services:
     llm_client: LLMClient
     extraction: ReceiptExtractionService
     pipeline: RecipePipeline
+    followup: FollowUpService
     icons: IconCatalog | None = None  # (Could) C-27
 
 
@@ -27,9 +29,11 @@ def make_services(
     icons: IconCatalog | None = None,
 ) -> Services:
     """Build every service from one model client and the loaded data (app shell, UI tests)."""
+    pipeline = RecipePipeline(llm, reference, terms)
     return Services(
         llm_client=llm,
         extraction=ReceiptExtractionService(llm),
-        pipeline=RecipePipeline(llm, reference, terms),
+        pipeline=pipeline,
+        followup=FollowUpService(llm, pipeline, terms),
         icons=icons,
     )

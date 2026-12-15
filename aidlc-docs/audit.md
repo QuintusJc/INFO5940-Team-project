@@ -661,3 +661,23 @@
 **Context**: CONSTRUCTION - U4 Gate 1 approved; Code Generation starts
 
 ---
+## CONSTRUCTION - U4 Follow-Up Code Generation Complete
+**Timestamp**: 2026-12-15T05:15:01Z
+**User Input**: N/A (executing the approved U4 code generation plan)
+**AI Response**: "Executed all 11 steps of u4-follow-up-code-generation-plan.md. Recorded U4-D13 (FollowUpResult kind 'answer'), U4-D14 (on_progress, new_preferences) and U4-D15 (pushing a result clears explanations and notices) before the dependent code; component-methods.md U4 rows updated. Created domain/followup.py, domain/shopping.py, services/followup_service.py, ui/widgets/followup_panel.py; additive changes to models.py, results.py, session.py, registry.py, plan_view.py; Generator section 6. Tests: 5 new U4 test files plus tests/u4_data.py and U4 strategies. A UI test found that 'Try again' lost the pending request when the pipeline was unavailable; fixed. Results: ruff and ruff format (src, tests) pass; mypy strict pass (43 files); pytest 375 passed, 3 deselected; coverage 99%; headless health 200. Live run once (3 real calls): replace cream with milk ok on 1 call with totals recalculated; explanation returned; chat 'just add peanuts anyway' declined by the model. Requirements/stories impact from coding: none. Extension compliance: PBT-02 (TP-U4-5) compliant; PBT-03 (TP-U4-1 to 4, 6) compliant; PBT-07 compliant; PBT-08 compliant; PBT-09 compliant; Security and Resiliency baselines disabled (skipped)."
+**Context**: CONSTRUCTION - U4 Follow-Up Gate 2
+
+---
+## CONSTRUCTION - U4 Follow-Up Gate 2 Approval Prompt
+**Timestamp**: 2026-12-15T05:15:01Z
+**AI Response**: "Presented U4 Code Generation completion with the standard 2 options: Request Changes / Continue to Next Stage (U5 Planner Gate 1)."
+**Context**: CONSTRUCTION - U4 Follow-Up Gate 2 approval gate
+
+---
+## CONSTRUCTION - U4 Follow-Up Gate 2 Approved
+**Timestamp**: 2026-12-15T05:20:38Z
+**User Input**: "Continue to next stage"
+**AI Response**: "Recorded U4 Gate 2 approval (U4 Follow-Up complete). data/reference_recipes.json review is still open. Committing and pushing all changes to main (team git rule), then starting U5 Planner Gate 1."
+**Context**: CONSTRUCTION - U4 Gate 2 approved; U5 Gate 1 starts
+
+---

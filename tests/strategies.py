@@ -10,6 +10,7 @@ from typing import get_args
 from hypothesis import strategies as st
 
 from receiptchef.domain.dietary import DietaryTerms, TermEntry
+from receiptchef.domain.followup import FollowUpContext
 from receiptchef.domain.ingredients import TableRow
 from receiptchef.domain.models import (
     MAX_NAME_CHARS,
@@ -40,6 +41,8 @@ from receiptchef.domain.reference_search import ReferenceData, ReferenceDish
 from receiptchef.domain.requests import PlanRequest
 from receiptchef.domain.results import ImageExtraction, LLMResponse
 from receiptchef.services.prompts import (
+    ChatReplySchema,
+    ExplanationSchema,
     GeneratedDish,
     GeneratedIngredient,
     GenerationSchema,
@@ -483,3 +486,81 @@ def reference_data() -> st.SearchStrategy[ReferenceData]:
     return st.lists(reference_dishes(), max_size=12, unique_by=lambda d: d.name.casefold()).map(
         lambda dishes: ReferenceData(dishes=dishes)
     )
+
+
+# --- U4 (PBT-07): follow-up contexts, chat replies, explanations, actions --------------------
+
+
+def checked_plans() -> st.SearchStrategy[MealPlan]:
+    """Plans as the pipeline returns them (from the generation schema, totals applied)."""
+    from receiptchef.domain.calories import apply_totals
+    from receiptchef.services.prompts import to_meal_plan
+
+    return generation_schemas().map(lambda s: apply_totals(to_meal_plan(s))[0])
+
+
+def follow_up_contexts() -> st.SearchStrategy[FollowUpContext]:
+    return st.builds(
+        FollowUpContext,
+        plan=checked_plans(),
+        confirmed=st.none()
+        | st.builds(ConfirmedIngredientList, items=st.lists(ingredient_words(), max_size=6)),
+        description=st.none() | st.just("something warm"),
+        preferences=recipe_preferences(),
+        dietary=dietary_preferences(),
+        conversation=st.lists(chat_turns(), max_size=8),
+        source=st.sampled_from(["generator", "planner"]),
+    )
+
+
+def chat_replies() -> st.SearchStrategy[ChatReplySchema]:
+    return st.builds(
+        ChatReplySchema,
+        kind=st.sampled_from(["answer", "plan_change", "declined"]),
+        text=_non_blank.map(lambda t: t[:800]),
+        change=st.none() | ingredient_words() | st.just("add peanuts anyway"),
+    )
+
+
+def explanation_schemas() -> st.SearchStrategy[ExplanationSchema]:
+    return st.builds(ExplanationSchema, text=_non_blank.map(lambda t: t[:800]))
+
+
+@st.composite
+def actions_for(draw: st.DrawFn, plan: MealPlan) -> FollowUpAction:
+    """A valid action for `plan` (inputs that pass `validate_action`)."""
+    kind = draw(
+        st.sampled_from(
+            [
+                "replace_ingredient",
+                "different_dish",
+                "change_dish_count",
+                "adjust_preferences",
+                "explain_step",
+                "other_meals",
+                "identify_additional",
+            ]
+        )
+    )
+    dish = draw(st.integers(0, len(plan.dishes) - 1))
+    fields: dict[str, object] = {"kind": kind}
+    if kind in {"replace_ingredient", "different_dish", "explain_step"}:
+        fields["dish_index"] = dish
+    if kind == "replace_ingredient":
+        fields["ingredient_name"] = draw(
+            st.sampled_from([i.name for i in plan.dishes[dish].ingredients])
+        )
+        fields["replacement"] = draw(st.none() | ingredient_words())
+    if kind == "explain_step":
+        fields["step_index"] = draw(st.integers(0, len(plan.dishes[dish].steps) - 1))
+    if kind == "change_dish_count":
+        current = len(plan.dishes)
+        new = draw(st.sampled_from([n for n in (1, 2, 3) if n != current]))
+        fields["new_dish_count"] = new
+        if new < current:
+            fields["drop_dish_indexes"] = draw(
+                st.permutations(list(range(current))).map(lambda p: sorted(p[: current - new]))
+            )
+    if kind == "adjust_preferences":
+        fields["new_preferences"] = draw(recipe_preferences())
+    return FollowUpAction.model_validate(fields)

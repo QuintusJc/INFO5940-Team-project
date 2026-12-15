@@ -76,4 +76,13 @@
 | U4-D11 | The "Make a shopping list" handoff button (US-FUP-07 Scenario 2) is built in U5 with US-PLN-04 | U5 builds the Planner; same split as US-PLB-02 Scenario 2 in U3 |
 | U4-D12 | Chat context holds the last 6 turns only | Prompt size (NFR-3.2); older turns rarely matter |
 
+
+### Decisions Taken During U4 Code Generation (recorded before the dependent code)
+
+| ID | Decision | Reason |
+|---|---|---|
+| U4-D13 | `FollowUpResult.kind` gains the value `answer` (additive) for chat answers; `declined` is used for chat declines and for button inputs rejected by `validate_action` | The U1 literal had no kind for a plain chat answer |
+| U4-D14 | `FollowUpService` methods take an optional `on_progress(call, total)` passed to the pipeline; `domain/followup.py` adds `new_preferences(action, prefs)` (the preferences after a count or time / calorie change), used by the service and the page | Same progress labels as U3 (BR-G10); one place computes the new preferences |
+| U4-D15 | The page clears explanations and the follow-up notice whenever a result is pushed, including U3's "Suggest recipes" and "Create a new plan" | BR-R2: explanations belong to one plan |
+
 **Requirements and stories impact (standing rule)**: none. U4-D11 only places US-FUP-07 Scenario 2 in U5's build (the story text is unchanged); U4-D3 and U4-D4 are additive contract fields.

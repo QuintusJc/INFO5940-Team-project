@@ -6,6 +6,7 @@ from typing import Generic, Literal, TypeVar
 
 from pydantic import BaseModel, model_validator
 
+from receiptchef.domain.followup import DishAdditional
 from receiptchef.domain.models import (
     CheckProblem,
     DietaryPreferences,
@@ -79,9 +80,13 @@ class PipelineResult(FrozenModel):
 
 
 class FollowUpResult(FrozenModel):
-    kind: Literal["explanation", "plan_updated", "additional_list", "declined", "unavailable"]
+    kind: Literal[
+        "explanation", "plan_updated", "additional_list", "declined", "unavailable", "answer"
+    ]  # [U4] "answer" added (U4-D13)
     text: str | None = None
     pipeline: PipelineResult | None = None
+    additional: list[DishAdditional] = []  # [U4] U4-D4
+    error_kind: ErrorKind | None = None  # [U4] U4-D4
 
 
 class PreferencesLoadResult(FrozenModel):

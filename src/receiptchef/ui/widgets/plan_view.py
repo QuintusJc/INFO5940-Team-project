@@ -77,15 +77,34 @@ def _group(title: str, items: list[RecipeIngredient], catalog: IconCatalog | Non
     st.html(f'<ul style="list-style:none;padding-left:0;margin:0">{rows}</ul>')
 
 
-def _dish_card(index: int, dish: Dish, catalog: IconCatalog | None) -> None:
+def explanation_key(dish_index: int, step_index: int) -> str:
+    return f"{dish_index}-{step_index}"
+
+
+def _steps(index: int, dish: Dish, explanations: dict[str, str]) -> None:
+    """Numbered steps; a step explanation is shown under its step (U4 BR-R2)."""
+    if not any(explanation_key(index, n) in explanations for n in range(len(dish.steps))):
+        steps = "\n".join(f"{n}. {md(step)}" for n, step in enumerate(dish.steps, start=1))
+        st.markdown(f"**Steps**\n\n{steps}")
+        return
+    st.markdown("**Steps**")
+    for n, step in enumerate(dish.steps):
+        st.markdown(f"{n + 1}\\. {md(step)}")
+        text = explanations.get(explanation_key(index, n))
+        if text:
+            st.info(f"Explanation: {md(text)}")
+
+
+def _dish_card(
+    index: int, dish: Dish, catalog: IconCatalog | None, explanations: dict[str, str]
+) -> None:
     with st.container(border=True):
         st.markdown(f"#### {index + 1}. {md(dish.name)}")
         kcal = dish.kcal if dish.kcal is not None else 0
         st.caption(f"{CUISINE_LABELS[dish.cuisine]} · {display_kcal(kcal)}")
         for source, title in GROUPS:
             _group(title, [i for i in dish.ingredients if i.source == source], catalog)
-        steps = "\n".join(f"{n}. {md(step)}" for n, step in enumerate(dish.steps, start=1))
-        st.markdown(f"**Steps**\n\n{steps}")
+        _steps(index, dish, explanations)
 
 
 def _summary(plan: MealPlan) -> None:
@@ -95,19 +114,25 @@ def _summary(plan: MealPlan) -> None:
     st.markdown("\n".join(f"- {line}" for line in lines))
 
 
-def _plan(plan: MealPlan, dietary: DietaryPreferences | None, catalog: IconCatalog | None) -> None:
+def _plan(
+    plan: MealPlan,
+    dietary: DietaryPreferences | None,
+    catalog: IconCatalog | None,
+    explanations: dict[str, str],
+) -> None:
     st.caption(PURCHASE_LABELS[plan.purchase_label])
     _summary(plan)
     if dietary is not None and DietaryOption.HALAL in dietary.options:
         st.info(HALAL_NOTE)
     for index, dish in enumerate(plan.dishes):
-        _dish_card(index, dish, catalog)
+        _dish_card(index, dish, catalog, explanations)
 
 
 def render(
     result: PipelineResult,
     dietary: DietaryPreferences | None,
     catalog: IconCatalog | None = None,
+    explanations: dict[str, str] | None = None,
 ) -> None:
     if result.status == "unavailable":
         return
@@ -134,7 +159,7 @@ def render(
             + md(", ".join(result.missing_ingredients))
             + "."
         )
-    _plan(plan, dietary, catalog)
+    _plan(plan, dietary, catalog, explanations or {})
     if result.status == "plan_b":  # BR-B7
         st.markdown(PLAN_B_CHOICES)
     notices.allergen_notice()

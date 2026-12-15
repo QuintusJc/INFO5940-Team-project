@@ -14,11 +14,12 @@ from receiptchef.domain.models import (
     ChatTurn,
     ConfirmedIngredientList,
     DietaryPreferences,
+    FollowUpAction,
     IngredientRow,
     PreparedImage,
     RecipePreferences,
 )
-from receiptchef.domain.results import ExtractionResult, PipelineResult
+from receiptchef.domain.results import ExtractionResult, FollowUpResult, PipelineResult
 
 T = TypeVar("T")
 _PREFIX = "rc_"
@@ -118,3 +119,25 @@ class SessionStore:
 
     def append_turn(self, turn: ChatTurn) -> None:
         self._set("conversation", [*self.conversation(), turn])
+
+    # [U4] Follow-ups (U4 domain-entities Section 4)
+    def explanations(self) -> dict[str, str]:
+        return dict(self._get("explanations", {}))
+
+    def add_explanation(self, key: str, text: str) -> None:
+        self._set("explanations", {**self.explanations(), key: text})
+
+    def clear_explanations(self) -> None:
+        self._set("explanations", {})
+
+    def followup_notice(self) -> FollowUpResult | None:
+        return self._get("followup_notice", None)
+
+    def set_followup_notice(self, result: FollowUpResult | None) -> None:
+        self._set("followup_notice", result)
+
+    def pending_followup(self) -> FollowUpAction | str | None:
+        return self._get("pending_followup", None)
+
+    def set_pending_followup(self, request: FollowUpAction | str | None) -> None:
+        self._set("pending_followup", request)

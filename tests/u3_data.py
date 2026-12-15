@@ -13,6 +13,7 @@ from receiptchef.domain.models import (
     Cuisine,
     DietaryOption,
     DietaryPreferences,
+    MealPlan,
     PromptParts,
     RecipePreferences,
 )
@@ -197,3 +198,11 @@ def data_of_prompt(prompt: PromptParts) -> dict[str, Any]:
     end = text.index("\n</data>")
     loaded: dict[str, Any] = json.loads(text[start:end])
     return loaded
+
+
+def checked(schema: GenerationSchema) -> MealPlan:
+    """The plan as the pipeline returns it: converted with totals."""
+    from receiptchef.domain.calories import apply_totals
+    from receiptchef.services.prompts import to_meal_plan
+
+    return apply_totals(to_meal_plan(schema))[0]

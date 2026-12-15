@@ -275,6 +275,7 @@ class FollowUpAction(FrozenModel):
     replacement: str | None = Field(default=None, max_length=MAX_NAME_CHARS)
     new_dish_count: int | None = None
     drop_dish_index: int | None = None
+    drop_dish_indexes: list[int] = Field(default_factory=list)  # [U4] U4-D3
     new_preferences: RecipePreferences | None = None
 
 

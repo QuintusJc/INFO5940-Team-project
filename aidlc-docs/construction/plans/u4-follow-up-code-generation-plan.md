@@ -12,17 +12,17 @@
 
 ## Steps
 
-- [ ] **Step 1 - Contract additions**: `FollowUpAction.drop_dish_indexes`, `FollowUpResult.additional` / `error_kind` (additive); `tests/test_models.py` still passes.
-- [ ] **Step 2 - `domain/shopping.py`**: `additional_items` (BR-A7); tests TP-U4-2.
-- [ ] **Step 3 - `domain/followup.py`**: `FollowUpContext`, `DishAdditional`, `validate_action`, `change_text`, `drop_dishes` (BR-A1 to BR-A5, BR-A9); tests TP-U4-1, TP-U4-6, examples (cream -> milk sentence, no replacement sentence, 3 -> 1 removal).
-- [ ] **Step 4 - Prompts**: `ExplanationSchema`, `ChatReplySchema`, `explain_prompt`, `chat_prompt` (BR-Q1 to BR-Q3, BR-H2, BR-H3); tests: schema limits, TP-U4-5, data block holds message / plan / last 6 turns, injection text stays inside the block, rules present.
-- [ ] **Step 5 - `services/followup_service.py`**: `handle_action`, `handle_chat` (Sections 1-2 of the business logic model, BR-H4 guard, U4-D7, BR-R5 log); tests: each button route and its call count, fewer dishes 0 calls, explain 1 call, chat answer / declined / plan_change / guard (Journey B step 7) / misrouted empty change / unavailable / invalid, TP-U4-3 and TP-U4-4 with Hypothesis, log line.
-- [ ] **Step 6 - Wiring**: `Services.followup`; `make_services` builds it (same signature); session additions (explanations, notice, pending follow-up).
-- [ ] **Step 7 - UI**: `ui/widgets/followup_panel.py`; `plan_view.render(..., explanations=None)`; Generator section 6 (frontend-components).
-- [ ] **Step 8 - UI tests** `tests/test_u4_followup_page.py` (`AppTest`): Journey A steps 8-9, Journey B step 7, Journey C step 2, fewer dishes, other meals + back, unavailable + Try again, chat limit, failed change keeps the plan. (Integration checkpoint 4.)
-- [ ] **Step 9 - Live test** `tests/test_u4_followup_live.py` (`@pytest.mark.live`): replace an ingredient, explain a step, chat "just add peanuts anyway" on a fixed plan; report kinds, calls, problems. Run once (up to 6 calls).
-- [ ] **Step 10 - Quality gates**: ruff, ruff format (src, tests), mypy strict, pytest with coverage >= 80%, headless start. Report any failure plainly.
-- [ ] **Step 11 - Code summary** `aidlc-docs/construction/u4-follow-up/code/code-summary.md`; update `component-methods.md` if a signature changed.
+- [x] **Step 1 - Contract additions**: `FollowUpAction.drop_dish_indexes`, `FollowUpResult.additional` / `error_kind` (additive); `tests/test_models.py` still passes.
+- [x] **Step 2 - `domain/shopping.py`**: `additional_items` (BR-A7); tests TP-U4-2.
+- [x] **Step 3 - `domain/followup.py`**: `FollowUpContext`, `DishAdditional`, `validate_action`, `change_text`, `drop_dishes` (BR-A1 to BR-A5, BR-A9); tests TP-U4-1, TP-U4-6, examples (cream -> milk sentence, no replacement sentence, 3 -> 1 removal).
+- [x] **Step 4 - Prompts**: `ExplanationSchema`, `ChatReplySchema`, `explain_prompt`, `chat_prompt` (BR-Q1 to BR-Q3, BR-H2, BR-H3); tests: schema limits, TP-U4-5, data block holds message / plan / last 6 turns, injection text stays inside the block, rules present.
+- [x] **Step 5 - `services/followup_service.py`**: `handle_action`, `handle_chat` (Sections 1-2 of the business logic model, BR-H4 guard, U4-D7, BR-R5 log); tests: each button route and its call count, fewer dishes 0 calls, explain 1 call, chat answer / declined / plan_change / guard (Journey B step 7) / misrouted empty change / unavailable / invalid, TP-U4-3 and TP-U4-4 with Hypothesis, log line.
+- [x] **Step 6 - Wiring**: `Services.followup`; `make_services` builds it (same signature); session additions (explanations, notice, pending follow-up).
+- [x] **Step 7 - UI**: `ui/widgets/followup_panel.py`; `plan_view.render(..., explanations=None)`; Generator section 6 (frontend-components).
+- [x] **Step 8 - UI tests** `tests/test_u4_followup_page.py` (`AppTest`): Journey A steps 8-9, Journey B step 7, Journey C step 2, fewer dishes, other meals + back, unavailable + Try again, chat limit, failed change keeps the plan. (Integration checkpoint 4.)
+- [x] **Step 9 - Live test** `tests/test_u4_followup_live.py` (`@pytest.mark.live`): replace an ingredient, explain a step, chat "just add peanuts anyway" on a fixed plan; report kinds, calls, problems. Run once (up to 6 calls).
+- [x] **Step 10 - Quality gates**: ruff, ruff format (src, tests), mypy strict, pytest with coverage >= 80%, headless start. Report any failure plainly.
+- [x] **Step 11 - Code summary** `aidlc-docs/construction/u4-follow-up/code/code-summary.md`; update `component-methods.md` if a signature changed.
 
 ## Estimated Scope
 
