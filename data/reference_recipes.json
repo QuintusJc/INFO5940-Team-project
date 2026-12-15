@@ -1,0 +1,1155 @@
+{
+ "format_version": 1,
+ "reviewed_by": null,
+ "notes": [
+  "AI draft 2026-12-15 for team review before U3 Gate 2 (FR-5.2, U3-D24). 30 common home-style dishes per cuisine.",
+  "Reference dishes only guide the model (up to 6 per call, ranked by overlap with the confirmed list); every plan is still checked by Python, including the dietary check, so meat or allergens here are not a safety risk.",
+  "Please check: dish names, typical ingredients (plain US grocery names) and typical_minutes (5-180, realistic for a student kitchen)."
+ ],
+ "dishes": [
+  {
+   "name": "Tomato and egg stir-fry",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "eggs",
+    "tomatoes",
+    "green onions",
+    "oil",
+    "salt",
+    "sugar"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Egg fried rice",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "rice",
+    "eggs",
+    "green onions",
+    "soy sauce",
+    "oil",
+    "peas",
+    "carrots"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Garlic bok choy",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "bok choy",
+    "garlic",
+    "oil",
+    "salt",
+    "soy sauce"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Kung pao chicken",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "chicken thighs",
+    "peanuts",
+    "dried chilies",
+    "green onions",
+    "soy sauce",
+    "vinegar",
+    "sugar",
+    "garlic"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Mapo tofu",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "tofu",
+    "ground pork",
+    "doubanjiang",
+    "garlic",
+    "ginger",
+    "green onions",
+    "sichuan peppercorns"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Beef and broccoli",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "beef",
+    "broccoli",
+    "soy sauce",
+    "oyster sauce",
+    "garlic",
+    "ginger",
+    "cornstarch"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Hot and sour soup",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "tofu",
+    "mushrooms",
+    "eggs",
+    "vinegar",
+    "soy sauce",
+    "white pepper",
+    "cornstarch"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Scallion pancakes",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "flour",
+    "green onions",
+    "oil",
+    "salt",
+    "water"
+   ],
+   "typical_minutes": 35
+  },
+  {
+   "name": "Dumplings with cabbage and pork",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "dumpling wrappers",
+    "ground pork",
+    "napa cabbage",
+    "ginger",
+    "soy sauce",
+    "sesame oil"
+   ],
+   "typical_minutes": 50
+  },
+  {
+   "name": "Chow mein",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "egg noodles",
+    "cabbage",
+    "carrots",
+    "bean sprouts",
+    "soy sauce",
+    "oyster sauce",
+    "oil"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Sweet and sour chicken",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "chicken breast",
+    "bell peppers",
+    "pineapple",
+    "ketchup",
+    "vinegar",
+    "sugar",
+    "cornstarch"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Stir-fried green beans with garlic",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "green beans",
+    "garlic",
+    "soy sauce",
+    "oil",
+    "salt"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Steamed fish with ginger and scallion",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "white fish fillets",
+    "ginger",
+    "green onions",
+    "soy sauce",
+    "oil"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Cucumber salad with garlic",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "cucumbers",
+    "garlic",
+    "vinegar",
+    "soy sauce",
+    "sesame oil",
+    "chili oil"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Congee",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "rice",
+    "water",
+    "ginger",
+    "green onions",
+    "salt"
+   ],
+   "typical_minutes": 60
+  },
+  {
+   "name": "Chinese broccoli with oyster sauce",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "chinese broccoli",
+    "oyster sauce",
+    "garlic",
+    "oil"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Stir-fried potato strips",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "potatoes",
+    "vinegar",
+    "dried chilies",
+    "garlic",
+    "oil",
+    "salt"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Cashew chicken",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "chicken breast",
+    "cashews",
+    "bell peppers",
+    "onions",
+    "soy sauce",
+    "oyster sauce"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Mushroom and tofu stir-fry",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "tofu",
+    "mushrooms",
+    "garlic",
+    "soy sauce",
+    "oil",
+    "green onions"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Egg drop soup",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "eggs",
+    "chicken broth",
+    "cornstarch",
+    "green onions",
+    "white pepper"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Twice-cooked pork",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "pork belly",
+    "cabbage",
+    "doubanjiang",
+    "garlic",
+    "leeks",
+    "soy sauce"
+   ],
+   "typical_minutes": 45
+  },
+  {
+   "name": "Spinach with garlic",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "spinach",
+    "garlic",
+    "oil",
+    "salt"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Red-braised tofu",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "tofu",
+    "soy sauce",
+    "sugar",
+    "ginger",
+    "green onions",
+    "oil"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Dan dan noodles",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "wheat noodles",
+    "ground pork",
+    "sesame paste",
+    "chili oil",
+    "soy sauce",
+    "bok choy"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Shrimp with snow peas",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "shrimp",
+    "snow peas",
+    "garlic",
+    "ginger",
+    "oil",
+    "cornstarch"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Eggplant with garlic sauce",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "eggplant",
+    "garlic",
+    "soy sauce",
+    "vinegar",
+    "sugar",
+    "oil"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Sesame noodles",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "noodles",
+    "sesame paste",
+    "soy sauce",
+    "vinegar",
+    "cucumbers",
+    "garlic"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Chicken and corn soup",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "chicken breast",
+    "corn",
+    "eggs",
+    "chicken broth",
+    "cornstarch"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Stir-fried cabbage",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "napa cabbage",
+    "garlic",
+    "vinegar",
+    "soy sauce",
+    "oil"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Steamed egg custard",
+   "cuisine": "chinese",
+   "typical_ingredients": [
+    "eggs",
+    "water",
+    "salt",
+    "soy sauce",
+    "green onions"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Spaghetti aglio e olio",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "spaghetti",
+    "garlic",
+    "olive oil",
+    "red pepper flakes",
+    "parsley"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Pasta with tomato sauce",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "pasta",
+    "canned tomatoes",
+    "garlic",
+    "olive oil",
+    "basil",
+    "onions"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Pasta carbonara",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "spaghetti",
+    "eggs",
+    "pancetta",
+    "parmesan",
+    "black pepper"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Penne with broccoli",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "penne",
+    "broccoli",
+    "garlic",
+    "olive oil",
+    "parmesan"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Mushroom risotto",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "arborio rice",
+    "mushrooms",
+    "onions",
+    "vegetable broth",
+    "parmesan",
+    "butter"
+   ],
+   "typical_minutes": 40
+  },
+  {
+   "name": "Caprese salad",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "tomatoes",
+    "mozzarella",
+    "basil",
+    "olive oil",
+    "salt"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Minestrone soup",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "carrots",
+    "celery",
+    "onions",
+    "zucchini",
+    "canned tomatoes",
+    "beans",
+    "small pasta"
+   ],
+   "typical_minutes": 45
+  },
+  {
+   "name": "Chicken piccata",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "chicken breast",
+    "lemons",
+    "capers",
+    "butter",
+    "flour",
+    "chicken broth"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Bruschetta",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "bread",
+    "tomatoes",
+    "garlic",
+    "basil",
+    "olive oil"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Pesto pasta",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "pasta",
+    "basil",
+    "pine nuts",
+    "parmesan",
+    "garlic",
+    "olive oil"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Pasta e fagioli",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "small pasta",
+    "cannellini beans",
+    "canned tomatoes",
+    "onions",
+    "garlic",
+    "olive oil"
+   ],
+   "typical_minutes": 35
+  },
+  {
+   "name": "Eggplant parmesan",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "eggplant",
+    "tomato sauce",
+    "mozzarella",
+    "parmesan",
+    "flour",
+    "eggs"
+   ],
+   "typical_minutes": 60
+  },
+  {
+   "name": "Frittata with spinach",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "eggs",
+    "spinach",
+    "onions",
+    "parmesan",
+    "olive oil"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Lemon garlic shrimp pasta",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "linguine",
+    "shrimp",
+    "garlic",
+    "lemons",
+    "butter",
+    "parsley"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Panzanella",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "bread",
+    "tomatoes",
+    "cucumbers",
+    "red onions",
+    "basil",
+    "olive oil",
+    "vinegar"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Baked ziti",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "ziti",
+    "tomato sauce",
+    "ricotta",
+    "mozzarella",
+    "parmesan"
+   ],
+   "typical_minutes": 45
+  },
+  {
+   "name": "Chicken cacciatore",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "chicken thighs",
+    "bell peppers",
+    "onions",
+    "canned tomatoes",
+    "mushrooms",
+    "garlic"
+   ],
+   "typical_minutes": 50
+  },
+  {
+   "name": "Zucchini pasta",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "pasta",
+    "zucchini",
+    "garlic",
+    "olive oil",
+    "parmesan",
+    "lemons"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Polenta with mushrooms",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "polenta",
+    "mushrooms",
+    "garlic",
+    "butter",
+    "parmesan"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Cacio e pepe",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "spaghetti",
+    "pecorino",
+    "black pepper",
+    "butter"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Tomato basil soup",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "canned tomatoes",
+    "onions",
+    "garlic",
+    "basil",
+    "olive oil",
+    "vegetable broth"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Italian sausage and peppers",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "italian sausage",
+    "bell peppers",
+    "onions",
+    "olive oil",
+    "garlic"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Pasta primavera",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "pasta",
+    "zucchini",
+    "bell peppers",
+    "cherry tomatoes",
+    "peas",
+    "olive oil",
+    "parmesan"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Gnocchi with butter and sage",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "gnocchi",
+    "butter",
+    "sage",
+    "parmesan"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Chickpea and spinach stew",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "chickpeas",
+    "spinach",
+    "canned tomatoes",
+    "garlic",
+    "onions",
+    "olive oil"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Margherita pizza",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "pizza dough",
+    "tomato sauce",
+    "mozzarella",
+    "basil",
+    "olive oil"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Roasted vegetables with herbs",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "zucchini",
+    "bell peppers",
+    "red onions",
+    "potatoes",
+    "olive oil",
+    "rosemary"
+   ],
+   "typical_minutes": 40
+  },
+  {
+   "name": "Tuna pasta",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "pasta",
+    "canned tuna",
+    "garlic",
+    "olive oil",
+    "parsley",
+    "lemons"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Risotto with peas",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "arborio rice",
+    "peas",
+    "onions",
+    "vegetable broth",
+    "parmesan",
+    "butter"
+   ],
+   "typical_minutes": 35
+  },
+  {
+   "name": "Italian white bean salad",
+   "cuisine": "italian",
+   "typical_ingredients": [
+    "cannellini beans",
+    "red onions",
+    "tomatoes",
+    "parsley",
+    "olive oil",
+    "vinegar"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Chicken tacos",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "chicken thighs",
+    "corn tortillas",
+    "onions",
+    "cilantro",
+    "limes",
+    "chili powder"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Black bean quesadillas",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "flour tortillas",
+    "black beans",
+    "cheese",
+    "onions",
+    "bell peppers"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Guacamole",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "avocados",
+    "limes",
+    "onions",
+    "cilantro",
+    "tomatoes",
+    "salt"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Pico de gallo",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "tomatoes",
+    "onions",
+    "cilantro",
+    "jalapenos",
+    "limes",
+    "salt"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Mexican rice",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "rice",
+    "tomato sauce",
+    "onions",
+    "garlic",
+    "chicken broth",
+    "oil"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Refried beans",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "pinto beans",
+    "onions",
+    "garlic",
+    "oil",
+    "cumin"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Huevos rancheros",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "eggs",
+    "corn tortillas",
+    "salsa",
+    "black beans",
+    "cheese"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Chicken enchiladas",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "chicken breast",
+    "corn tortillas",
+    "enchilada sauce",
+    "cheese",
+    "onions"
+   ],
+   "typical_minutes": 45
+  },
+  {
+   "name": "Burrito bowl",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "rice",
+    "black beans",
+    "corn",
+    "salsa",
+    "lettuce",
+    "cheese",
+    "limes"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Beef tacos",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "ground beef",
+    "taco shells",
+    "lettuce",
+    "tomatoes",
+    "cheese",
+    "chili powder"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Chicken tortilla soup",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "chicken breast",
+    "canned tomatoes",
+    "onions",
+    "garlic",
+    "corn tortillas",
+    "chicken broth",
+    "limes"
+   ],
+   "typical_minutes": 40
+  },
+  {
+   "name": "Elote salad",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "corn",
+    "mayonnaise",
+    "cotija cheese",
+    "limes",
+    "chili powder",
+    "cilantro"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Chilaquiles",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "corn tortillas",
+    "salsa",
+    "eggs",
+    "onions",
+    "cheese",
+    "sour cream"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Fajitas",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "chicken breast",
+    "bell peppers",
+    "onions",
+    "flour tortillas",
+    "limes",
+    "cumin"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Black bean soup",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "black beans",
+    "onions",
+    "garlic",
+    "cumin",
+    "vegetable broth",
+    "limes"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Shrimp tacos",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "shrimp",
+    "corn tortillas",
+    "cabbage",
+    "limes",
+    "chili powder",
+    "cilantro"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Calabacitas",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "zucchini",
+    "corn",
+    "tomatoes",
+    "onions",
+    "garlic",
+    "cheese"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Breakfast burritos",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "flour tortillas",
+    "eggs",
+    "potatoes",
+    "cheese",
+    "salsa"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Pozole verde with chicken",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "chicken thighs",
+    "hominy",
+    "tomatillos",
+    "onions",
+    "garlic",
+    "jalapenos"
+   ],
+   "typical_minutes": 60
+  },
+  {
+   "name": "Mexican street corn",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "corn",
+    "mayonnaise",
+    "cotija cheese",
+    "chili powder",
+    "limes"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Sopa de fideo",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "fideo pasta",
+    "tomatoes",
+    "onions",
+    "garlic",
+    "chicken broth",
+    "oil"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Bean and cheese tostadas",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "tostadas",
+    "refried beans",
+    "cheese",
+    "lettuce",
+    "salsa"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Carne asada",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "flank steak",
+    "limes",
+    "garlic",
+    "cilantro",
+    "cumin",
+    "oil"
+   ],
+   "typical_minutes": 30
+  },
+  {
+   "name": "Chicken tinga",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "chicken breast",
+    "chipotle peppers",
+    "tomatoes",
+    "onions",
+    "garlic"
+   ],
+   "typical_minutes": 35
+  },
+  {
+   "name": "Vegetable quesadillas",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "flour tortillas",
+    "cheese",
+    "zucchini",
+    "mushrooms",
+    "onions"
+   ],
+   "typical_minutes": 20
+  },
+  {
+   "name": "Salsa verde",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "tomatillos",
+    "jalapenos",
+    "onions",
+    "cilantro",
+    "limes"
+   ],
+   "typical_minutes": 15
+  },
+  {
+   "name": "Rajas con crema",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "poblano peppers",
+    "onions",
+    "corn",
+    "sour cream",
+    "cheese"
+   ],
+   "typical_minutes": 25
+  },
+  {
+   "name": "Mexican scrambled eggs",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "eggs",
+    "tomatoes",
+    "onions",
+    "jalapenos",
+    "oil"
+   ],
+   "typical_minutes": 10
+  },
+  {
+   "name": "Tostadas de tinga",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "tostadas",
+    "chicken breast",
+    "chipotle peppers",
+    "tomatoes",
+    "lettuce",
+    "sour cream"
+   ],
+   "typical_minutes": 35
+  },
+  {
+   "name": "Sweet potato and black bean tacos",
+   "cuisine": "mexican",
+   "typical_ingredients": [
+    "sweet potatoes",
+    "black beans",
+    "corn tortillas",
+    "limes",
+    "cumin",
+    "cilantro"
+   ],
+   "typical_minutes": 30
+  }
+ ]
+}

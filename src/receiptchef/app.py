@@ -5,6 +5,12 @@ from __future__ import annotations
 import streamlit as st
 
 from receiptchef.infra.config import Effort, Settings, load_settings
+from receiptchef.infra.data_loader import (
+    DataFileError,
+    load_dietary_terms,
+    load_icon_catalog,
+    load_reference_recipes,
+)
 from receiptchef.infra.llm_client import AnthropicLLMClient
 from receiptchef.infra.logging_setup import configure_logging
 from receiptchef.infra.preferences_store import PreferencesStore
@@ -22,7 +28,13 @@ SETUP_STEPS = """
 
 @st.cache_resource(show_spinner=False)
 def _cached_services(api_key: str, model: str, effort: Effort) -> Services:
-    return make_services(AnthropicLLMClient(api_key=api_key, model=model, effort=effort))
+    """Data files are loaded once per process together with the services (PU3-5, U3-D22)."""
+    return make_services(
+        AnthropicLLMClient(api_key=api_key, model=model, effort=effort),
+        load_reference_recipes(),
+        load_dietary_terms(),
+        load_icon_catalog(),
+    )
 
 
 def build_services(config: Settings) -> Services:
@@ -30,6 +42,13 @@ def build_services(config: Settings) -> Services:
     if config.api_key is None:
         raise RuntimeError("build_services needs an API key")
     return _cached_services(config.api_key.get_secret_value(), config.model, config.effort)
+
+
+def show_data_error(error: DataFileError) -> None:
+    st.error(
+        f"ReceiptChef could not load its data file `{error.path.name}` ({error.reason}). "
+        "Get a fresh copy of the project's data folder, then restart the app."
+    )
 
 
 def show_setup_message() -> None:
@@ -65,7 +84,11 @@ def main() -> None:
             )
         ]
     else:  # BR-S3
-        services = build_services(config)
+        try:
+            services = build_services(config)
+        except DataFileError as error:  # U3-D22
+            show_data_error(error)
+            return
         pages = [
             st.Page(
                 lambda: generator.render(store, services),

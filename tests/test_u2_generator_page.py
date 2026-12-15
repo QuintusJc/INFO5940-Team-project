@@ -20,8 +20,9 @@ def _page(fake: Any) -> None:
     from receiptchef.services.registry import make_services
     from receiptchef.ui.pages import generator
     from receiptchef.ui.session import SessionStore
+    from tests.u3_data import REFERENCE, TERMS
 
-    generator.render(SessionStore(), make_services(fake))
+    generator.render(SessionStore(), make_services(fake, REFERENCE, TERMS))
 
 
 def png(color: str = "white") -> bytes:

@@ -9,6 +9,7 @@ from typing import get_args
 
 from hypothesis import strategies as st
 
+from receiptchef.domain.dietary import DietaryTerms, TermEntry
 from receiptchef.domain.ingredients import TableRow
 from receiptchef.domain.models import (
     MAX_NAME_CHARS,
@@ -35,8 +36,16 @@ from receiptchef.domain.models import (
     ShoppingList,
     ShoppingListItem,
 )
+from receiptchef.domain.reference_search import ReferenceData, ReferenceDish
+from receiptchef.domain.requests import PlanRequest
 from receiptchef.domain.results import ImageExtraction, LLMResponse
-from receiptchef.services.prompts import ReceiptExtractionSchema, ReceiptLineSchema
+from receiptchef.services.prompts import (
+    GeneratedDish,
+    GeneratedIngredient,
+    GenerationSchema,
+    ReceiptExtractionSchema,
+    ReceiptLineSchema,
+)
 
 ERROR_KINDS: tuple[ErrorKind, ...] = get_args(ErrorKind)
 
@@ -381,4 +390,96 @@ def receipt_extractions() -> st.SearchStrategy[ReceiptExtractionSchema]:
         ReceiptExtractionSchema,
         image_kind=st.sampled_from(["receipt", "receipt", "other"]),
         items=st.lists(receipt_lines(), max_size=10),
+    )
+
+
+# --- U3 (PBT-07): generation schema, requests, terms, reference data -------------------------
+
+_WORDS = ["peanut", "egg", "eggplant", "milk", "rice", "pork", "tomato", "garlic", "bread", "nut"]
+
+
+def ingredient_words() -> st.SearchStrategy[str]:
+    """Short names built from a small word pool, so term matches and misses both occur."""
+    return st.lists(st.sampled_from(_WORDS), min_size=1, max_size=3).map(" ".join)
+
+
+def generated_ingredients() -> st.SearchStrategy[GeneratedIngredient]:
+    return st.builds(
+        GeneratedIngredient,
+        name=ingredient_words(),
+        quantity=st.sampled_from(["1 cup", "200 g", "2 tbsp"]),
+        estimated_kcal=st.integers(0, 5000),
+        source=st.sampled_from(["confirmed", "assumed_pantry", "additional"]),
+        allergen_tags=st.lists(st.sampled_from(DietaryOption), max_size=2),
+        store_unit_hint=st.none() | st.just("1 bunch"),
+    )
+
+
+def generated_dishes() -> st.SearchStrategy[GeneratedDish]:
+    return st.builds(
+        GeneratedDish,
+        name=ingredient_words(),
+        cuisine=st.sampled_from(["chinese", "italian", "mexican"]),
+        ingredients=st.lists(generated_ingredients(), min_size=1, max_size=5),
+        steps=st.lists(ingredient_words(), min_size=1, max_size=3),
+    )
+
+
+def generation_schemas() -> st.SearchStrategy[GenerationSchema]:
+    return st.builds(
+        GenerationSchema,
+        outcome=st.sampled_from(["plan", "insufficient_ingredients"]),
+        dishes=st.lists(generated_dishes(), min_size=1, max_size=3),
+        total_minutes=st.integers(1, 120),
+        time_assumptions=st.lists(_text, max_size=2),
+        conflict_explanation=st.none() | _text,
+        other_restriction_conflicts=st.lists(ingredient_words(), max_size=1),
+    )
+
+
+def plan_requests() -> st.SearchStrategy[PlanRequest]:
+    return st.builds(
+        PlanRequest,
+        source=st.just("generator"),
+        confirmed=st.none()
+        | st.builds(ConfirmedIngredientList, items=st.lists(ingredient_words(), max_size=6)),
+        preferences=recipe_preferences(),
+        dietary=dietary_preferences(),
+    )
+
+
+def term_entries() -> st.SearchStrategy[TermEntry]:
+    return st.builds(
+        TermEntry,
+        terms=st.lists(st.sampled_from(_WORDS), max_size=3, unique=True),
+        exceptions=st.lists(st.sampled_from(["peanut milk", "rice bread", "nut milk"]), max_size=1),
+        includes=st.just([]),
+    )
+
+
+@st.composite
+def dietary_terms(draw: st.DrawFn) -> DietaryTerms:
+    """Small hand-made-style term sets; a few acyclic includes (vegan -> dairy, eggs)."""
+    options = {o: draw(term_entries()) for o in DietaryOption}
+    if draw(st.booleans()):
+        vegan = options[DietaryOption.VEGAN]
+        options[DietaryOption.VEGAN] = vegan.model_copy(
+            update={"includes": [DietaryOption.DAIRY, DietaryOption.EGGS]}
+        )
+    return DietaryTerms(reviewed_by=draw(st.none() | st.just("team")), options=options)
+
+
+def reference_dishes() -> st.SearchStrategy[ReferenceDish]:
+    return st.builds(
+        ReferenceDish,
+        name=st.text(alphabet="abcdefghij ", min_size=1, max_size=20).filter(str.strip),
+        cuisine=st.sampled_from(["chinese", "italian", "mexican"]),
+        typical_ingredients=st.lists(ingredient_words(), min_size=3, max_size=6),
+        typical_minutes=st.integers(5, 180),
+    )
+
+
+def reference_data() -> st.SearchStrategy[ReferenceData]:
+    return st.lists(reference_dishes(), max_size=12, unique_by=lambda d: d.name.casefold()).map(
+        lambda dishes: ReferenceData(dishes=dishes)
     )

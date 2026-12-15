@@ -34,7 +34,7 @@ markers = ["live: calls the real Anthropic API; run manually with -m live"]
 
 [tool.coverage.run]
 source = ["src/receiptchef"]
-omit = ["src/receiptchef/ui/*", "src/receiptchef/app.py", "src/receiptchef/kitchen.py"]
+omit = ["src/receiptchef/ui/*", "src/receiptchef/app.py"]
 
 [tool.coverage.report]
 fail_under = 80
@@ -43,7 +43,6 @@ show_missing = true
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["src/receiptchef/kitchen.py", "tests/test_prototype.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S"]
@@ -57,4 +56,3 @@ ignore = ["UP046", "UP047"]
 strict = true
 plugins = ["pydantic.mypy"]
 files = ["src"]
-exclude = ["src/receiptchef/kitchen\\.py"]

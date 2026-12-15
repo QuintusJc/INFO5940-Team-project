@@ -63,7 +63,8 @@ def redact_numbers(text: str) -> str:
     return _SENSITIVE_NUMBER.sub(REDACTED, text)
 
 
-def _singular(word: str) -> str:
+def singular(word: str) -> str:
+    """Simple English singular for matching (BR-D1; U3-D18 made it public)."""
     if len(word) <= 3:
         return word
     if word.endswith("ies"):
@@ -79,8 +80,22 @@ def normalize_name(name: str) -> str:
     """Duplicate key (BR-D1): casefold, punctuation to spaces, last word singular."""
     words = _NOT_WORD.sub(" ", name.casefold()).split()
     if words:
-        words[-1] = _singular(words[-1])
+        words[-1] = singular(words[-1])
     return " ".join(words)
+
+
+def _contains(words: list[str], part: list[str]) -> bool:
+    n = len(part)
+    return n > 0 and any(words[i : i + n] == part for i in range(len(words) - n + 1))
+
+
+def names_match(a: str, b: str) -> bool:
+    """Same ingredient for checks and reference ranking (BR-K5, U3-D18): equal after
+    `normalize_name`, or one name's words contain the other's as whole words."""
+    wa, wb = normalize_name(a).split(), normalize_name(b).split()
+    if not wa or not wb:
+        return False
+    return wa == wb or _contains(wa, wb) or _contains(wb, wa)
 
 
 def format_on_receipt(quantity: float | None, unit: str | None) -> str | None:

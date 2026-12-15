@@ -621,3 +621,23 @@
 **Context**: CONSTRUCTION - U3 Code Generation, Step 9 data gate (dietary terms review approved)
 
 ---
+## CONSTRUCTION - U3 Recipe Engine Code Generation Complete
+**Timestamp**: 2026-12-15T04:10:00Z
+**User Input**: N/A (continuing the approved U3 code generation plan after the dietary-terms review)
+**AI Response**: "Executed all 19 steps of u3-recipe-engine-code-generation-plan.md (Steps 1-8 had not been started before the review, so generation resumed at Step 1). Decisions taken while coding were recorded before the dependent code: U3-D17 to U3-D24 in business-rules.md and the U3 table of component-methods.md (PlanRequest in domain/requests.py because domain may not import services; public singular and names_match in ingredients.py; check_plan takes the model's free-text conflicts; prompts receive references and the Python-computed do-not-use list; dietary matching details; non-dietary no-safe-plan text; Services.pipeline/icons and data loading in app.py; change texts; reference file may be unreviewed). Created requests.py, calories.py, dietary.py, checks.py, reference_search.py, ingredient_art.py, recipe_pipeline.py, preference_form.py, plan_view.py, ingredient_icon.py; changed prompts.py, ingredients.py, data_loader.py, registry.py, app.py, generator.py; drafted data/reference_recipes.json (90 dishes, reviewed_by null); deleted kitchen.py and tests/test_prototype.py (U3-D16). Tests: 9 new U3 test files plus tests/u3_data.py and U3 strategies; U2 page test updated for make_services. Results: ruff and ruff format (src, tests) pass; mypy strict pass (39 files); pytest 320 passed, 1 deselected; coverage 99%; headless health 200; real-app AppTest shows the Generator. Live run once (2 real calls, claude-sonnet-5-5, effort low): Journey A ok on call 1; Journey B (peanuts, halal) ok on call 1 with no dietary problem; the model kept 'chicken thighs' rather than 'halal chicken' (the halal note is shown regardless). Requirements/stories impact from coding: none. Extension compliance: PBT-02 (TP-U3-7) compliant; PBT-03 (TP-U3-1 to 6, 8) compliant; PBT-07 compliant (generators in tests/strategies.py); PBT-08 compliant (ci profile, shrinking on); PBT-09 compliant; TP-U3-9 advisory, implemented; Security and Resiliency baselines disabled (skipped)."
+**Context**: CONSTRUCTION - U3 Recipe Engine Gate 2
+
+---
+## CONSTRUCTION - U3 Recipe Engine Gate 2 Approval Prompt
+**Timestamp**: 2026-12-15T04:10:00Z
+**AI Response**: "Presented U3 Code Generation completion with the standard 2 options: Request Changes / Continue to Next Stage (U4 Follow-Up Gate 1). Asked for the team review of data/reference_recipes.json (reviewed_by still null) before or with the approval."
+**Context**: CONSTRUCTION - U3 Recipe Engine Gate 2 approval gate
+
+---
+## CONSTRUCTION - U3 Recipe Engine Gate 2 Approved
+**Timestamp**: 2026-12-15T04:37:17Z
+**User Input**: "Continue to next stage"
+**AI Response**: "Recorded U3 Gate 2 approval (U3 Recipe Engine complete). The team did not mention data/reference_recipes.json, so it stays an AI draft with reviewed_by null and remains an open item (the app may load it unreviewed, U3-D24; every plan is still checked). Committing and pushing all changes to main (team git rule), then starting U4 Follow-Up Gate 1."
+**Context**: CONSTRUCTION - U3 Gate 2 approved; U4 Gate 1 starts
+
+---

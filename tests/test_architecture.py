@@ -8,11 +8,10 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "receiptchef"
-PROTOTYPE = {SRC / "kitchen.py"}  # reference only until U3 (U1-D18)
 
 
 def _modules() -> list[Path]:
-    return [p for p in SRC.rglob("*.py") if p not in PROTOTYPE]
+    return list(SRC.rglob("*.py"))  # prototype kitchen.py removed in U3 (U3-D16)
 
 
 def _imports(path: Path) -> set[str]:

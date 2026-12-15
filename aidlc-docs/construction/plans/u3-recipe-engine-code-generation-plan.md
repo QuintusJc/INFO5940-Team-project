@@ -14,29 +14,29 @@
 ## Steps
 
 ### Before the dietary review
-- [ ] **Step 1 - Generation schema**: `GeneratedIngredient`, `GeneratedDish`, `GenerationSchema`, `to_meal_plan` in `services/prompts.py`; tests (TP-U3-7 schema part, limits, `transform_schema` works).
-- [ ] **Step 2 - `domain/calories.py`**: `apply_totals`, `display_kcal`, `display_total_kcal` (BR-C1 to BR-C3); tests TP-U3-1 and examples (512.6 style rounding is not possible with whole-number estimates; 450 + 520 = 970).
-- [ ] **Step 3 - `domain/reference_search.py` + `load_reference_recipes`**: types, ranking (BR-G2), loader validation; tests TP-U3-8 and TP-U3-7 (data part).
-- [ ] **Step 4 - Draft `data/reference_recipes.json`**: about 30 dishes per cuisine (90), `reviewed_by: null`; a test that it loads. **Team review before Gate 2.**
-- [ ] **Step 5 - Prompts**: `generation_prompt`, `revision_prompt` (BR-P1, BR-P2, BR-T6, BR-T7, Q1 answer); tests: rules present, data block holds all user text, injection text stays inside the block, revision lists every problem.
-- [ ] **Step 6 - `domain/checks.py` (non-dietary part)**: time, calories, cuisine, dish count, unconfirmed (BR-K1 to BR-K5), `changes_from_request`, `purchase_label`, `is_blocking`; tests TP-U3-2, TP-U3-4, TP-U3-6.
-- [ ] **Step 7 - `ui/widgets/preference_form.py`** (BR-F1 to BR-F4).
-- [ ] **Step 8 - (Could, only if Q2 A) Icons**: `domain/ingredient_art.py` (`match_icon`, adapted from the prototype `closest_name`), `load_icon_catalog`, `ui/widgets/ingredient_icon.py`; tests TP-U3-9 and US-RES-01 Scenario 4 examples.
+- [x] **Step 1 - Generation schema**: `GeneratedIngredient`, `GeneratedDish`, `GenerationSchema`, `to_meal_plan` in `services/prompts.py`; tests (TP-U3-7 schema part, limits, `transform_schema` works).
+- [x] **Step 2 - `domain/calories.py`**: `apply_totals`, `display_kcal`, `display_total_kcal` (BR-C1 to BR-C3); tests TP-U3-1 and examples (512.6 style rounding is not possible with whole-number estimates; 450 + 520 = 970).
+- [x] **Step 3 - `domain/reference_search.py` + `load_reference_recipes`**: types, ranking (BR-G2), loader validation; tests TP-U3-8 and TP-U3-7 (data part).
+- [x] **Step 4 - Draft `data/reference_recipes.json`**: about 30 dishes per cuisine (90), `reviewed_by: null`; a test that it loads. **Team review before Gate 2.**
+- [x] **Step 5 - Prompts**: `generation_prompt`, `revision_prompt` (BR-P1, BR-P2, BR-T6, BR-T7, Q1 answer); tests: rules present, data block holds all user text, injection text stays inside the block, revision lists every problem.
+- [x] **Step 6 - `domain/checks.py` (non-dietary part)**: time, calories, cuisine, dish count, unconfirmed (BR-K1 to BR-K5), `changes_from_request`, `purchase_label`, `is_blocking`; tests TP-U3-2, TP-U3-4, TP-U3-6.
+- [x] **Step 7 - `ui/widgets/preference_form.py`** (BR-F1 to BR-F4).
+- [x] **Step 8 - (Could, only if Q2 A) Icons**: `domain/ingredient_art.py` (`match_icon`, adapted from the prototype `closest_name`), `load_icon_catalog`, `ui/widgets/ingredient_icon.py`; tests TP-U3-9 and US-RES-01 Scenario 4 examples.
 
 ### Gate
 - [x] **Step 9 - GATE: `data/dietary_terms.json` reviewed by the team** (`reviewed_by` filled in). The AI draft is written right after Gate 1 approval and is not used by any code or test before this step. **Done 2026-12-15: reviewed by ShuYi Wang, corrections applied (audit.md).**
 
 ### After the dietary review
-- [ ] **Step 10 - `domain/dietary.py` + `load_dietary_terms`**: `TermEntry`, `DietaryTerms` (validation: all 11 options, no `includes` cycles, reviewed), `find_conflicts` (BR-T1 to BR-T5); tests TP-U3-3 with hand-made terms, the peanut examples of US-PLB-03 Scenario 1, "eggplant" not eggs, "peanut butter" not dairy, step text caught; a test that the reviewed shipped file loads.
-- [ ] **Step 11 - Dietary in `check_plan`** (BR-K6, BR-T4) and tests.
-- [ ] **Step 12 - `services/recipe_pipeline.py`**: `PlanRequest`, `RecipePipeline.run` (BR-G1 to BR-G10, BR-B1 to BR-B5, PU3-1); tests: ok on call 1; revise then ok; Journey B (peanut draft, revisions, Plan B with 2 dishes, explanation keeps the allergy); no safe plan withholds the plan; insufficient ingredients; invalid then valid; unavailable stops; never more than 3 calls (TP-U3-5 with Hypothesis); injection text case (US-TRU-03 Scenario 3); log line.
-- [ ] **Step 13 - Wiring**: `Services.pipeline`, `make_services(llm, reference, terms)`, `app.py` loads data once and shows a plain error if a data file is missing or invalid; U2 tests updated for the new `make_services` signature.
-- [ ] **Step 14 - `ui/widgets/plan_view.py` and Generator sections 4-5** (frontend-components; BR-P3 to BR-P7, BR-B5 to BR-B7).
-- [ ] **Step 15 - UI tests** `tests/test_u3_generator_plan.py` (`AppTest`): Journey A steps 6-7, Journey B steps 4-6 and 8, Journey C step 1, no safe plan, unavailable + Try again, regenerate offer. (Integration checkpoint 3.)
-- [ ] **Step 16 - Prototype clean-up** (U3-D16).
-- [ ] **Step 17 - Live test** `tests/test_u3_pipeline_live.py` (`@pytest.mark.live`): one Generator request on a fixed confirmed list (Journey A step 6) and one Journey B request; report status, calls used, problems. Run once (up to 6 calls).
-- [ ] **Step 18 - Quality gates**: ruff, ruff format, mypy strict, pytest with coverage >= 80%, headless start. Report any failure plainly.
-- [ ] **Step 19 - Code summary** `aidlc-docs/construction/u3-recipe-engine/code/code-summary.md`; update `component-methods.md` if a signature changed.
+- [x] **Step 10 - `domain/dietary.py` + `load_dietary_terms`**: `TermEntry`, `DietaryTerms` (validation: all 11 options, no `includes` cycles, reviewed), `find_conflicts` (BR-T1 to BR-T5); tests TP-U3-3 with hand-made terms, the peanut examples of US-PLB-03 Scenario 1, "eggplant" not eggs, "peanut butter" not dairy, step text caught; a test that the reviewed shipped file loads.
+- [x] **Step 11 - Dietary in `check_plan`** (BR-K6, BR-T4) and tests.
+- [x] **Step 12 - `services/recipe_pipeline.py`**: `PlanRequest`, `RecipePipeline.run` (BR-G1 to BR-G10, BR-B1 to BR-B5, PU3-1); tests: ok on call 1; revise then ok; Journey B (peanut draft, revisions, Plan B with 2 dishes, explanation keeps the allergy); no safe plan withholds the plan; insufficient ingredients; invalid then valid; unavailable stops; never more than 3 calls (TP-U3-5 with Hypothesis); injection text case (US-TRU-03 Scenario 3); log line.
+- [x] **Step 13 - Wiring**: `Services.pipeline`, `make_services(llm, reference, terms)`, `app.py` loads data once and shows a plain error if a data file is missing or invalid; U2 tests updated for the new `make_services` signature.
+- [x] **Step 14 - `ui/widgets/plan_view.py` and Generator sections 4-5** (frontend-components; BR-P3 to BR-P7, BR-B5 to BR-B7).
+- [x] **Step 15 - UI tests** `tests/test_u3_generator_plan.py` (`AppTest`): Journey A steps 6-7, Journey B steps 4-6 and 8, Journey C step 1, no safe plan, unavailable + Try again, regenerate offer. (Integration checkpoint 3.)
+- [x] **Step 16 - Prototype clean-up** (U3-D16).
+- [x] **Step 17 - Live test** `tests/test_u3_pipeline_live.py` (`@pytest.mark.live`): one Generator request on a fixed confirmed list (Journey A step 6) and one Journey B request; report status, calls used, problems. Run once (up to 6 calls).
+- [x] **Step 18 - Quality gates**: ruff, ruff format, mypy strict, pytest with coverage >= 80%, headless start. Report any failure plainly.
+- [x] **Step 19 - Code summary** `aidlc-docs/construction/u3-recipe-engine/code/code-summary.md`; update `component-methods.md` if a signature changed.
 
 ## Estimated Scope
 

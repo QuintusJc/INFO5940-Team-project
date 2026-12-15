@@ -1,6 +1,8 @@
-"""Generator page (C-03): upload receipts, review and confirm the ingredient list (U2).
+"""Generator page (C-03): upload receipts, review and confirm the ingredient list (U2);
+recipe preferences and the plan (U3, sections 4-5). U4 adds the follow-up panel.
 
-U3 adds preferences and results below the confirmed list; U4 adds the follow-up panel.
+U3 design: aidlc-docs/construction/u3-recipe-engine/functional-design/ (frontend-components.md,
+business-logic-model.md Sections 1, 5, 6; BR-F, BR-G10, BR-P6).
 Design: aidlc-docs/construction/u2-receipt-intake/functional-design/ (frontend-components.md,
 business-logic-model.md Sections 1-5, business-rules.md BR-I, BR-R, BR-K, U2-D16).
 """
@@ -22,12 +24,18 @@ from receiptchef.domain.ingredients import (
     resolve_duplicate,
     to_confirmed,
 )
-from receiptchef.domain.models import IngredientRow, PreparedImage
+from receiptchef.domain.models import (
+    DietaryPreferences,
+    IngredientRow,
+    PreparedImage,
+    RecipePreferences,
+)
+from receiptchef.domain.requests import PlanRequest
 from receiptchef.domain.results import ExtractionResult, ImageExtraction, PrepareResult
 from receiptchef.infra.image_prep import prepare_image
 from receiptchef.services.registry import Services
 from receiptchef.ui.session import SessionStore
-from receiptchef.ui.widgets import ingredient_table, notices
+from receiptchef.ui.widgets import ingredient_table, notices, plan_view, preference_form
 
 MAX_RECEIPTS = 3
 FILE_TYPES = ["jpg", "jpeg", "png", "webp"]
@@ -45,6 +53,8 @@ EDIT_MESSAGES: dict[EditMessage, str] = {
     "list_full": "The list can have at most 60 items.",
 }
 PANTRY_HINT = "Add items you already have, such as oil, salt, rice or soy sauce."
+OLD_PLAN_NOTE = "Your current plan was made with your previous preferences."
+FIRST_CALL = "Creating your plan..."
 
 # UI-only state (widget versions and one-shot messages); business state lives in SessionStore.
 _UPLOAD_VERSION = "rc_ui_upload_version"
@@ -63,6 +73,9 @@ def render(store: SessionStore, services: Services) -> None:
         _problems_section(store, services, extraction)
     if extraction is not None or store.rows():
         _review_section(store, extraction)
+    if store.confirmed_list() is not None:  # BR-F5
+        _preferences_section(store, services)
+        _plan_section(store, services)
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -363,3 +376,61 @@ def _confirm_section(store: SessionStore, rows: list[IngredientRow]) -> None:
     if clicked:
         store.set_confirmed_list(to_confirmed(rows))
         st.rerun()
+
+
+# --- 4. Recipe preferences and 5. Your plan (U3) ----------------------------------------------
+
+
+def _progress_label(call: int, total: int) -> str:
+    return FIRST_CALL if call == 1 else f"Checking and improving the plan (try {call} of {total})"
+
+
+def _generate(store: SessionStore, services: Services, prefs: RecipePreferences) -> None:
+    """Business logic model Section 1: build the request, run the pipeline, keep the result."""
+    dietary = store.dietary() or DietaryPreferences(onboarding_state="none")
+    request = PlanRequest(
+        source="generator",
+        confirmed=store.confirmed_list(),
+        preferences=prefs,
+        dietary=dietary,
+    )
+    with st.status(FIRST_CALL) as status:
+
+        def on_progress(call: int, total: int) -> None:  # BR-G10
+            status.update(label=_progress_label(call, total))
+
+        result = services.pipeline.run(request, on_progress=on_progress)
+        status.update(label="Finished", state="complete")
+    store.push_result(result)
+    store.set_preferences_changed(False)
+    st.rerun()
+
+
+def _preferences_section(store: SessionStore, services: Services) -> None:
+    st.subheader("4. Recipe preferences")
+    dietary = store.dietary()
+    chosen = preference_form.render(
+        store.recipe_preferences(), free_text=bool(dietary and dietary.other_text)
+    )
+    if chosen is not None:
+        store.set_recipe_preferences(chosen)
+        _generate(store, services, chosen)
+    current = store.current_result()
+    prefs = store.recipe_preferences()
+    if store.preferences_changed() and current is not None and current.plan is not None:  # BR-P6
+        st.info(OLD_PLAN_NOTE)
+        if prefs is not None and st.button("Create a new plan", key="regenerate_button"):
+            _generate(store, services, prefs)
+
+
+def _plan_section(store: SessionStore, services: Services) -> None:
+    current = store.current_result()
+    if current is None:
+        return
+    st.subheader("5. Your plan")
+    if current.status == "unavailable":
+        prefs = store.recipe_preferences()
+        if notices.model_error(current.error_kind, key="plan_retry") and prefs is not None:
+            _generate(store, services, prefs)
+        return
+    plan_view.render(current, store.dietary(), services.icons)

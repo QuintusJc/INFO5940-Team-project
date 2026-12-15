@@ -401,5 +401,10 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | C-17 checks | `check_plan(plan, request, terms) -> list[CheckProblem]`; `changes_from_request(problems, plan, request) -> list[str]`; `purchase_label(plan)`; `is_blocking(problem) -> bool`; `confirmed_match(name, confirmed) -> bool` | BR-K1 to BR-K7, U3-D8 |
 | C-18 dietary | `find_conflicts(plan, dietary, terms) -> list[CheckProblem]` (scans ingredient names, dish names and steps; tags; free-text conflicts); `DietaryTerms` with `exceptions` and `includes` | U3-D3, U3-D5, U3-D6 |
 | C-25 loaders | `load_dietary_terms` rejects `reviewed_by: null`; `load_icon_catalog` accepts the catalog as a JSON list | U3-D4 |
+| C-09 / C-17 `PlanRequest` | Defined in `domain/requests.py`, re-exported by `services/recipe_pipeline.py` | U3-D17 |
+| C-15 ingredients | Adds `singular(word)` (public) and `names_match(a, b) -> bool` | U3-D18 |
+| C-17 checks | `check_plan(plan, request, terms, other_restriction_conflicts: list[str] = [])`; `changes_from_request(problems) -> list[str]` | U3-D19, U3-D23 |
+| C-12 prompts | `generation_prompt(request, references, do_not_use)`; `revision_prompt(request, previous: MealPlan \| None, problems, format_error, references, do_not_use)` | U3-D19 |
+| Registry | `Services(llm_client, extraction, pipeline, icons)`; `make_services(llm, reference, terms, icons=None)` | U3-D22 |
 | `services/registry.py` | `Services.pipeline`; `make_services(llm, reference, terms)` | U1-D13 pattern |
 | C-06 widgets | `plan_view.render(result, dietary, catalog=None)`; `preference_form.render(current)` | frontend-components |
