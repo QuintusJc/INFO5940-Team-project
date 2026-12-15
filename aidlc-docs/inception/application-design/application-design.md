@@ -190,6 +190,7 @@ These follow from the answers but were not asked directly. Please review them.
 
 **[U1] Construction update (2026-12-14)**: refinements from U1 Functional Design and NFR Design are listed in Section 8 (decisions U1-D1 to U1-D17 in `aidlc-docs/construction/u1-foundation/functional-design/business-rules.md`). No requirement or story changed.
 **[U2] Construction update (2026-12-15)**: refinements from U2 Functional Design are listed in Section 9 (decisions U2-D1 to U2-D14 in `aidlc-docs/construction/u2-receipt-intake/functional-design/business-rules.md`). No requirement or story changed.
+**[U3] Construction update (2026-12-15)**: refinements from U3 Functional Design are listed in Section 10 (decisions U3-D1 to U3-D16 in `aidlc-docs/construction/u3-recipe-engine/functional-design/business-rules.md`). No requirement or story changed.
 
 Signatures are Python 3.12 with type hints. They define inputs, outputs, and purpose only. **Business rules (exact checks, thresholds, merge logic, prompt wording) are defined later in Functional Design.** Names may be refined in Functional Design if needed, as long as the layer rules in `component-dependency.md` hold.
 
@@ -571,6 +572,21 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | C-06 `ingredient_table.render` | `render(rows, key) -> list[TableRow]` (row id, name, OK) instead of `list[IngredientRow]`; `apply_edits` builds the rows; `key` is versioned by the page (U2-D16); adds `render_read_only(rows)` for the confirmed list and helpers `source_label(row)`, `review_label(row)` | U2-D10, U2-D16 |
 | C-07 SessionStore | Adds `image_names()`, `set_image_names(names)`, `replace_image_name(index, name)` | U2-D1 |
 | `services/registry.py` | `Services` gains `extraction: ReceiptExtractionService`; new helper `make_services(llm) -> Services` builds every service from one client (used by `app.py` and UI tests) | U1-D13 pattern |
+
+
+### 10. [U3] Refinements From U3 Construction Design (2026-12-15)
+
+| Item | Refinement | Decision |
+|---|---|---|
+| C-09 `PlanRequest` | `change: str \| None` (plain text; U4 turns a button action into a sentence) instead of `str \| FollowUpAction \| None`. Affects U4 only (not yet built) | U3-D1 |
+| C-09 `RecipePipeline` | `__init__(llm, reference: ReferenceData, terms: DietaryTerms)`; `run(request, on_progress: Callable[[int, int], None] \| None = None) -> PipelineResult`; invalid output uses a call; no valid plan after 3 calls -> `unavailable` | U3-D7, BR-G10 |
+| C-12 prompts | `GenerationSchema` (model output, no totals / Plan B / label fields), `to_meal_plan(schema) -> MealPlan`; `revision_prompt(request, previous, problems, format_error: bool)` | U3-D2, U3-D14 |
+| C-16 calories | `apply_totals(plan) -> tuple[MealPlan, list[CheckProblem]]`; `display_kcal(v)`; `display_total_kcal(v)` | BR-C1 to BR-C3 |
+| C-17 checks | `check_plan(plan, request, terms) -> list[CheckProblem]`; `changes_from_request(problems, plan, request) -> list[str]`; `purchase_label(plan)`; `is_blocking(problem) -> bool`; `confirmed_match(name, confirmed) -> bool` | BR-K1 to BR-K7, U3-D8 |
+| C-18 dietary | `find_conflicts(plan, dietary, terms) -> list[CheckProblem]` (scans ingredient names, dish names and steps; tags; free-text conflicts); `DietaryTerms` with `exceptions` and `includes` | U3-D3, U3-D5, U3-D6 |
+| C-25 loaders | `load_dietary_terms` rejects `reviewed_by: null`; `load_icon_catalog` accepts the catalog as a JSON list | U3-D4 |
+| `services/registry.py` | `Services.pipeline`; `make_services(llm, reference, terms)` | U1-D13 pattern |
+| C-06 widgets | `plan_view.render(result, dietary, catalog=None)`; `preference_form.render(current)` | frontend-components |
 
 ---
 

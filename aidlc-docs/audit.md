@@ -587,3 +587,23 @@
 **Context**: CONSTRUCTION - U2 Gate 2 approved; U3 Gate 1 starts
 
 ---
+## CONSTRUCTION - U3 Recipe Engine Gate 1 Artifacts Generated
+**Timestamp**: 2026-12-15T01:42:13Z
+**User Input**: N/A (continuing after U2 Gate 2 approval)
+**AI Response**: "Created U3 Functional Design (construction/u3-recipe-engine/functional-design/: domain-entities.md with PlanRequest, GenerationSchema, data formats for dietary_terms.json (terms, exceptions, includes, reviewed_by) and reference_recipes.json, icon catalog shape, Testable Properties TP-U3-1 to TP-U3-9; business-rules.md BR-F, BR-G, BR-C, BR-K, BR-T, BR-B, BR-P and decisions U3-D1 to U3-D16; business-logic-model.md; frontend-components.md), NFR Requirements (NR-U3-1 to NR-U3-11; no new dependencies), NFR Design (PU3-1 to PU3-6; logical components), plans (functional design plan with Q1 halal strictness and Q2 icons; code generation plan with 19 steps and a gate at Step 9 for the team's dietary_terms.json review). Recorded method refinements in component-methods.md and application-design.md Section 10 (PlanRequest.change becomes plain text, affecting U4 only). Found that assets/bag.webp and the icon catalog are already present. Impact check (standing rule): no requirement or story change. Extension compliance: PBT-01 compliant; PBT-02 (TP-U3-7) and PBT-03 (TP-U3-1 to 6, 8) identified; TP-U3-9 advisory; PBT-07/08/09 planned as in U1/U2; Security and Resiliency baselines disabled."
+**Context**: CONSTRUCTION - U3 Recipe Engine Gate 1
+
+---
+## CONSTRUCTION - U3 Recipe Engine Gate 1 Approval Prompt
+**Timestamp**: 2026-12-15T01:42:13Z
+**AI Response**: "Presented U3 Gate 1 with the standard 2 options: Request Changes / Continue to Next Stage (draft dietary_terms.json for team review, then U3 Code Generation). Asked for answers to Q1 and Q2 (recommended A for both)."
+**Context**: CONSTRUCTION - U3 Recipe Engine Gate 1 approval gate
+
+---
+## CONSTRUCTION - U3 Recipe Engine Gate 1 Approved
+**Timestamp**: 2026-12-15T01:42:50Z
+**User Input**: "continue to next stage"
+**AI Response**: "Recorded U3 Gate 1 approval. Q1 and Q2 were left blank, so the recommended options stand as the plan states: Q1 A (halal blocks pork, lard, non-halal gelatin, alcohol; meat allowed with a halal-certified note), Q2 A (icons built as the last steps before the dietary-review gate). Committing and pushing to main (team git rule); then drafting data/dietary_terms.json for team review and running U3 Code Generation Steps 1-8 (Step 9 waits for the review)."
+**Context**: CONSTRUCTION - U3 Gate 1 approved; Code Generation starts
+
+---
