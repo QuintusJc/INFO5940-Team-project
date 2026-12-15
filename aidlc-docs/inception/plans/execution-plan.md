@@ -4,6 +4,7 @@
 **Date**: 2026-11-24
 **Inputs**: `requirements.md` (approved), `stories.md` and `personas.md` (approved), `aidlc-state.md`
 **Revision 2 (2026-12-05)**: re-checked after the ingredient-photo recognition change (requirements Revision 2 and stories Revision 2, both approved). Stage list unchanged; timeline, quality gates, and risk updated. See Section "Revision 2 Re-check" at the end. Changed text marked **[R2]**.
+**Revision 3 (2026-12-14)**: re-checked after the photo cut and Construction re-plan (R3-Q1 to R3-Q5). Stage list unchanged; gating, timeline, quality gates, and risk updated. See Section "Revision 3 Re-check" at the end. Changed text marked **[R3]**.
 
 ---
 
@@ -138,9 +139,9 @@ flowchart TD
 
 - **Total stages**: 14 (11 completed or to execute; 2 skipped: Reverse Engineering, Infrastructure Design; 1 placeholder: Operations)
 - **Remaining stages this milestone**: Application Design, Units Generation (target: complete by 2026-11-26, before the next team meeting)
-- ~~**Construction (later session)**: about 2026-11-27 to 2026-12-12~~ **[R2]** Not started as planned. Re-planned in Revision 2 (CR-Q18: A): about 2026-12-06 to 2026-12-13, Generator-phase units first, then Planner-phase units; exact unit windows in `unit-of-work.md`
-- **Build and Test**: about ~~2026-12-12~~ **[R2]** 2026-12-14 to 2026-12-15
-- **Final deadline**: 2026-12-16
+- ~~**Construction (later session)**: about 2026-11-27 to 2026-12-12~~ ~~**[R2]** about 2026-12-06 to 2026-12-13~~ **[R3]** Not started as planned. Re-planned (R3-Q4 A): 2026-12-14 evening to 2026-12-15 night, units in sequence; exact windows in `unit-of-work.md` Section 7
+- **Build and Test**: about ~~2026-12-12~~ ~~**[R2]** 2026-12-14 to 2026-12-15~~ **[R3]** 2026-12-16 until 6 PM ET
+- **Final deadline**: 2026-12-16 **[R3]** 11:59 PM ET (buffer from 6 PM)
 
 These dates are estimates based on the December 16 deadline and the team's Tuesday / Thursday meetings.
 
@@ -148,17 +149,17 @@ These dates are estimates based on the December 16 deadline and the team's Tuesd
 
 ## Success Criteria
 
-- **Primary goal**: A local Streamlit app where international students turn receipts **[R2]** and ingredient photos into checked recipe plans (Generator) and meal ideas into combined shopping lists (Planner), with dietary preferences never relaxed.
+- **Primary goal**: A local Streamlit app where international students turn receipts ~~**[R2]** and ingredient photos~~ **[R3]** into checked recipe plans (Generator) and meal ideas into combined shopping lists (Planner), with dietary preferences never relaxed.
 - **Key deliverables**:
   - This milestone: approved requirements, user stories, execution plan, application design, and units of work
   - Final: working app in `src/receiptchef/`, tests in `tests/`, `data/reference_recipes.json`, build and test instructions
 - **Quality gates**:
-  - All **[R2]** 35 stories' acceptance criteria pass (the 2 Should stories and Should scenarios only if photo work is not cut) (automated where possible; manual for UI flows)
+  - All **[R3]** 34 active stories' acceptance criteria pass (the Could story US-TRU-04 and "(Could)" scenarios only if their slot is reached) (automated where possible; manual for UI flows)
   - Journeys A-D run end to end as demo scripts
-  - At least 80% line coverage (excluding UI), ruff and mypy clean
+  - At least 80% line coverage (excluding UI), ruff and mypy clean **[R3]** (coverage may be lowered if the schedule slips, R3-Q5 A; dietary-safety, calorie-total, and blocking PBT tests always kept)
   - PBT for round-trips and invariants with Hypothesis, seeds logged
-  - Manual quality checklist (QC-1 to **[R2]** QC-16) recorded for the fixture receipts and the 6 fixture photos
-  - **[R2]** Live photo report (found %, wrongly named count, confirmations per photo) recorded, no threshold
+  - Manual quality checklist (QC-1 to **[R3]** QC-13) recorded for the fixture receipts (at least 3)
+  - ~~**[R2]** Live photo report~~ **[R3]** cut
   - No real API calls in unit tests
 
 ---
@@ -189,3 +190,24 @@ These dates are estimates based on the December 16 deadline and the team's Tuesd
 | Extensions | Security Baseline and Resiliency Baseline disabled (skipped). PBT Partial: N/A at this stage |
 
 **Text alternative of the updated flow** (the Mermaid diagram above is unchanged in shape): Workspace Detection (completed) -> Reverse Engineering (skipped) -> Requirements Analysis (completed; Revision 2 approved) -> User Stories (completed; Revision 2 approved) -> Workflow Planning (Revision 2 re-check) -> Application Design (revise) -> Units Generation (revise) -> **milestone stop** -> later session: Functional Design, NFR Requirements, NFR Design (per unit), Infrastructure Design (skip), Code Generation and Build and Test -> Operations (placeholder).
+
+---
+
+## [R3] Revision 3 Re-check (2026-12-14)
+
+**Trigger**: photo part of U2 cut (cut point passed); prototype treated as reference only; Construction re-planned for 2026-12-16 11:59 PM ET (R3-Q1 to R3-Q13).
+
+| Item | Result |
+|---|---|
+| Stages to execute | **Unchanged**: per unit Functional Design, NFR Requirements (minimal), NFR Design (minimal), Code Generation; then Build and Test |
+| Stages to skip | **Unchanged**: Reverse Engineering (the prototype is reference only, not an existing system to analyze; D-15 records what is reused), Infrastructure Design (local only) |
+| **Gating (R3-Q1 A)** | **Changed**: per unit, **Gate 1** approves Functional Design, NFR Requirements, NFR Design (all minimal depth, each with its own files) and the Code Generation plan together; **Gate 2** approves the generated code. Each gate uses the standard 2-option message (Request Changes / Continue). About 10 unit gates, plus 2 for the Could slot and 1 for Build and Test |
+| Build mode (R3-Q2 A, R3-Q3 A) | One session, units in sequence (U1, U2, U3, U4, U5, then the U1 Could slot); Shuyi approves every gate |
+| Standing rules (user, 2026-12-14) | Every document update is checked for impact on `requirements.md` and `stories.md`, and the user is asked if it has any; design decisions made during Code Generation are written into the docs before more code is generated |
+| Change impact | Generator intake narrowed to receipts (U2); two Could additions from the prototype (icons in U3 / U5, sample mode in U1 Could slot); recipe pipeline, follow-up, and Planner unaffected |
+| Risk | **Medium-High** for schedule (about 54 hours for all Construction and Build and Test), Medium for product. Mitigations: minimal-depth design, 2 gates per unit, one driver, Could items last, slip rule reduces test depth before features (R3-Q5 A), 6-hour buffer |
+| Timeline | U1 Dec 14 evening; U2 and U3 Dec 15 morning to early afternoon; U4, U5, Could slot Dec 15 afternoon and evening; Build and Test Dec 16 until 6 PM; buffer to 11:59 PM (`unit-of-work.md` Section 7) |
+| Testing | Receipt fixtures reduced to at least 3 (R3-Q12 B); photo fixtures, live photo report, QC-14 to QC-16 cut; NFR-5.11 added (Could) |
+| Extensions | Security Baseline and Resiliency Baseline disabled (skipped). PBT Partial: N/A at this stage; PBT-09 is recorded in U1 NFR Requirements (Gate 1) |
+
+**Text alternative of the updated flow** (the Mermaid diagram above is unchanged in shape): Inception complete (Revision 3) -> for each unit in order U1, U2, U3, U4, U5 (then the U1 Could slot if time allows): Gate 1 (Functional Design + NFR Requirements + NFR Design + Code Generation plan) -> Gate 2 (Code Generation) -> Build and Test -> Operations (placeholder).

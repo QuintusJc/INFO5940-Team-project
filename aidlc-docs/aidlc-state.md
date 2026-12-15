@@ -4,10 +4,10 @@
 - **Project Name**: ReceiptChef
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T02:05:39Z
-- **Current Stage**: INCEPTION complete (Revision 2, ingredient-photo recognition, 2026-12-05) - milestone stop before CONSTRUCTION (Q22)
+- **Current Stage**: CONSTRUCTION - U2 Receipt Intake Gate 1 (U1 Foundation approved 2026-12-15)
 
 ## Workspace State
-- **Existing Code**: No
+- **Existing Code**: Prototype only (commit `07ef6ac` plus snapshot `e797206` on branch `prototype/reference-snapshot`), built outside the workflow; treated as reference, not as an existing system (no reverse engineering; reuse map in `components.md` D-15)
 - **Programming Languages**: None yet (planned: Python 3.12+)
 - **Build System**: None yet (planned: uv + pyproject.toml)
 - **Project Structure**: Empty (planned: `src/receiptchef/`, `tests/`, `data/`)
@@ -19,6 +19,7 @@
 - `technical-environment.md` - Tech stack, LLM workflow, testing, security basics
 - `README.md` - Team, rationale, scope, collaboration plan
 - Commit `51ca0e2` (2026-12-05) - vision.md and README.md updated to add ingredient-photo recognition (TA milestone feedback)
+- **[R3]** Team change request 2026-12-14 (photo cut; prototype as reference) and `inception/requirements/scope-cut-replan-questions.md` (R3-Q1 to R3-Q13)
 
 ## Code Location Rules
 - **Application Code**: Workspace root (NEVER in aidlc-docs/)
@@ -37,6 +38,7 @@
 - **Stages to Execute**: Application Design, Units Generation, Functional Design, NFR Requirements (minimal), NFR Design (minimal), Code Generation, Build and Test
 - **Stages to Skip**: Reverse Engineering (greenfield); Infrastructure Design (local-only app, no cloud resources)
 - **Milestone Stop**: after Units Generation approval (Q22); Construction in a later session
+- **[R3] Construction gating** (R3-Q1 A): per unit, Gate 1 = Functional Design + NFR Requirements + NFR Design (minimal) + Code Generation plan; Gate 2 = Code Generation. Order U1 -> U2 -> U3 -> U4 -> U5 -> U1 Could slot (sample mode); one session; Shuyi approves (R3-Q2 A, R3-Q3 A). Deadline 2026-12-16 11:59 PM ET
 
 ## Stage Progress
 ### 🔵 INCEPTION PHASE
@@ -48,13 +50,26 @@
 - [x] Application Design (approved 2026-11-24T07:52:31Z)
 - [x] Units Generation (approved 2026-11-24T08:23:02Z)
 
-### 🟢 CONSTRUCTION PHASE (later session)
+### 🟢 CONSTRUCTION PHASE (later session; [R3] per-unit progress tracked below)
 - [ ] Functional Design - EXECUTE
 - [ ] NFR Requirements - EXECUTE (minimal)
 - [ ] NFR Design - EXECUTE (minimal)
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE
 - [ ] Build and Test - EXECUTE
+
+**[R3] Per-unit gates** (schedule in `unit-of-work.md` Section 7):
+- [x] U1 Foundation - Gate 1 (design + code plan) / Gate 2 (code)
+  - [x] U1 Functional Design, NFR Requirements, NFR Design, Code Generation plan written (2026-12-14) - awaiting Gate 1 approval
+  - [x] U1 Gate 1 approved (2026-12-14, Q1 A)
+  - [x] U1 Code Generation done (21/21 steps; 116 tests pass, coverage 98.8%) - awaiting Gate 2 approval
+  - [x] U1 Gate 2 (code) approved (2026-12-15, Approve & Continue; team ran tests: 116 passed, 1 skipped)
+- [ ] U2 Receipt Intake - Gate 1 / Gate 2 (after receipt fixtures, 2026-12-15 noon)
+- [ ] U3 Recipe Engine - Gate 1 / dietary_terms.json review / Gate 2
+- [ ] U4 Follow-Up - Gate 1 / Gate 2
+- [ ] U5 Planner - Gate 1 / Gate 2
+- [ ] U1 Could slot (sample mode) - Gate 1 / Gate 2 (only if time allows)
+- [ ] Build and Test gate (2026-12-16, until 6 PM ET)
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
@@ -67,8 +82,25 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 - [x] Units Generation revision (approved 2026-12-05)
 - [x] Workflow Planning re-check (approved 2026-12-05; no stage changes)
 
+## Change Request - Photo Cut and Construction Re-plan (2026-12-14, Revision 3)
+Approved stages being revised (modify, not restart; no Construction artifacts exist):
+- [x] Questions answered (`inception/requirements/scope-cut-replan-questions.md`, 13 questions; all clear, no contradictions; one interpretation recorded as requirements A-11)
+- [x] Prototype snapshot committed (R3-Q8 A): `e797206` on branch `prototype/reference-snapshot` (pushed to origin 2026-12-14T23:09:35Z)
+- [x] Requirements Analysis revision (photo requirements cut; Could FR-6.7, FR-9.11, FR-10.5, NFR-5.11; A-10, A-11)
+- [x] User Stories revision (US-UPL-04, US-REV-04 and "(Should)" scenarios cut; US-TRU-04 Could; Could icon scenarios; Journey B receipt version; 34 active stories)
+- [x] Application Design revision (D-7, D-8 reduced; D-9, D-10 cut; D-11 updated; D-12 to D-15; C-27, C-28 Could)
+- [x] Units Generation revision (U2 Receipt Intake; sequential build; Could slot; gates; schedule to 2026-12-16 11:59 PM ET)
+- [x] Workflow Planning re-check (stage list unchanged; 2 gates per unit)
+- [x] vision.md and README.md updated (R3-Q7 A); technical-environment proposals C-14 to C-22 withdrawn, C-23 to C-27 proposed
+- [x] Team approval of Revision 3 (2026-12-14T23:09:35Z; A-11, A-10, US-REV-02 Scenario 6 confirmed)
+
+**Standing rules for Construction (user, 2026-12-14)**: on every document update, check impact on `requirements.md` and `stories.md` and prompt the user if impacted; record any design decision made during Code Generation in the documentation before proceeding.
+
+**Team git rule (2026-12-15)**: after each approved Construction gate, commit and push all current changes straight to `main`.
+
 ## Current Status
-- **Lifecycle Phase**: INCEPTION (complete, Revision 2)
-- **Current Stage**: Milestone stop after Units Generation revision
-- **Next Stage**: CONSTRUCTION - U1 Foundation (owner Shuyi), Functional Design (later session, not started; planned 2026-12-06)
-- **Status**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: U2 Receipt Intake Gate 1 - in progress
+- **Next Stage**: U2 Receipt Intake Gate 2 (code)
+- **[R3] Open items**: receipt fixtures (Wegmans image + at least 2 more) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); team review of the AI-drafted dietary_terms.json during U3; team review of C-23 to C-27; owner name spellings
+- **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

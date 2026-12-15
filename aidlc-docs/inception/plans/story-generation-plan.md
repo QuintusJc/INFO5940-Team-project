@@ -293,3 +293,30 @@ D) Other (please describe after [Answer]: tag below)
 - [x] R2.6 Update story index, how-to-read, requirements coverage, persona map, label summary, INVEST check
 - [x] R2.7 Update `personas.md` (Omar background, typical usage, epic map)
 - [x] R2.8 Validate: every new or changed FR / NFR in Revision 2 is covered or listed as not covered by design; total stays at 35
+
+---
+
+## 5. [R3] Revision 3 Plan: Ingredient Photos Cut, Prototype Features Adopted (2026-12-14)
+
+**Basis**: `requirements.md` Revision 3 (for team review together with this revision). Decisions come from the team's change request (audit.md, 2026-12-14T22:44:34Z) and answers R3-Q1 to R3-Q13 in `requirements/scope-cut-replan-questions.md`, recorded in `requirements.md` Section 1.4. No new story-planning questions were needed.
+
+### 5.1 Decisions
+
+| Ref | Decision |
+|---|---|
+| Team decision 1 / CR-CQ4 A cut rule | US-UPL-04, US-REV-04 and every "(Should)" photo scenario are marked CUT (kept for traceability, not deleted) |
+| CR-CQ4 A fallback | Journey B uses its receipt version (1 Aldi receipt with peanuts for a roommate); step numbers kept at 8 so unit checkpoints still match |
+| R3-Q10 B | Ingredient icons added as "(Could)" scenarios in US-RES-01 and US-PLN-02 (no new story) |
+| R3-Q11 B | New Could story US-TRU-04 (sample mode) |
+| Consequence of the cut | US-REV-02 Scenario 6 (more than 60 rows) becomes Must, since 3 long receipts can still exceed 60 rows (requirements A-7) |
+
+### 5.2 Revision Checklist
+
+- [x] R3.1 Mark US-UPL-04 and US-REV-04 CUT; mark the "(Should)" scenarios in US-UPL-02, US-UPL-03, US-TRU-02 CUT
+- [x] R3.2 Narrow receipt-and-photo wording to receipts in US-UPL-01, US-REV-01, US-REV-02, US-REV-03, US-PLB-03, US-PLN-03, US-ERR-01, US-TRU-02, US-TRU-03
+- [x] R3.3 Add "(Could)" icon scenarios to US-RES-01 (FR-6.7) and US-PLN-02 (FR-9.11)
+- [x] R3.4 Add US-TRU-04 sample mode (FR-10.5); cross-reference from US-TRU-01
+- [x] R3.5 Journey B receipt version; QC-14 to QC-16 cut
+- [x] R3.6 Update index, how-to-read, coverage, persona map, label summary, INVEST check (34 active stories: 33 Must, 1 Could; 2 cut)
+- [x] R3.7 Update `personas.md` (Omar uses receipts and adds market items by hand; epic map)
+- [x] R3.8 Validate: every Revision 3 FR is covered (FR-6.7 -> US-RES-01, FR-9.11 -> US-PLN-02, FR-10.5 -> US-TRU-04) or cut

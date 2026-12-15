@@ -230,3 +230,19 @@ C) Other (please describe after [Answer]: tag below)
 - [x] R2.6 Logging counts; privacy, prompt-injection, and cost rows in cross-cutting patterns; test fixtures and strategies
 - [x] R2.7 Journey data flows: Journey A receipt-only call shape; Journey B photo intake sequence diagram with text alternative (Mermaid validated: alphanumeric participant IDs, no semicolons or unescaped quotes in messages)
 - [x] R2.8 Story coverage (35 stories); regenerate consolidated `application-design.md` from the four artifacts (verified identical to the four sources)
+
+---
+
+## 5. [R3] Revision 3: Photos Cut, Prototype as Reference (2026-12-14)
+
+**Basis**: `requirements.md` and `stories.md` Revision 3 (for team review together with this revision). Structural choices were answered in `requirements/scope-cut-replan-questions.md`: R3-Q6 A (remove the photo design; U2 back to Receipt Intake), R3-Q9 A (delete prototype files when replaced), R3-Q10 B (icons on dish lists and the shopping list), R3-Q11 B (sample mode). Smaller follow-on choices are recorded as D-12 to D-15 in `components.md` Section 3 for review.
+
+### 5.1 Revision Checklist
+
+- [x] R3.1 Remove the photo design (D-12): `SourceKind`, photo fields, `wrong_area` / `no_food`, `photo_extraction_prompt`, `PhotoExtractionSchema`, `resolve_unclear`, `photo_framing_reminder`, kind-keyed images; reduce D-7 and D-8; cut D-9 and D-10; update D-11 (`ReceiptExtractionService`)
+- [x] R3.2 Add C-27 ingredient icons (Could): `IconEntry` / `IconCatalog`, `match_icon`, `ingredient_icon.icon_html`, `load_icon_catalog`, assets folder (D-13)
+- [x] R3.3 Add C-28 `SampleLLMClient` (Could): recorded responses validated against the requested schema, no service import, `unavailable` for unrecorded requests; app shell, settings toggle, SessionStore flag, sample banner (D-14)
+- [x] R3.4 Record the prototype reference map (D-15): adopted, not adopted, dropped; assets from snapshot `e797206`
+- [x] R3.5 Services: S-1 receipts only; cross-cutting rows (prompt injection, cost, privacy, sample mode)
+- [x] R3.6 Dependencies: matrix rows (ReceiptExtractionService, C-27, C-28), local files include `assets/`, Journey A call shape, Journey B receipt intake sequence diagram with text alternative (Mermaid checked: alphanumeric participant IDs, no semicolons or unescaped quotes in messages), story coverage 34 active stories
+- [x] R3.7 Regenerate consolidated `application-design.md` from the four artifacts (generator verified to reproduce the Revision 2 file exactly before use)

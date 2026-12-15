@@ -1,3 +1,10 @@
+"""Prototype reference test (commit e797206). Skipped since U1 replaced the prototype app.py;
+U3 deletes this file together with kitchen.py (U1-D17)."""
+
+import pytest
+
+pytest.skip("prototype reference, removed in U3 (U1-D17)", allow_module_level=True)
+
 import io
 import os
 import sys

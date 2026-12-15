@@ -1,31 +1,34 @@
 # ReceiptChef - Services and Orchestration
 
 **[R2] Revision 2 (2026-12-05)**: S-1 renamed and extended for ingredient photos; changed text marked **[R2]**.
+**[R3] Revision 3 (2026-12-14)**: S-1 back to receipts only (`ReceiptExtractionService`); sample mode (C-28, Could) added to cross-cutting patterns. Changed text marked **[R3]**.
 
 Services live in `src/receiptchef/services/`. They contain no Streamlit code, receive their dependencies through the constructor (Q12: A), and return result objects (Q11: B). The UI decides how to display each result status.
 
 ---
 
-## S-1 IngredientExtractionService [R2] (was ReceiptExtractionService)
+## S-1 ReceiptExtractionService [R3] (R2 name IngredientExtractionService dropped)
 
-**Responsibility**: Turn 0-3 prepared receipt images and 0-3 prepared ingredient photos (at least 1 image in total) into one reviewable ingredient list (CR-Q16: A).
+**Responsibility**: Turn 1-3 prepared receipt images into one reviewable ingredient list. **[R3]** Ingredient photos cut (R3-Q6 A, D-12).
 
-**Orchestration** (Q6: A, sequential; **[R2]** receipts first, then photos, A-9):
-1. For each image, in order (receipts 1-3, then photos 1-3):
-   1. Call `on_progress(kind, position, total)` if given (D-8).
-   2. Build `receipt_extraction_prompt()` for receipts or **[R2]** `photo_extraction_prompt()` for photos.
-   3. Call `llm.vision_json(prompt, image, ReceiptExtractionSchema)` or **[R2]** `PhotoExtractionSchema`.
+**Orchestration** (Q6: A, sequential, in upload order):
+1. For each receipt image, in order:
+   1. Call `on_progress(position, total)` if given (D-8).
+   2. Build `receipt_extraction_prompt()`.
+   3. Call `llm.vision_json(prompt, image, ReceiptExtractionSchema)`.
    4. If `status="invalid_output"`, retry once (FR-2.8). If still invalid, mark that image `invalid_output`.
-   5. If `status="unavailable"` (after the client's own retry), mark the image `unavailable` and stop processing remaining images; the UI shows the "Try again" error (US-ERR-01).
-   6. **[R2]** Map `image_kind` to the image status (D-7): wrong kind for the area -> `wrong_area`; receipt area `other` -> `not_a_receipt` or `unreadable`; photo with no food items -> `no_food`. These images contribute no items.
-   7. Convert schema items to `ExtractedItem` (validators drop any quantity on photo items and reject `non_food` photo items).
-   8. Log `item_count` and `unclear_count` for the image (never label text).
-2. `domain.ingredients.merge_extractions(per_image)` drops non_food items, combines items, sets source labels, and flags duplicates within and **[R2]** across receipts and photos (CR-Q7).
+   5. If `status="unavailable"` (after the client's own retry), mark the image `unavailable` and stop processing remaining images; the UI shows the "Try again" error (US-ERR-01). **[R3]** In sample mode, `SampleLLMClient` returns the recorded extraction (D-14).
+   6. **[R3]** Map `image_kind` to the image status (D-7, reduced): `other` -> `not_a_receipt` or `unreadable`. These images contribute no items.
+   7. Convert schema items to `ExtractedItem`.
+   8. Log `item_count` and `unclear_count` for the image (never receipt text).
+2. `domain.ingredients.merge_extractions(per_image)` drops non_food items, combines items, sets source labels ("Receipt 1-3"), and flags duplicates within and across receipts.
 3. Return `ExtractionResult` with per-image status and merged rows.
 
-**Re-upload one image** (US-UPL-03): `extract_one(image, kind, index)` then `merge_into(existing_rows, new)` keeps the user's edits.
+**Re-upload one image** (US-UPL-03): `extract_one(image, index)` then `merge_into(existing_rows, new)` keeps the user's edits.
 
-**Never**: writes images to disk, logs image content or label text, returns payment or loyalty data, **[R2]** returns text or descriptions of people or personal items in photos, or returns a quantity for a photo item (instructed in prompts; quantities also blocked by validators).
+**Never**: writes images to disk, logs image content or receipt text, returns payment or loyalty data.
+
+~~**[R2]** receipts-then-photos order, photo prompt and schema, `wrong_area` / `no_food` mapping, photo validators~~ (cut).
 
 ---
 
@@ -120,9 +123,10 @@ Store-unit hints come from each `RecipeIngredient.store_unit_hint` produced duri
 |---|---|---|
 | API failure | One automatic retry inside `AnthropicLLMClient`; then `status="unavailable"` result; UI shows "Try again"; SessionStore keeps all data | C-22, C-07, US-ERR-01 |
 | Invalid model output | `status="invalid_output"`; extraction retries once per image; pipeline counts it as a used call | C-08, C-09 |
-| Prompt injection | Prompts put receipt text, ingredient names, descriptions, and chat inside delimited data blocks; **[R2]** the photo prompt states that any text visible in a photo is data; all outputs validated; all plans checked in Python | C-12, C-17, C-18 |
+| Prompt injection | Prompts put receipt text, ingredient names, descriptions, and chat inside delimited data blocks; all outputs validated **[R3]** (photo prompt removed); all plans checked in Python | C-12, C-17, C-18 |
 | Input limits | Pydantic validators on models; UI widgets enforce the same limits | C-13, C-06 |
-| Cost limits | Max 3 generation calls per pipeline run; 4,000 output tokens per call; **[R2]** one extraction call per image, max 6 per request (NFR-3.2) | C-08, C-09, C-22 |
+| Cost limits | Max 3 generation calls per pipeline run; 4,000 output tokens per call; **[R3]** one extraction call per receipt, max 3 per request; sample mode makes none (NFR-3.2) | C-08, C-09, C-22, C-28 |
 | Logging | `log_event` with allowed fields only; never prompts, images, keys, or dietary data | C-26 |
-| Privacy | EXIF stripped before any call; images (**[R2]** receipts and photos) held only in SessionStore; only the preferences file is written; **[R2]** photo prompt ignores people and personal items; framing reminder in the UI | C-23, C-07, C-24, C-12, C-06 |
+| Privacy | EXIF stripped before any call; receipt images held only in SessionStore; only the preferences file is written **[R3]** (photo rules removed) | C-23, C-07, C-24, C-12 |
 | Testability | Services receive `LLMClient`; tests inject `FakeLLMClient`; domain functions are pure for PBT | T-01, T-02 |
+| **[R3]** Sample mode (Could) | App shell wires `SampleLLMClient` instead of `AnthropicLLMClient`; all services, calorie totals, and checks run unchanged, so dietary preferences still apply (A-10); requests with no recording return `unavailable` and the UI disables those actions | C-01, C-28, C-07, C-06 |

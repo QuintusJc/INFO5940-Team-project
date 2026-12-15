@@ -229,3 +229,21 @@ D) Other (please describe after [Answer]: tag below)
 - [x] R2.6 Add photo-fixture gate (collector open) and photo cut-decision gate
 - [x] R2.7 Update file ownership (prompts, notices, shopping.py with parallel U4 / U5) and test folders (`u2_ingredient_intake/`, `fixtures/photos/`)
 - [x] R2.8 Validate: every story assigned to exactly one unit; no dependency cycles; all components still owned
+
+---
+
+## 7. [R3] Revision 3: Photos Cut, Sequential Build, Deadline Re-plan (2026-12-14)
+
+**Basis**: requirements, stories, and application design Revision 3 (for team review together with this revision). Unit questions were answered in `requirements/scope-cut-replan-questions.md`: R3-Q1 A (2 gates per unit), R3-Q2 A (one session, build order), R3-Q3 A (Shuyi approves), R3-Q4 A (schedule), R3-Q5 A (slip rule), R3-Q6 A (U2 Receipt Intake), R3-Q9 A (prototype deletion timing), R3-Q12 B (receipt fixtures), R3-Q13 B (dietary terms drafted by AI).
+
+### 7.1 Revision Checklist
+
+- [x] R3.1 Rename U2 to Receipt Intake; remove the photo part, photo components, photo prerequisite, and cut-point text; record the cut as applied
+- [x] R3.2 Place Could items: icons (C-27) in U3 and U5; sample mode (C-28, US-TRU-04) in a U1 Could slot after U5
+- [x] R3.3 Record which prototype parts each unit adapts and when prototype files are deleted (U1: assets restored, `app.py` replaced, pixel-art prompt and dish-photo screenshots deleted; U3: `kitchen.py`, `tests/test_prototype.py` deleted)
+- [x] R3.4 Totals 34 active stories (U1 6, U2 7, U3 8, U4 9, U5 4); Journey B receipt version in checkpoints and the journey map
+- [x] R3.5 Sequential build order U1 -> U2 -> U3 -> U4 -> U5 -> Could slot; update build-sequence Mermaid (quoted labels, dotted optional links) with text alternative; U5 -> U4 becomes a build dependency; U4 creates `shopping.py`
+- [x] R3.6 Gates: receipt fixtures reduced and moved to U2 Gate 2; dietary terms drafted by AI then reviewed; photo gates removed; art credit and TA notice added
+- [x] R3.7 File ownership: `infra/image_prep.py` assigned to U2 (corrects the R2 table, which listed all of `infra/` under U1 while the story map gave C-23 to U2); new files for C-27 and C-28; test folder `u2_receipt_intake/`
+- [x] R3.8 Schedule to 2026-12-16 11:59 PM ET with 2 gates per unit and a 6 PM buffer; slip rule (reduce test depth, keep dietary, calorie-total, and blocking PBT tests)
+- [x] R3.9 Validate: every active story in exactly one unit; no dependency cycles; all components owned

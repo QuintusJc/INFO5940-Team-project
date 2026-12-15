@@ -100,7 +100,7 @@ Each change lists the current text, the proposed text, and the requirement it co
 
 # [R2] Proposed Changes C-14 to C-22: Ingredient-Photo Recognition (2026-12-05)
 
-**Status**: **Proposed for team review (CR-Q12: A). Not applied.** `technical-environment.md` has not been edited.
+**Status**: **[R3] WITHDRAWN 2026-12-14** (ingredient photos cut, team decision 1). C-14 to C-22 were never applied and are kept below for traceability only; do not apply them. ~~Proposed for team review (CR-Q12: A). Not applied.~~
 **Basis**: `requirements.md` Revision 2 (FR-2.1, FR-2.6 to FR-2.17, FR-3.2, FR-3.4, FR-3.8, FR-3.9, FR-10.3, NFR-1.6, NFR-2.3, NFR-2.4, NFR-2.6, NFR-3.2, NFR-5.8 to NFR-5.10). Model and service names follow CR-Q16 and will be confirmed in the Application Design revision.
 
 ## C-14 Intro paragraph (Generator bullet)
@@ -171,3 +171,38 @@ Each change lists the current text, the proposed text, and the requirement it co
 
 - **Add** under the intro or LLM workflow: "Ingredient photos are **Should** priority: built right after the receipt flow works, and cut first if time runs short."
 - **Source**: requirements.md Section 6 (CR-CQ4: A)
+
+---
+
+# [R3] Proposed Changes C-23 to C-27: Photo Cut and Prototype Features (2026-12-14)
+
+**Status**: **Proposed for team review. Not applied.** `technical-environment.md` has not been edited (same rule as CR-Q12: A).
+**Basis**: `requirements.md` Revision 3 (FR-6.7, FR-9.11, FR-10.5, NFR-1.6, NFR-5.1, NFR-5.5, NFR-5.11), `components.md` D-13 to D-15.
+
+## C-23 Single client module
+
+- **Current**: "all model calls go through `src/receiptchef/llm_client.py`, the only module that imports `anthropic`"
+- **Proposed** (in addition to C-13's path change): add "In sample mode (Could), the app uses `SampleLLMClient` (`infra/sample_llm_client.py`), which implements the same `LLMClient` protocol, returns bundled recorded responses, and never imports `anthropic` or calls the network."
+- **Source**: FR-10.5, D-14
+
+## C-24 Do NOT Use: image generation
+
+- **Add** to the image-generation row: "The app never generates images. Bundled static ingredient icons (`src/receiptchef/assets/ingredients/`) are allowed; the prototype's dish pixel-art prompt is dropped."
+- **Source**: NFR-1.6, FR-6.7, team decision 2
+
+## C-25 Testing: receipt fixtures and coverage
+
+- **Current**: 5-10 receipts covering the five store types; at least 80% line coverage
+- **Proposed**: at least 3 receipts (the Wegmans receipt from the prototype sample plus at least 2 more, other stores preferred) by 2026-12-15 noon; 80% coverage target, which the team may lower at Build and Test if the schedule slips, while dietary-safety tests, calorie-total tests, and the blocking PBT rules are always kept
+- **Source**: NFR-5.1, NFR-5.5 (R3-Q5 A, R3-Q12 B)
+
+## C-26 Bundled data
+
+- **Current**: `data/reference_recipes.json` (AI-drafted, team-reviewed); `dietary_terms.json` hand-written by the team (C-13 / Follow-Up 2 A)
+- **Proposed**: `dietary_terms.json` is drafted by AI in the format from U3 Functional Design and reviewed and corrected by the team before the dietary-check code is generated; add `data/sample/journey_a.json` (Could, sample mode) and `src/receiptchef/assets/` (ingredient icons, catalog, banner files)
+- **Source**: R3-Q13 B, D-13, D-14
+
+## C-27 Intro and scope wording
+
+- **Proposed**: state that ingredient photos were planned (Revision 2) and cut on 2026-12-14; Generator starts from 1-3 receipts, and items bought without a receipt are added by hand in the review table
+- **Source**: requirements Section 5, FR-2 (Revision 3)

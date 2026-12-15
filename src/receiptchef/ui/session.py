@@ -1,0 +1,108 @@
+"""SessionStore (C-07): typed access to per-browser-session state.
+
+Takes any mutable mapping so tests can use a plain dict; the app passes st.session_state.
+"""
+
+from __future__ import annotations
+
+from collections.abc import MutableMapping
+from typing import Any, TypeVar, cast
+
+import streamlit as st
+
+from receiptchef.domain.models import (
+    ChatTurn,
+    ConfirmedIngredientList,
+    DietaryPreferences,
+    IngredientRow,
+    PreparedImage,
+    RecipePreferences,
+)
+from receiptchef.domain.results import ExtractionResult, PipelineResult
+
+T = TypeVar("T")
+_PREFIX = "rc_"
+
+
+class SessionStore:
+    def __init__(self, state: MutableMapping[str, Any] | None = None) -> None:
+        self._state: MutableMapping[str, Any] = (
+            state if state is not None else cast(MutableMapping[str, Any], st.session_state)
+        )
+
+    def _get(self, key: str, default: T) -> T:
+        value = self._state.get(_PREFIX + key, default)
+        return value  # type: ignore[no-any-return]
+
+    def _set(self, key: str, value: object) -> None:
+        self._state[_PREFIX + key] = value
+
+    # Dietary preferences (session copy of the saved file, BR-P10)
+    def dietary(self) -> DietaryPreferences | None:
+        return self._get("dietary", None)
+
+    def set_dietary(self, prefs: DietaryPreferences | None) -> None:
+        self._set("dietary", prefs)
+
+    def preferences_changed(self) -> bool:
+        return self._get("preferences_changed", False)
+
+    def set_preferences_changed(self, changed: bool) -> None:
+        self._set("preferences_changed", changed)
+
+    # Receipt images (in memory only, NFR-2.2)
+    def images(self) -> list[PreparedImage]:
+        return list(self._get("images", []))
+
+    def set_images(self, images: list[PreparedImage]) -> None:
+        self._set("images", list(images))
+
+    def replace_image(self, index: int, image: PreparedImage) -> None:
+        images = self.images()
+        images[index] = image
+        self.set_images(images)
+
+    # Extraction and review
+    def extraction(self) -> ExtractionResult | None:
+        return self._get("extraction", None)
+
+    def set_extraction(self, result: ExtractionResult | None) -> None:
+        self._set("extraction", result)
+
+    def rows(self) -> list[IngredientRow]:
+        return list(self._get("rows", []))
+
+    def set_rows(self, rows: list[IngredientRow]) -> None:
+        self._set("rows", list(rows))
+
+    def confirmed_list(self) -> ConfirmedIngredientList | None:
+        return self._get("confirmed_list", None)
+
+    def set_confirmed_list(self, lst: ConfirmedIngredientList | None) -> None:
+        self._set("confirmed_list", lst)
+
+    def recipe_preferences(self) -> RecipePreferences | None:
+        return self._get("recipe_preferences", None)
+
+    def set_recipe_preferences(self, prefs: RecipePreferences | None) -> None:
+        self._set("recipe_preferences", prefs)
+
+    # Plans: current and previous (US-FUP-06)
+    def current_result(self) -> PipelineResult | None:
+        history: list[PipelineResult] = self._get("results", [])
+        return history[-1] if history else None
+
+    def previous_result(self) -> PipelineResult | None:
+        history: list[PipelineResult] = self._get("results", [])
+        return history[-2] if len(history) > 1 else None
+
+    def push_result(self, result: PipelineResult) -> None:
+        history: list[PipelineResult] = self._get("results", [])
+        self._set("results", [*history, result])
+
+    # Chat (session only)
+    def conversation(self) -> list[ChatTurn]:
+        return list(self._get("conversation", []))
+
+    def append_turn(self, turn: ChatTurn) -> None:
+        self._set("conversation", [*self.conversation(), turn])

@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ReceiptChef local preferences (FR-1.4, NFR-2.7)
+.receiptchef/

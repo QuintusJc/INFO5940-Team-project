@@ -4,8 +4,9 @@
 **Approved plan**: `aidlc-docs/inception/plans/unit-of-work-plan.md` (Q1 A, Q2 A, Q3 A -> Follow-Up 1 B, Q4 A, Q5 C -> Follow-Up 2 A, Q6 A, Q7 A)
 **Related**: `unit-of-work-dependency.md`, `unit-of-work-story-map.md`, `components.md`
 **[R2] Revision 2 (2026-12-05)**: ingredient-photo recognition (CR-Q17 A: U2 renamed Ingredient Intake and owns photos; CR-Q18 A + CR-CQ4 A: schedule re-planned, photo work is Should and cut first; CR-Q19 + CR-CQ2: owners recorded; CR-CQ1: 6 photo fixtures). Changed text marked **[R2]**.
+**[R3] Revision 3 (2026-12-14)**: photo part of U2 cut (team decision 1); U2 renamed back to **Receipt Intake** (R3-Q6 A); prototype is reference only with a per-unit adoption list (team decision 2, D-15); Could items placed (icons in U3 / U5, sample mode in a U1 Could slot); dietary-terms rule changed (R3-Q13 B); receipt fixtures reduced (R3-Q12 B); Construction re-planned to 2026-12-16 11:59 PM ET with 2 gates per unit (R3-Q1 to R3-Q4). Changed text marked **[R3]**.
 
-ReceiptChef is **one deployable application** (a local Streamlit app). The five units below are **modules** inside it, used to divide, order, and review Construction work. Each unit goes through Functional Design, NFR Requirements, NFR Design, and Code Generation in Construction; Build and Test runs once after all units.
+ReceiptChef is **one deployable application** (a local Streamlit app). The five units below are **modules** inside it, used to divide, order, and review Construction work. Each unit goes through Functional Design, NFR Requirements, NFR Design, and Code Generation in Construction; Build and Test runs once after all units. **[R3]** All units are driven from one session in build order (R3-Q2 A); Shuyi approves every gate (R3-Q3 A). Each unit has **2 gates**: Gate 1 approves the minimal-depth Functional Design, NFR Requirements, NFR Design, and the Code Generation plan together; Gate 2 approves the generated code (R3-Q1 A).
 
 ---
 
@@ -13,12 +14,14 @@ ReceiptChef is **one deployable application** (a local Streamlit app). The five 
 
 | Unit | Purpose | Stories | Owner(s) | Build order |
 |---|---|---|---|---|
-| U1 Foundation | Shared models, LLM client, config, preferences, session, app shell, onboarding | 5 | Shuyi | 1 |
-| U2 Ingredient Intake **[R2]** (was Receipt Intake) | Receipt images and ingredient photos to a confirmed ingredient list | **[R2]** 9 | Rita | 2 (parallel with U3) |
-| U3 Recipe Engine | Preferences, pipeline, checks, results, Plan B | 8 | uki | 2 (parallel with U2) |
-| U4 Follow-Up | Action buttons and chat | 9 | quintus | **[R2]** 3 (parallel with U5) |
-| U5 Planner | Planner flow and shopping list | 4 | zhigu | **[R2]** 3 (parallel with U4) |
-| **Total** | | **[R2] 35** | | |
+| U1 Foundation | Shared models, LLM client, config, preferences, session, app shell, onboarding; **[R3]** sample mode (Could slot, last) | **[R3]** 6 (5 Must + 1 Could) | Shuyi | 1 (Could slot after U5) |
+| U2 Receipt Intake **[R3]** (R2 name Ingredient Intake dropped) | Receipt images to a confirmed ingredient list | **[R3]** 7 | Rita | 2 |
+| U3 Recipe Engine | Preferences, pipeline, checks, results, Plan B; **[R3]** ingredient icons (Could) | 8 | uki | 3 |
+| U4 Follow-Up | Action buttons and chat | 9 | quintus | **[R3]** 4 |
+| U5 Planner | Planner flow and shopping list; **[R3]** icons on the list (Could) | 4 | zhigu | **[R3]** 5 |
+| **Total** | | **[R3] 34 active** (2 cut) | | |
+
+**[R3]** Build order is sequential because one session drives all units (R3-Q2 A); "parallel" notes from Revision 2 no longer apply to scheduling, but the integration-only dependencies still let each unit be tested with fakes.
 
 **Ownership** **[R2]** (CR-Q19 A / CR-CQ2 A): owners as written by the team in `photo-recognition-clarification-questions.md` on 2026-12-05. Names are recorded exactly as given; the team may correct spellings (for example, whether "zhigu" means Zhiqu from the README team table).
 
@@ -41,29 +44,29 @@ ReceiptChef is **one deployable application** (a local Streamlit app). The five 
 - **Provides to other units**: models and results, `LLMClient` and `FakeLLMClient`, SessionStore, PreferencesStore, `log_event`, notices, data loading helper, base Hypothesis strategies
 - **Uses**: nothing from other units
 - **Definition of done**: app starts; setup message shown without a key; onboarding saves, reloads, edits, and clears preferences; `FakeLLMClient` and retry behavior tested; PBT round-trip for preferences JSON and model serialization; integration checkpoint 1 passes (Section 5)
+- **[R3] Prototype handling in U1 Code Generation** (D-15, R3-Q9 A): restore `src/receiptchef/assets/` from snapshot `e797206` (13 new icons, catalog, banner files); delete the 13 superseded `.png` icons from `1c84544`; replace the prototype `app.py` with the app shell (banner adapted, tagline without "dish photo"); delete `prompts/dish-pixel-art.md` and the prototype screenshots that show the dish-photo mode; extend the prototype `pyproject.toml` to the approved tool set. `kitchen.py` and `tests/test_prototype.py` stay until U3 (their remaining parts are adapted by U2 and U3).
+- **[R3] U1 Could slot - sample mode (US-TRU-04, FR-10.5)**, run after U5 with its own 2 gates: C-28 `SampleLLMClient`, `load_sample_responses`, `data/sample/journey_a.json` (prototype `SAMPLE_RECEIPT` and `RECEIPT_RECIPE` converted to the approved schemas, D-14), setup-message offer, Settings toggle, SessionStore flag, sample banner, and disabling model-only actions in U4's panel and the Planner request (new sections only, shared-file rule). Done when US-TRU-04 passes and NFR-5.11 tests pass. Left out without a change request if the slot is not reached (requirements A-11).
 
-### U2 Ingredient Intake [R2] (was Receipt Intake)
+### U2 Receipt Intake [R3] (R2 name Ingredient Intake dropped)
 
-- **Purpose**: Turn up to 3 receipt images and **[R2]** up to 3 ingredient photos into a reviewed, confirmed ingredient list.
-- **Components**: C-23 image preparation; C-08 **[R2]** IngredientExtractionService; C-15 ingredient merge (`ingredients.py`); C-06 `ingredient_table.py` widget; C-03 Generator page (creates the page with its upload, review, and confirm sections); C-12 **[R2]** `receipt_extraction_prompt()` and `photo_extraction_prompt()` in `prompts.py`; **[R2]** `notices.photo_framing_reminder()` added to U1's `notices.py`
-- **Build order inside U2** **[R2]** (CR-CQ4 A; README "prioritize the receipt-to-recipe flow, add ingredient photos to the same extraction and confirmation step"):
-  1. **Receipt part (Must)**: image prep; receipt upload area; receipt prompt; extraction; merge and duplicates; review table; confirm. Journey A steps 1-5 pass.
-  2. **Photo part (Should)**: photo upload area and framing reminder; photo prompt and schema; `image_kind` status mapping (D-7); cross-source duplicates and Source column; alternatives and "Unknown container" resolution (`resolve_unclear`); 60-row block. Journey B steps 2-3 pass.
-  - The photo part starts only after the receipt part passes its checkpoint. **Cut point**: if the photo part is not passing by the end of the U2 window (2026-12-11, Section 7), it is cut: the photo upload area is not shown, US-UPL-04 / US-REV-04 and the "(Should)" scenarios are marked cut, Journey B uses its receipt fallback, and the team tells the TA and updates `vision.md` and `README.md`.
+- **Purpose**: Turn up to 3 receipt images into a reviewed, confirmed ingredient list.
+- **Components**: C-23 image preparation; C-08 **[R3]** ReceiptExtractionService; C-15 ingredient merge (`ingredients.py`); C-06 `ingredient_table.py` widget; C-03 Generator page (creates the page with its upload, review, and confirm sections); C-12 `receipt_extraction_prompt()` and `ReceiptExtractionSchema` in `prompts.py`
+- **[R3] Photo part cut** (team decision 1; cut point 2026-12-11 passed): no photo upload area, photo prompt, photo statuses, Source "Photo", alternatives, or "Unknown container" handling. US-UPL-04 and US-REV-04 and the "(Should)" scenarios are marked cut in `stories.md`; Journey B uses its receipt version; the team tells the TA; `vision.md` and `README.md` are updated (R3-Q7 A).
+- **[R3] Prototype parts adapted** (D-15): `prepare_image` (C-23, add filename and `PrepareResult`); `Receipt` / `ReceiptLine` schema as the starting point for `ReceiptExtractionSchema`; the `st.data_editor` review-table layout for C-06 `ingredient_table`.
 - **Responsibilities**:
-  - Validate, resize, and strip EXIF from images (**[R2]** receipts and photos); keep them in memory only, by kind (D-10)
-  - One vision call per image in order (**[R2]** receipts first, then photos); validation retry once per image; per-image status (**[R2]** including `wrong_area` and `no_food`); progress callback (D-8)
-  - Merge items, drop non_food, flag duplicates (**[R2]** also across sources); review table with highlights, "On receipt" column, **[R2]** Source column, original text, and alternatives
-  - Block confirmation until review is complete (**[R2]** and at most 60 rows); produce `ConfirmedIngredientList`
-- **Provides**: `ConfirmedIngredientList` in SessionStore (unchanged contract for U3-U5, whatever the source); the Generator page skeleton
-- **Uses**: U1 (models including **[R2]** `SourceKind` and `ExtractedItem`, `LLMClient`, SessionStore, logging, notices)
-- **Prerequisite**: receipt fixtures collected before U2 Construction begins (Q7 A); **[R2]** 6 photo fixtures collected before the U2 photo part begins (Section 6)
-- **Definition of done**: Journey A steps 1-5 **[R2]** and Journey B steps 2-3 pass with `FakeLLMClient` and one manual real-API run; live receipt test reports the extraction percentage; **[R2]** live photo test reports found %, wrongly named count, and confirmations per photo (no threshold); PBT invariants for merging (for example no non_food rows; every food item appears **[R2]** exactly once with its source label; photo items never have a quantity; alternatives never exceed 3)
+  - Validate, resize, and strip EXIF from receipt images; keep them in memory only
+  - One vision call per receipt in order; validation retry once per image; per-image status; progress callback ("Reading receipt 2 of 3")
+  - Merge items, drop non_food, flag duplicates within and across receipts; review table with highlights, "On receipt" column, Source column ("Receipt 1-3" / "Added by you"), raw receipt text
+  - Block confirmation until review is complete and at most 60 rows; produce `ConfirmedIngredientList`
+- **Provides**: `ConfirmedIngredientList` in SessionStore (unchanged contract for U3-U5); the Generator page skeleton
+- **Uses**: U1 (models including `ExtractedItem`, `LLMClient`, SessionStore, logging, notices)
+- **Prerequisite** **[R3]** (R3-Q12 B): receipt fixtures (the Wegmans receipt from the prototype sample plus at least 2 more, blurred, with expected-ingredients JSON) in `tests/fixtures/receipts/` by 2026-12-15 noon ET. U2 Code Generation may start before then using `FakeLLMClient`; the live receipt test and U2 Gate 2 wait for the fixtures. **Open**: the Wegmans receipt *image* is not in the repository (the prototype has only its 13 extracted lines); whoever has it adds it with the other fixtures.
+- **Definition of done**: Journey A steps 1-5 and **[R3]** Journey B steps 2-3 (receipt version) pass with `FakeLLMClient` and one manual real-API run; live receipt test reports the extraction percentage; PBT invariants for merging (no non_food rows; every food item appears exactly once with its source label; every unclear item stays "needs review" until resolved)
 
 ### U3 Recipe Engine
 
 - **Purpose**: Create checked meal plans and handle Plan B, used by Generator, Planner, and follow-ups.
-- **Components**: C-09 RecipePipeline; C-12 `prompts.py` (owner; generation and revision prompts); C-16 calories; C-17 checks; C-18 dietary rules; C-19 reference search; C-06 `preference_form.py` and `plan_view.py` widgets; C-03 Generator page (adds preferences and results sections); typed loaders for `reference_recipes.json` and `dietary_terms.json` (added to C-25); data files `data/reference_recipes.json` and `data/dietary_terms.json`
+- **Components**: C-09 RecipePipeline; C-12 `prompts.py` (owner; generation and revision prompts); C-16 calories; C-17 checks; C-18 dietary rules; C-19 reference search; C-06 `preference_form.py` and `plan_view.py` widgets; **[R3]** C-27 ingredient icons (Could: `domain/ingredient_art.py`, `ui/widgets/ingredient_icon.py`, `load_icon_catalog`; prototype `closest_name` adapted, D-13, D-15); C-03 Generator page (adds preferences and results sections); typed loaders for `reference_recipes.json` and `dietary_terms.json` (added to C-25); data files `data/reference_recipes.json` and `data/dietary_terms.json`
 - **Responsibilities**:
   - Reference lookup, generation, Python calorie totals, all checks, up to 2 revisions (3 calls)
   - Plan B, `insufficient_ingredients`, and `no_safe_plan` outcomes (design decision D-1)
@@ -71,8 +74,9 @@ ReceiptChef is **one deployable application** (a local Streamlit app). The five 
   - Dish cards, plan totals, Plan B explanation and labels, notices on results
 - **Provides**: `RecipePipeline.run(PlanRequest) -> PipelineResult`; plan view widget
 - **Uses**: U1; U2's confirmed list at integration (a sample confirmed list until U2 is ready, Q2 A)
-- **Data gate** (Follow-Up 2 A): see Section 6. Code Generation for the dietary check (C-18 and the dietary part of C-17) starts only after the team's `dietary_terms.json` is written and reviewed. **No placeholder dietary file is used.**
-- **Definition of done**: Journey A steps 6-7, Journey B steps **[R2]** 1 and 4-6 and 8 (using a sample confirmed list that includes peanut butter until U2's photo part is ready), Journey C step 1 pass; "at most 3 generation calls" tested with `FakeLLMClient`; PBT invariants for calorie totals and checks; team has reviewed the AI-drafted `reference_recipes.json`
+- **Data gate** **[R3]** (R3-Q13 B, replaces Follow-Up 2 A): after U3 Functional Design defines the format, AI drafts `data/dietary_terms.json`; the team reviews and corrects it; Code Generation for the dietary check (C-18 and the dietary part of C-17) starts only after that review. Other U3 steps proceed meanwhile. The draft is never used by code before review (no placeholder).
+- **[R3] Prototype clean-up at the end of U3** (R3-Q9 A): once `match_icon` exists, delete `src/receiptchef/kitchen.py` and `tests/test_prototype.py`; their sample data is read from snapshot `e797206` by the U1 Could slot.
+- **Definition of done**: Journey A steps 6-7, Journey B steps 1 and 4-6 and 8 (**[R3]** using a sample confirmed list that includes peanuts until U2 is ready), Journey C step 1 pass; **[R3]** if the Could slot is reached, US-RES-01 Scenario 4 (icons) passes; "at most 3 generation calls" tested with `FakeLLMClient`; PBT invariants for calorie totals and checks; team has reviewed the AI-drafted `reference_recipes.json`
 
 ### U4 Follow-Up
 
@@ -94,8 +98,9 @@ ReceiptChef is **one deployable application** (a local Streamlit app). The five 
   - Planner requests through RecipePipeline; Generator-to-Planner handoff with no model call
   - Combine quantities, attach store-unit hints, auto-mark and manually mark "already have"
   - Recalculate the list whenever the plan changes
-- **Uses**: U1, U3 (RecipePipeline, plan view), U4 (follow-up panel on the Planner page; **[R2]** added at integration because U4 and U5 now run in parallel)
-- **Definition of done**: Journey C steps 3-4 and Journey D pass; PBT invariants for shopping lists (combined totals equal the sum across dishes; marking never adds to-buy items)
+- **Uses**: U1, U3 (RecipePipeline, plan view, **[R3]** icon widget), U4 (follow-up panel on the Planner page; **[R3]** U4 is built before U5 now, so the panel is added during U5 Code Generation)
+- **[R3] Prototype parts adapted** (D-15): "To buy" / "Already have" two-column layout from the prototype grocery tickets; icons via C-27 (Could, FR-9.11).
+- **Definition of done**: Journey C steps 3-4 and Journey D pass; **[R3]** US-PLN-02 Scenario 4 (icons) passes if built; PBT invariants for shopping lists (combined totals equal the sum across dishes; marking never adds to-buy items)
 
 ---
 
@@ -119,30 +124,34 @@ tests/
 +-- fakes/fake_llm_client.py      (U1)
 +-- strategies.py                 (U1 creates; each unit adds its strategies)
 +-- u1_foundation/
-+-- u2_ingredient_intake/        ([R2] was u2_receipt_intake)
++-- u2_receipt_intake/           ([R3] R2 name u2_ingredient_intake dropped)
 +-- u3_recipe_engine/
 +-- u4_follow_up/
 +-- u5_planner/
 +-- integration/                  (journey checkpoints, Section 5)
-+-- fixtures/receipts/            (Q7 A)
-+-- fixtures/photos/              ([R2] CR-CQ1, 6 photos)
++-- fixtures/receipts/            (Q7 A; [R3] at least 3 receipts, R3-Q12 B)
+                                  ([R3] fixtures/photos/ cut)
 ```
 
 **File ownership**:
 
 | File | Owner unit | Other units that add to it |
 |---|---|---|
-| `app.py`, `ui/session.py`, `ui/pages/onboarding.py`, `ui/pages/settings.py`, `ui/widgets/notices.py` | U1 | U4 (session additions if needed); **[R2]** U2 (`photo_framing_reminder` in `notices.py`) |
+| `app.py`, `ui/session.py`, `ui/pages/onboarding.py`, `ui/pages/settings.py`, `ui/widgets/notices.py` | U1 | U4 (session additions if needed); **[R3]** U2 photo reminder removed |
 | `domain/models.py`, `domain/results.py` | U1 | All (new models; field changes per Q4 A rule) |
-| `infra/*` (all) | U1 | U3 (typed loaders in `data_loader.py`) |
-| `ui/pages/generator.py` | U2 | U3 (preferences, results), U4 (follow-up panel) |
+| `infra/*` (all except `image_prep.py`) | U1 | U3 (typed loaders in `data_loader.py`, **[R3]** `load_icon_catalog`) |
+| **[R3]** `infra/image_prep.py` | U2 (C-23; corrects R2 table, which listed all of `infra/` under U1) | - |
+| **[R3]** `infra/sample_llm_client.py`, `data/sample/*` | U1 (Could slot) | - |
+| **[R3]** `src/receiptchef/assets/*` | U1 (restores from snapshot) | U3 (icon catalog is read by C-27) |
+| **[R3]** `domain/ingredient_art.py`, `ui/widgets/ingredient_icon.py` | U3 | U5 (uses) |
+| `ui/pages/generator.py` | U2 | U3 (preferences, results), U4 (follow-up panel), **[R3]** U1 Could slot (sample receipt button and banner) |
 | `ui/widgets/ingredient_table.py`, `services/extraction_service.py`, `domain/ingredients.py` | U2 | - |
-| `services/prompts.py` | U3 | U2 (**[R2]** `receipt_extraction_prompt`, `photo_extraction_prompt`, extraction schemas), U4 (`explain_prompt`, `chat_prompt`) |
+| `services/prompts.py` | U3 | U2 (**[R3]** `receipt_extraction_prompt`, `ReceiptExtractionSchema`), U4 (`explain_prompt`, `chat_prompt`) |
 | `services/recipe_pipeline.py`, `domain/calories.py`, `domain/checks.py`, `domain/dietary.py`, `domain/reference_search.py`, `ui/widgets/preference_form.py`, `ui/widgets/plan_view.py`, `data/*.json` | U3 | - |
 | `services/followup_service.py`, `ui/widgets/followup_panel.py` | U4 | - |
 | `services/planner_service.py`, `domain/shopping.py`, `ui/pages/planner.py`, `ui/widgets/shopping_list_view.py` | U5 | U4 (`additional_items`, see note) |
 
-**Note on `domain/shopping.py`** **[R2]**: U4 and U5 now run in parallel. Whichever unit starts first creates `domain/shopping.py`; U5 owns it, and U4 adds only `additional_items(plan)` for "What else do I need to buy?".
+**Note on `domain/shopping.py`** **[R3]**: U4 is built before U5 (sequential, R3-Q2 A), so U4 creates `domain/shopping.py` with `additional_items(plan)` only; U5 owns the file and adds the rest.
 
 **Shared-file rule**: when a unit adds to a file owned by another unit, it adds new functions or sections only and does not change existing ones without the owner's agreement (same rule as Q4 A).
 
@@ -152,7 +161,7 @@ tests/
 
 | Contract | Defined in | Change rule |
 |---|---|---|
-| `domain/models.py`, `domain/results.py` | U1 (initial set: preferences, ingredient rows, recipe preferences, plan, results; **[R2]** includes `SourceKind`, `ExtractedItem`, the extended `IngredientRow` and `ImageExtraction` from Application Design Revision 2, so U2 needs no field-change note) | Later units may **add** models. Changing an existing field requires a short note in the changing unit's Functional Design and agreement from the owners of affected units. |
+| `domain/models.py`, `domain/results.py` | U1 (initial set: preferences, ingredient rows, recipe preferences, plan, results; **[R3]** `ExtractedItem`, `IngredientRow`, and `ImageExtraction` as reduced in Application Design Revision 3 (D-12), so U2 needs no field-change note; `IconEntry` / `IconCatalog` are added by U3) | Later units may **add** models. Changing an existing field requires a short note in the changing unit's Functional Design and agreement from the owners of affected units. |
 | `LLMClient` protocol, `FakeLLMClient` | U1 | Same rule |
 | `PlanRequest` / `PipelineResult` | U3 | Same rule; U4 and U5 are the affected units |
 
@@ -165,11 +174,12 @@ After each unit, run the journey steps that unit enables: automated with `FakeLL
 | After | Checkpoint |
 |---|---|
 | U1 | App starts; setup message without key; onboarding save / reload / edit / clear |
-| U2 | Journey A steps 1-5 (receipt part); **[R2]** Journey B steps 2-3 (photo part) |
+| U2 | Journey A steps 1-5; **[R3]** Journey B steps 2-3 (receipt version) |
 | U3 | Journey A steps 6-7; Journey B steps **[R2]** 1, 4-6, and 8; Journey C step 1 |
 | U4 | Journey A steps 8-9; Journey B step **[R2]** 7; Journey C step 2 |
-| U5 | Journey C steps 3-4; Journey D (all steps); **[R2]** follow-up panel on the Planner page once U4 is done |
-| **[R2]** Full | Journey B end to end (steps 1-8) from the fridge photo, or with the receipt fallback if photo work is cut |
+| U5 | Journey C steps 3-4; Journey D (all steps); follow-up panel on the Planner page |
+| **[R3]** U1 Could slot | US-TRU-04 with no API key and with sample mode turned on in Settings |
+| **[R3]** Full | Journeys A-D end to end; Journey B uses its receipt version |
 
 ---
 
@@ -178,30 +188,34 @@ After each unit, run the journey steps that unit enables: automated with `FakeLL
 | Item | Who | When | Blocks |
 |---|---|---|---|
 | Unit owners agreed and recorded | Whole team | **[R2]** Done: recorded 2026-12-05 (Section 1) | ~~Construction start~~ (cleared) |
-| Receipt fixtures: each member collects 1-2 receipts (Wegmans, Tops, Aldi, Walmart / Target, Asian grocery store), blurs card numbers and loyalty IDs, writes the expected-ingredients JSON for their own receipts | Each team member | Before U2 Construction begins | U2 Construction |
-| **[R2]** Photo fixtures (CR-CQ1): 6 photos (2 fridge shelves, 2 pantry shelves, 2 counter layouts; at least one with non-English packaging and one with look-alike produce such as bok choy / choy sum), no people or personal items in frame, each with an expected-ingredients JSON, in `tests/fixtures/photos/` | **Open: still to be named by the team** (CR-CQ1 answer contains an unfilled placeholder) | Before the U2 photo part begins | U2 photo part only (receipt part may proceed) |
-| `data/dietary_terms.json` written by hand in the format defined by U3 Functional Design | Team | Between U3 Functional Design and U3 Code Generation | U3 Code Generation for the dietary check |
-| `data/dietary_terms.json` reviewed | Team | Before dietary-check code generation | Same |
+| **[R3]** Revision 3 approved | Shuyi for the team (R3-Q3 A) | 2026-12-14 evening | All Construction |
+| **[R3]** Receipt fixtures (R3-Q12 B): the Wegmans receipt from the prototype sample plus at least 2 more (other stores preferred), card numbers and loyalty IDs blurred, each with an expected-ingredients JSON, in `tests/fixtures/receipts/` | Team (the Wegmans image's owner adds it; collectors of the other 2 to be named by the team) | 2026-12-15 noon ET | U2 live receipt test and U2 Gate 2 (U2 code may be generated before) |
+| ~~**[R2]** 6 photo fixtures~~ | - | - | **[R3] Cut** with the photo part |
+| ~~**[R2]** Photo cut decision (end of 2026-12-11)~~ | - | - | **[R3] Applied** 2026-12-14 (team decision 1) |
+| **[R3]** `data/dietary_terms.json` drafted by AI in the format defined by U3 Functional Design (R3-Q13 B) | AI | Right after U3 Gate 1 | Team review |
+| `data/dietary_terms.json` reviewed and corrected | Team | **[R3]** Within about 2 hours of the draft, 2026-12-15 | U3 Code Generation for the dietary check |
 | `data/reference_recipes.json` drafted | AI | During U3 Code Generation | - |
-| `data/reference_recipes.json` reviewed | Team | Before U3 is marked complete | U3 completion |
+| `data/reference_recipes.json` reviewed | Team | Before U3 Gate 2 | U3 completion |
+| **[R3]** Ingredient-art credit (who made the icons, under which license) | Team | Done 2026-12-14: Hefeng Zhang (README Credits) | - |
+| **[R3]** Tell the TA about the photo cut | Team (R3-Q7 A) | 2026-12-15 | - |
 
-**U3 Code Generation ordering**: the U3 code generation plan puts the dietary-check steps (C-18 and the dietary part of C-17, with their tests) after an explicit gate step "Team `dietary_terms.json` written and reviewed". Other U3 steps may run before the gate. No placeholder dietary file is created at any point.
+**U3 Code Generation ordering**: the U3 code generation plan puts the dietary-check steps (C-18 and the dietary part of C-17, with their tests) after an explicit gate step "`dietary_terms.json` reviewed by the team". Other U3 steps may run before the gate. **[R3]** The AI draft is not used by any generated code or test until the team has reviewed it.
 
 ---
 
 ## 7. Estimated Schedule
 
-Estimates only, based on the December 16 deadline (see `execution-plan.md`).
+**[R3] Re-planned 2026-12-14** (R3-Q4 A). All times ET. Deadline 2026-12-16 11:59 PM. ~~Revision 2 windows (U1 12-06 to 12-07, U2 / U3 12-08 to 12-11, U4 / U5 12-11 to 12-13, Build and Test 12-14 to 12-15)~~ were missed because Construction had not started.
 
-**[R2] Re-planned 2026-12-05** (CR-Q18 A): the original windows (U1 from 2026-11-27) were missed because Construction had not started. Compressed plan from today:
+| Window | Work | Gates (Shuyi approves) |
+|---|---|---|
+| Dec 14, evening | Approve Revision 3. **U1 Foundation**: Functional Design, NFR Requirements (incl. PBT-09 Hypothesis), NFR Design, Code Generation plan; then code (incl. prototype handling, Section 2 U1) | U1 Gate 1, U1 Gate 2 |
+| Dec 15, morning | **U2 Receipt Intake** (receipt fixtures due at noon; live receipt test after noon). **U3 Recipe Engine** design; AI drafts `dietary_terms.json`; team reviews it while non-dietary U3 code is generated | U2 Gate 1, U2 Gate 2 (after fixtures), U3 Gate 1 |
+| Dec 15, early afternoon | **U3** dietary-check code after review; `reference_recipes.json` drafted and reviewed; icons (Could); delete `kitchen.py` and `tests/test_prototype.py` | U3 Gate 2 |
+| Dec 15, afternoon and evening | **U4 Follow-Up**, then **U5 Planner** (adds the follow-up panel to the Planner page); then the **U1 Could slot** (sample mode) if time allows | U4 Gates 1-2, U5 Gates 1-2, Could slot Gates 1-2 |
+| Dec 16, until 6 PM | **Build and Test**: full test run with coverage, ruff, mypy, PBT seeds; live receipt test; calorie spot check; manual quality checklist QC-1 to QC-13; journeys A-D; README final pass | Build and Test gate |
+| Dec 16, 6 PM to 11:59 PM | Buffer and submission | - |
 
-| Window | Work |
-|---|---|
-| ~~2026-11-26~~ | ~~Thursday meeting: owners agreed and recorded~~ **[R2]** owners recorded 2026-12-05 |
-| 2026-12-06 to 12-07 | U1 Foundation (Shuyi) |
-| 2026-12-08 to 12-11 | U2 Ingredient Intake (Rita) and U3 Recipe Engine (uki) in parallel. U2: receipt part first, then photo part; **photo cut decision at end of 2026-12-11**. U3 dietary gate inside this window |
-| 2026-12-11 to 12-13 | U4 Follow-Up (quintus) and U5 Planner (zhigu) in parallel; follow-up panel added to the Planner page at the end |
-| 2026-12-14 to 12-15 | Build and Test |
-| 2026-12-16 | Final deadline |
+**If the schedule slips** (R3-Q5 A): no further feature cuts. Test depth is reduced first: coverage may go below 80% (NFR-5.1), but dietary-safety tests, calorie-total tests, and the blocking PBT rules (PBT-02, 03, 07, 08, 09) stay. Could items (icons, sample mode) are built only if their slot is reached (requirements A-11).
 
-**Priority if time runs short** (CR-CQ4 A): photo work (U2 photo part, US-UPL-04, US-REV-04, "(Should)" scenarios) is cut first.
+**Priority**: ~~photo work is cut first (CR-CQ4 A)~~ **[R3]** done.

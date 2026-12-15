@@ -1,60 +1,61 @@
 # ReceiptChef
 
-ReceiptChef helps international students answer two everyday cooking questions: **What do I need to make this dish?** and **What can I cook with the groceries I bought?** Upload a dish photo or grocery receipt, review the ingredients, and get a recipe with an illustrated shopping list.
+ReceiptChef helps international students answer two everyday cooking questions: **What can I cook with the groceries I bought?** and **What do I need to buy for the meals I want?**
 
-![ReceiptChef’s local Streamlit interface with a pixel-art fried rice bowl, two workflow tabs, and a dish photo upload area](src/receiptchef/assets/interface-preview.png)
+- **Generator**: upload up to three grocery receipts, review and confirm the ingredient list (unclear receipt abbreviations are explained), choose the number of dishes, time limit, calorie range, and cuisine, and get checked recipes with total time and approximate calories. If the request cannot be met, the app explains why and offers a clearly labeled Plan B. Dietary restrictions are never relaxed.
+- **Planner**: describe what you want to eat and get dishes plus a combined shopping list; items already on your confirmed ingredient list are marked "already have".
+- **Follow-up**: buttons and a chat box to replace an ingredient, change the number of dishes, explain a step, and more.
 
-## Try the demo
+## Status
 
-From the repository root, use **uv** with **Python 3.12 or later** to launch the local Streamlit app.
+The app is being built through the AI-DLC workflow (Construction, December 14-16, 2026). The design is in [`aidlc-docs/`](aidlc-docs/), with requirements in [`aidlc-docs/inception/requirements/requirements.md`](aidlc-docs/inception/requirements/requirements.md).
+
+**Scope change (2026-12-14):** ingredient-photo recognition (fridge, pantry, or counter photos) was cut from the MVP because it could not be finished by the team's December 11 cut point. Generator starts from receipts; items bought without a receipt can be added by hand.
+
+**Early prototype:** a prototype built before Construction (a dish-photo mode and a single-receipt flow) is kept for reference on the branch `prototype/reference-snapshot`. Its image preparation, review-table layout, grocery-list layout, and ingredient icons are being adapted into the new app. Its dish-photo mode and dish-image prompt are out of scope and are not part of the app.
+
+## Run the app
+
+From the repository root, use **uv** with **Python 3.12 or later**:
 
 ```sh
 uv run streamlit run src/receiptchef/app.py
 ```
 
-Open the local URL printed in your terminal. In **Dish photo → Grocery list**, select **Try the egg fried rice sample**, then **Make grocery list**. The walkthrough uses a saved recipe and receipt, so you can explore it without an API key. If live mode is enabled, turn on **Use the egg fried rice sample** first.
-
-![Egg fried rice grocery list showing rice, eggs, and green onions under Already have, with cooking oil and soy sauce under To buy](src/receiptchef/assets/grocery-list-preview.png)
-
-Uncheck **Rice** in the ingredient checklist to move it from **Already have** to **To buy**. The quantities tell you how much the recipe calls for. You decide whether you have enough.
-
-## How it works
-
-| Starting point | What you review | What you get |
-| --- | --- | --- |
-| **Dish photo** | Confirm or correct the suggested dish name. Review which ingredients appear in the photo and which the recipe assumes. | One recipe and an editable shopping list. Groceries confirmed from a receipt can prefill **Already have**. |
-| **Grocery receipt** | Check the suggested names for abbreviated food entries, remove anything you’ve used up, and add pantry staples. | One dish based on your confirmed groceries, with cooking time, quantities, numbered instructions, and missing ingredients. |
-
-Each workflow accepts one JPEG, PNG, or WebP image up to 10 MB. In live mode, Claude interprets the image and proposes a recipe. Pydantic validates its structured response, and the app builds the two grocery lists from the recipe and your selections.
-
-### Use your own photos
-
-Create a local `.env` file in the repository root, or update your existing one. Enter your Anthropic API key and a vision-capable model ID available to your account.
+Create a local `.env` file in the repository root (copy `.env.example`) with your Anthropic API key. The model defaults to `claude-sonnet-5-5` and can be changed with `RECEIPTCHEF_MODEL`:
 
 ```dotenv
 ANTHROPIC_API_KEY=your_api_key_here
-RECEIPTCHEF_MODEL=your_vision_model_id
+RECEIPTCHEF_MODEL=claude-sonnet-5-5
 ```
 
-Restart Streamlit after changing these settings. Uploading an image gives you a local preview. Selecting **Identify dish** or **Read food items** sends the prepared image to Anthropic for analysis. The app keeps uploaded images in session memory, and Git ignores the local `.env` file.
+Without a key, the app shows a setup message. Receipt images stay in session memory only, EXIF metadata is removed before an image is sent, and Git ignores `.env`.
 
-### Run the interface tests
+Your dietary preferences are saved in `.receiptchef/preferences.json` in the repository root (ignored by Git). Use **Settings > Clear preferences** to delete them.
+
+### Checks for developers
 
 ```sh
-uv run python -m unittest discover -s tests -v
+uv sync                      # install the app and the dev tools
+uv run pytest --cov          # tests (no real API calls) with the 80% coverage check
+uv run ruff check src tests  # lint
+uv run ruff format src tests # format
+uv run mypy src              # type check
 ```
 
-The tests exercise grocery-list edits and a simulated service failure to check that retrying preserves the corrected dish name.
+Property-based tests use Hypothesis with a fixed-seed profile by default; set `HYPOTHESIS_PROFILE=dev` for random examples.
+
+Full build and test instructions will be added at the end of Construction.
 
 ## Project notes
 
-ReceiptChef is an **INFO 5940 team project** built with Python, Streamlit, Pillow, Pydantic, and the Anthropic SDK. The current prototype handles one dish at a time. The broader project design includes fridge and pantry photos, dietary preferences, multi-dish planning, and follow-up questions.
+ReceiptChef is an **INFO 5940 team project** built with Python, Streamlit, Pillow, Pydantic, and the Anthropic SDK.
 
-| Resource | What you’ll find |
+| Resource | What you'll find |
 | --- | --- |
 | [Product vision](vision.md) | The student cooking problem, intended features, and project scope |
 | [Technical environment](technical-environment.md) | Architecture, model integration, and testing plans |
-| [Ingredient catalog](src/receiptchef/assets/ingredient-catalog.json) | Pixel-art filenames, ingredient labels, and recognized aliases |
+| [Requirements](aidlc-docs/inception/requirements/requirements.md) | Product requirements (Revision 3) |
 | [AI-DLC audit](aidlc-docs/audit.md) | Team decisions and approvals from the design process |
 
 ## Team
@@ -66,3 +67,8 @@ ReceiptChef is an **INFO 5940 team project** built with Python, Streamlit, Pillo
 | Jiahui Chen | jc3954 | README and product vision |
 | Hefeng Zhang | hz822 | README and product vision |
 | Yueming Wu | yrw2 | AI-DLC workflow and process records |
+
+## Credits
+
+- Ingredient pixel art (`src/receiptchef/assets/ingredients/`): Hefeng Zhang.
+- Wordmark font: licensed under the SIL Open Font License (`src/receiptchef/assets/OFL.txt`).

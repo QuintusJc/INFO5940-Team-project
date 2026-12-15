@@ -446,3 +446,97 @@
 **Context**: INCEPTION complete (Revision 2) - milestone stop; no stage change
 
 ---
+## Change Request - Scope Cut (Ingredient Photos) and Construction Re-plan
+**Timestamp**: 2026-12-14T22:44:34Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file. Our team is ready to begin Construction, but first we have a change request. Team decisions: (1) Cut the ingredient-photo part of U2, because the Dec 11 cut point has passed; U2 handles receipts only. Keep U1, U3, U4 and U5 in scope. (2) The prototype in src/receiptchef/ (committed 07ef6ac, plus current uncommitted asset and code changes) was built outside the workflow. We decided to treat it as a reference only: Code Generation may adapt its useful parts (image preparation, Pydantic schemas, Streamlit UI, ingredient art) into the approved layered design, and the out-of-scope dish-photo mode and pixel-art prompt are dropped. Please handle this as a revision of the affected Inception artifacts (not a restart), re-plan the Construction schedule for our deadline of Dec 16 11:59 PM, log these decisions in audit.md, and stop for our approval. Standing rules for all of Construction: every time you update a document, check whether the change impacts the requirements document and user stories, and prompt me if it does; when you make a design decision during code generation, make sure the documentation reflects it before proceeding. Please ask any questions you have before proceeding."
+**Request**: (1) Cut the U2 photo part per the CR-CQ4 A cut rule (cut point 2026-12-11 passed); U2 receipts only; U1, U3, U4, U5 stay in scope. (2) Prototype (commit 07ef6ac plus uncommitted changes) is reference only; Code Generation may adapt image preparation, Pydantic schemas, Streamlit UI, ingredient art into the approved layered design; dish-photo mode and pixel-art prompt dropped. (3) Revise affected Inception artifacts (modify, not restart). (4) Re-plan Construction for deadline 2026-12-16 11:59 PM ET. (5) Standing rules for Construction: on every document update, check impact on requirements.md and stories.md and prompt the user if impacted; record design decisions made during Code Generation in the documentation before proceeding.
+**Current State**: INCEPTION complete (Revision 2), milestone stop. First unchecked item in aidlc-state.md: CONSTRUCTION - Functional Design (U1); no Construction plan file exists yet, so the corresponding plan is execution-plan.md (Construction schedule) and unit-of-work.md Section 7. No Construction artifacts; no layered-design code; no data/ or tests/fixtures/ folders.
+**Impact Assessment**: Requirements (photo FRs / NFRs marked cut; possible new Could items for ingredient art and sample mode), stories (US-UPL-04, US-REV-04 and "(Should)" scenarios marked cut; Journey B receipt fallback; P2 Omar note), application design (D-7 to D-10, ExtractedItem, statuses, prompts), units (U2 scope and possibly name, schedule, gates, prototype handling), execution plan (timeline, stage depth/gates), vision.md and README.md (cut rule), technical-environment-proposed-changes.md (photo-only items withdrawn). About 54 hours remain for all of Construction and Build and Test.
+**User Confirmation**: Pending - 13 questions in aidlc-docs/inception/requirements/scope-cut-replan-questions.md
+**AI Response**: "Read aidlc-state.md, execution-plan.md, unit-of-work.md, requirements.md, stories.md index, the prototype (app.py, kitchen.py, assets, prompts/dish-pixel-art.md, uncommitted diff), and recent audit entries. Created scope-cut-replan-questions.md with 13 questions (stage gating, build mode, approvers, schedule, fallback cuts, photo design removal and U2 name, vision/README updates, uncommitted prototype snapshot, prototype file disposition, ingredient-art placement and credit, sample mode, receipt fixtures, dietary_terms.json gate). Recorded the change request in aidlc-state.md. No Inception artifacts revised yet; Construction not started. Waiting for answers."
+**Action Taken**: Questions file created; aidlc-state.md change-request section added.
+**Artifacts Affected**: aidlc-docs/inception/requirements/scope-cut-replan-questions.md (new), aidlc-docs/aidlc-state.md, aidlc-docs/audit.md
+**Context**: INCEPTION change request (Revision 3) - questions before revision
+
+---
+## Change Request - Scope-Cut and Re-plan Answers Received
+**Timestamp**: 2026-12-14T23:05:49Z
+**User Input**: "Done, our answers are in scope-cut-replan-questions.md. Please read them, revise the affected artifacts, and stop for our approval."
+**AI Response**: "Read answers: Q1 A (one combined gate per unit), Q2 A (one driver, build order), Q3 A (Shuyi approves every gate), Q4 A (schedule with Dec 16 evening buffer), Q5 A (no further feature cuts; reduce test depth but keep dietary-safety and calorie-total tests), Q6 A (remove photo design; U2 Receipt Intake), Q7 A (AI updates vision.md and README.md; team tells the TA), Q8 A (commit uncommitted prototype changes as a snapshot), Q9 A (delete prototype files when replaced), Q10 B (icons on the shopping list and dish ingredient lists), Q11 B (sample mode as a Could requirement), Q12 B (Wegmans sample plus at least 2 more receipts by Dec 15 noon), Q13 B (AI drafts dietary_terms.json; team reviews before dietary-check code). All answered; no contradictions. One interpretation recorded for review as requirements A-11: R3-Q5 'no further feature cuts' protects Must features, while the new Could items (from Q10, Q11) are built only if their slot is reached. Q10 credit detail (who made the art, license) was not given; recorded as an open item, not blocking."
+**Context**: INCEPTION change request (Revision 3) - answers analyzed
+
+---
+## Repository - Prototype Snapshot Commit (R3-Q8 A)
+**Timestamp**: 2026-12-14T23:05:49Z
+**User Input**: (answer R3-Q8 A in scope-cut-replan-questions.md) "A - the new icons exist only in this working copy"
+**AI Response**: "Created local branch prototype/reference-snapshot from main and committed only the uncommitted prototype changes (README.md, src/receiptchef/app.py, kitchen.py, assets/ingredient-catalog.json, 13 new ingredient .webp icons, deletion of the 13 .png icons from 1c84544, tests/test_prototype.py) as commit e797206. aidlc-docs changes were not included. Switched back to main; main's working tree is again at the committed prototype state (the 13 new icons are now only on the snapshot branch; U1 Code Generation restores them, D-15). Branch not pushed."
+**Context**: INCEPTION change request (Revision 3) - repository action
+
+---
+## Change Request - Revision 3 Generated
+**Timestamp**: 2026-12-14T23:05:49Z
+**User Input**: N/A (continuing the same request)
+**AI Response**: "Revised affected Inception artifacts (modify, not restart): requirements.md Revision 3 (Section 1.4 decisions; FR-2 narrowed to receipts, FR-2.11 to FR-2.17 and FR-3.9 cut; FR-3.2/3.4/3.8, FR-10.3 narrowed; new Could FR-6.7, FR-9.11 (ingredient icons), FR-10.5 (sample mode), NFR-5.11; NFR-1.6 static icons allowed; NFR-2.3/2.4/2.6, NFR-3.2 (max 3 extraction calls), NFR-5.1 slip rule, NFR-5.4, NFR-5.5 (at least 3 receipts), NFR-5.8 narrowed; NFR-5.9/5.10 cut; NFR-6.3 photo candidates cut; out of scope, constraints, A-4/A-7 narrowed, A-8/A-9 cut, new A-10 and A-11; Section 10 change summary). stories.md Revision 3 (US-UPL-04, US-REV-04 and (Should) scenarios cut; new US-TRU-04 Could; Could icon scenarios in US-RES-01 and US-PLN-02; US-REV-02 Scenario 6 now Must; Journey B receipt version; QC-14 to QC-16 cut; coverage, persona map, labels, INVEST; 34 active stories). personas.md (Omar uses receipts). story-generation-plan.md Section 5. Application design: component-methods.md (photo fields, SourceKind, statuses, photo prompt, resolve_unclear removed; ReceiptExtractionService; IconEntry/IconCatalog, match_icon, icon widget, load_icon_catalog, SampleLLMClient with recorded JSON validated into the requested schema so infra never imports services); components.md (C-27, C-28 Could; D-7/D-8 reduced, D-9/D-10 cut, D-11 updated, D-12 to D-15 incl. prototype reference map); services.md (S-1 receipts only; sample-mode cross-cutting row); component-dependency.md (matrix, Journey B receipt sequence diagram with text alternative, coverage); application-design.md regenerated from the four files (generator first verified to reproduce the R2 file exactly); application-design-plan.md Section 5. Units: unit-of-work.md (U2 Receipt Intake; prototype handling per unit; U1 Could slot; file ownership incl. correcting infra/image_prep.py to U2; dietary-terms rule R3-Q13 B; gates; schedule to 2026-12-16 11:59 PM ET with 2 gates per unit); unit-of-work-dependency.md (sequential build Mermaid with text alternative; gates); unit-of-work-story-map.md (34 stories; U1 6, U2 7, U3 8, U4 9, U5 4); unit-of-work-plan.md Section 7. execution-plan.md Revision 3 re-check (stage list unchanged; gating changed; risk Medium-High for schedule). technical-environment-proposed-changes.md: C-14 to C-22 withdrawn; C-23 to C-27 proposed. vision.md and README.md updated (R3-Q7 A). aidlc-state.md updated. Mermaid validated (quoted labels, alphanumeric participant IDs, no semicolons in messages). Extension compliance: Security Baseline and Resiliency Baseline disabled (skipped); PBT Partial N/A at this stage (PBT-09 scheduled in U1 Gate 1; pure match_icon supports PBT-03, advisory). Construction not started."
+**Context**: INCEPTION change request (Revision 3) - revision complete
+
+---
+## Change Request - Revision 3 Approval Prompt
+**Timestamp**: 2026-12-14T23:05:49Z
+**AI Response**: "Presented the Revision 3 completion message with options: Request Changes / Approve and Continue to CONSTRUCTION (U1 Foundation Gate 1). Flagged the requirements and user-story changes (standing rule) and the A-11 interpretation for review."
+**Context**: INCEPTION change request (Revision 3) - approval gate
+
+---
+## Change Request - Revision 3 Approved
+**Timestamp**: 2026-12-14T23:09:35Z
+**User Input**: "Approve & Continue. Your reading of A-11 is right (Could items only if their time slot is reached), and A-10 and US-REV-02 Scenario 6 are fine. Please push the branch prototype/reference-snapshot to GitHub. The ingredient art was made by a teammate; we will give you the name for the README credit later."
+**AI Response**: "Recorded approval of Revision 3 (requirements, stories, personas, application design, units of work, execution plan re-check, vision.md, README.md, technical-environment proposals). A-11 interpretation, A-10, and US-REV-02 Scenario 6 (Must) confirmed by the user. Ingredient art credit: made by a teammate, name to be provided later (open item for README). Pushed branch prototype/reference-snapshot (e797206) to origin. Proceeding to CONSTRUCTION - U1 Foundation Gate 1."
+**Context**: INCEPTION change request (Revision 3) approved; CONSTRUCTION starts
+
+---
+## Ingredient Art Credit
+**Timestamp**: 2026-12-14T23:20:00Z
+**User Input**: "For the README credit: the ingredient pixel art was made by our teammate Hefeng Zhang. Please record this in audit.md and use it when the README credit is written."
+**AI Response**: "Recorded: the ingredient pixel art (src/receiptchef/assets/ingredients/) was made by teammate Hefeng Zhang. Added a Credits section to README.md (ingredient pixel art: Hefeng Zhang; wordmark font under the SIL OFL). Closed the art-credit open item in aidlc-state.md. Impact check (standing rule): no change to requirements.md or stories.md."
+**Context**: CONSTRUCTION - U1 Foundation Gate 1 (open item closed)
+
+---
+## CONSTRUCTION - U1 Foundation Gate 1 Artifacts Generated
+**Timestamp**: 2026-12-14T23:17:51Z
+**User Input**: N/A (continuing after Revision 3 approval)
+**AI Response**: "Loaded the claude-api skill and checked the installed SDK (anthropic 0.125.0: beta.messages.parse with output_format, output_config effort and fallbacks; typed errors). Created U1 Functional Design (construction/u1-foundation/functional-design/: domain-entities.md with Testable Properties TP-1 to TP-6 (PBT-01), business-rules.md with decisions U1-D1 to U1-D17, business-logic-model.md, frontend-components.md), NFR Requirements (nfr-requirements.md NR-1 to NR-14; tech-stack-decisions.md: Hypothesis as PBT framework (PBT-09), only the anthropic lower bound changes to >=0.125,<1), NFR Design (nfr-design-patterns.md P-1 to P-8; logical-components.md incl. prototype handling), and plans in construction/plans/ (functional design, NFR requirements with open question Q1 on the Sonnet 5.5 refusal fallback, NFR design, code generation plan with 21 steps). Recorded the method-level refinements in component-methods.md Section 8 and regenerated application-design.md (diff limited to the added lines). Impact check (standing rule): no requirement or story changes; Q1 option A would add a note to NFR-1.3. Model kept at claude-sonnet-5-5 (NFR-1.3, team choice). Extension compliance: PBT-01 compliant (Testable Properties section), PBT-02/03 properties identified (TP-1 to TP-6), PBT-07 generators planned centrally in tests/strategies.py, PBT-08 ci profile derandomized with print_blob and shrinking on, PBT-09 compliant (Hypothesis documented and added as dev dependency in the plan); Security Baseline and Resiliency Baseline disabled (skipped)."
+**Context**: CONSTRUCTION - U1 Foundation Gate 1
+
+---
+## CONSTRUCTION - U1 Foundation Gate 1 Approval Prompt
+**Timestamp**: 2026-12-14T23:17:51Z
+**AI Response**: "Presented U1 Gate 1 (Functional Design + NFR Requirements + NFR Design + Code Generation plan) with the standard 2 options: Request Changes / Continue to Next Stage (U1 Code Generation). Asked for an answer to Q1 (refusal fallback; recommended A, which adds a note to NFR-1.3)."
+**Context**: CONSTRUCTION - U1 Foundation Gate 1 approval gate
+
+---
+## CONSTRUCTION - U1 Foundation Gate 1 Approved
+**Timestamp**: 2026-12-14T23:18:29Z
+**User Input**: "Continue to Next Stage, Q1 is A"
+**AI Response**: "Recorded U1 Gate 1 approval (Functional Design, NFR Requirements, NFR Design, Code Generation plan). Q1 answered A: server-side refusal fallback on (fallbacks=\"default\", beta server-side-fallback-2026-07-01). Requirements impact confirmed by the user's answer: added a [U1] note to NFR-1.3 in requirements.md; updated nfr-design-patterns.md P-4, business-logic-model.md Section 4, business-rules.md, and the plan answer. No story change. Starting U1 Code Generation (Part 2)."
+**Context**: CONSTRUCTION - U1 Foundation Gate 1 approved; Gate 2 starts
+
+---
+## CONSTRUCTION - U1 Foundation Code Generation Complete
+**Timestamp**: 2026-12-14T23:29:29Z
+**User Input**: N/A (executing the approved U1 code generation plan)
+**AI Response**: "Executed all 21 steps of u1-foundation-code-generation-plan.md. Prototype handling done (assets restored from e797206; 13 .png icons, prompts/dish-pixel-art.md and 3 dish-photo screenshots deleted; prototype app.py replaced; kitchen.py kept; tests/test_prototype.py skipped per U1-D17). Created domain models/results, config, LLM client, preferences store, data loader, logging, service registry, SessionStore, banner/notices/dietary form widgets, onboarding and settings pages, placeholder Generator/Planner pages, app shell, and tests (FakeLLMClient, strategies, conftest with Hypothesis ci profile and socket guard). Decisions taken during coding were documented before the dependent code (business-rules.md U1-D18 to U1-D23; component-methods.md Section 8; application-design.md regenerated): U1-D21 replaces beta.messages.parse with beta.messages.create + anthropic.transform_schema + own Pydantic validation so max_tokens and refusal are reported correctly; U1-D23 caps anthropic/httpx/httpcore loggers at WARNING after a test showed SDK DEBUG logs contain full request bodies (NFR-2.6). Results: ruff and ruff format pass; mypy strict pass; pytest 116 passed, 1 skipped, coverage 98.8% (target 80%); headless streamlit health 200; AppTest with the real .env shows onboarding with no exception. No live API call made. README developer checks added. Requirements/stories impact from coding: none. Extension compliance: PBT-02 (TP-1, TP-2) compliant, PBT-03 (TP-3 to TP-6) compliant, PBT-07 compliant (tests/strategies.py), PBT-08 compliant (shrinking on, derandomized ci profile, print_blob), PBT-09 compliant (Hypothesis dev dependency); Security and Resiliency baselines disabled."
+**Context**: CONSTRUCTION - U1 Foundation Gate 2
+
+---
+## CONSTRUCTION - U1 Foundation Gate 2 Approval Prompt
+**Timestamp**: 2026-12-14T23:29:29Z
+**AI Response**: "Presented U1 Code Generation completion with the standard 2 options: Request Changes / Continue to Next Stage (U2 Receipt Intake Gate 1)."
+**Context**: CONSTRUCTION - U1 Foundation Gate 2 approval gate
+
+---
+## CONSTRUCTION - U1 Foundation Gate 2 Approved
+**Timestamp**: 2026-12-15T01:04:58Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. We are at U1 Foundation Gate 2 (code). We read the summary and ran the tests (116 passed, 1 skipped): Approve & Continue. Team decision for the rest of Construction: after each approved gate, commit and push all current changes straight to main; please do that now for Revision 3 and U1. Receipt fixtures: two real Wegmans receipt photos are now in tests/fixtures/receipts/ (wegmans-produce-long.png: long produce receipt, cropped at the top, with non-food lines such as TC ACETAMINOPHEN and CHILDRENS BOOK; wegmans-candy-short.png: mostly candy and seasoning mixes). We will add the Wegmans sample receipt image or one more receipt as the third. Please draft the expected-ingredients file for each in the format U2 Functional Design defines, and show it to us at U2 Gate 1 for review. Then continue to U2 Receipt Intake. Remember our standing rules."
+**AI Response**: "Recorded U1 Gate 2 approval (U1 Foundation complete). Recorded the team decision: after each approved Construction gate, commit and push all current changes straight to main. Viewed both receipt fixtures before committing (no card numbers or customer data; the short receipt prints the store address and manager name, which are part of the printed receipt). Committing and pushing Revision 3 + U1 + the two fixtures to origin/main next; then starting U2 Receipt Intake Gate 1 with drafted expected-ingredients files for team review."
+**Context**: CONSTRUCTION - U1 Foundation Gate 2 approved; team git rule recorded; U2 Gate 1 starts
+
+---

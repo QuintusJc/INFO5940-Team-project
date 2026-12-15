@@ -2,6 +2,8 @@
 
 **[R2] Revision 2 (2026-12-05)**: dependencies unchanged in shape; the extraction service is renamed, Journey A shows both upload areas (receipts only in the demo), and Journey B starts from a fridge photo (CR-CQ3: C). Changed text marked **[R2]**.
 
+**[R3] Revision 3 (2026-12-14)**: photo intake cut. Dependencies unchanged in shape; the service is `ReceiptExtractionService` again, Journey B starts from 1 Aldi receipt, and two Could components are added: C-27 ingredient icons (UI widget + pure domain matcher + catalog loader) and C-28 `SampleLLMClient` (infrastructure, implements `LLMClient`, never imports `anthropic`). Changed text marked **[R3]**.
+
 ## 1. Layer Dependencies
 
 ```mermaid
@@ -11,7 +13,7 @@ flowchart TD
     DM["Domain layer<br/>models, results, pure functions"]
     IF["Infrastructure layer<br/>config, llm_client, image_prep,<br/>preferences_store, data_loader, logging"]
     API["Anthropic API<br/>HTTPS"]
-    FS["Local files<br/>data/*.json, .receiptchef/preferences.json"]
+    FS["Local files<br/>data/*.json, assets/, .receiptchef/preferences.json"]
 
     UI --> SV
     UI --> DM
@@ -23,12 +25,12 @@ flowchart TD
     IF --> FS
 ```
 
-**Text alternative**: UI depends on services, domain, and infrastructure (for config, image preparation, and the preferences store). Services depend on domain and infrastructure (LLM client, data). Infrastructure depends on domain models only and talks to the Anthropic API and local files. Domain depends on nothing. There are no cycles.
+**Text alternative**: UI depends on services, domain, and infrastructure (for config, image preparation, and the preferences store). Services depend on domain and infrastructure (LLM client, data). Infrastructure depends on domain models only and talks to the Anthropic API and local files (**[R3]** including the bundled ingredient icons and catalog in `src/receiptchef/assets/` and the sample-mode data in `data/sample/`). Domain depends on nothing. There are no cycles.
 
 **Rules**:
 - `domain/` has no I/O and no imports from other project layers.
 - Only `infra/llm_client.py` imports `anthropic`; only UI files import `streamlit`.
-- Services depend on the `LLMClient` protocol, never on `AnthropicLLMClient` directly; `app.py` wires the real client.
+- Services depend on the `LLMClient` protocol, never on `AnthropicLLMClient` directly; `app.py` wires the real client **[R3]** or, in sample mode, `SampleLLMClient` (C-28). `SampleLLMClient` lives in `src/` and never imports test code or `anthropic`.
 
 ---
 
@@ -44,7 +46,7 @@ Rows depend on columns ("X" = direct dependency).
 | Planner page | X | | | X | X | | X | | | | | | |
 | Widgets | | | | | | | X | | | | | | |
 | SessionStore | | | | | | | X | | | | | | |
-| IngredientExtractionService **[R2]** | | | | | | X | X | | X | | | | X |
+| ReceiptExtractionService **[R3]** | | | | | | X | X | | X | | | | X |
 | RecipePipeline | | | | | | X | X | | X | | | | X |
 | FollowUpService | | | X | | | X | X | | X | | | | X |
 | PlannerService | | | X | | | | X | | | | | | |
@@ -53,6 +55,10 @@ Rows depend on columns ("X" = direct dependency).
 | Image prep | | | | | | | X | | | | | | |
 | Prefs store | | | | | | | X | | | | | | |
 | Data loader | | | | | | | X | | | | | | |
+| **[R3]** SampleLLMClient (C-28, Could) | | | | | | | X | | | | | X | |
+| **[R3]** Ingredient icon widget (C-27, Could) | | | | | | | X | | | | | | |
+
+**[R3]** The app shell loads the icon catalog once through the data loader (already an App shell dependency) and passes it to the widget.
 
 ---
 
@@ -88,7 +94,7 @@ sequenceDiagram
     IP-->>G: PrepareResult x3
     G->>S: set_images
     U->>G: Extract ingredients
-    G->>ES: extract(receipts, photos=[])
+    G->>ES: extract(receipts)
     loop each image in order
         ES->>L: vision_json
         L-->>ES: LLMResponse
@@ -105,11 +111,11 @@ sequenceDiagram
     G->>S: push_result
 ```
 
-**Text alternative**: the page prepares each image, stores them, and calls the extraction service (**[R2]** with an empty photo list in this receipt-only journey), which makes one vision call per image in order. The user edits and confirms the list; the page calls the pipeline, which generates, calculates, checks, and returns an `ok` result that is stored in the session.
+**Text alternative**: the page prepares each image, stores them, and calls the extraction service **[R3]** (receipts only), which makes one vision call per image in order. The user edits and confirms the list; the page calls the pipeline, which generates, calculates, checks, and returns an `ok` result that is stored in the session.
 
-### Journey B - Fridge photo, Plan B, and a peanut allergy [R2]
+### Journey B - Receipt, Plan B, and a peanut allergy [R3]
 
-**[R2] Intake (new first part, CR-CQ3: C)**:
+**[R3] Intake (receipt version, CR-CQ4 A fallback)**: ~~Revision 2 started from one fridge photo read with the photo prompt and `resolve_unclear`~~ (cut).
 
 ```mermaid
 sequenceDiagram
@@ -120,22 +126,22 @@ sequenceDiagram
     participant L as LLMClient
     participant IG as ingredients domain
 
-    U->>G: Upload 1 fridge photo in the photo area
+    U->>G: Upload 1 Aldi receipt
     G->>IP: prepare_image
     IP-->>G: PrepareResult ok
     U->>G: Extract ingredients
-    G->>ES: extract(receipts=[], photos=[photo])
-    ES->>L: vision_json with photo prompt
-    L-->>ES: items incl. unclear greens with alternatives, Unknown container, peanut butter
+    G->>ES: extract(receipts)
+    ES->>L: vision_json with receipt prompt
+    L-->>ES: items incl. peanuts
     ES->>IG: merge_extractions
-    IG-->>ES: rows with source Photo 1
+    IG-->>ES: rows with source Receipt 1
     ES-->>G: ExtractionResult
-    U->>G: Pick bok choy, remove container, confirm
-    G->>IG: resolve_unclear then to_confirmed
-    IG-->>G: ConfirmedIngredientList incl. peanut butter
+    U->>G: Keep peanuts and confirm
+    G->>IG: to_confirmed
+    IG-->>G: ConfirmedIngredientList incl. peanuts
 ```
 
-**Text alternative**: Omar uploads one fridge photo. The service reads it with the photo prompt; the result includes an unclear leafy green with alternatives, an "Unknown container", and a jar of peanut butter. He picks "bok choy", removes the container, and confirms. Peanut butter stays on the confirmed list; the dietary check later keeps it out of every dish. If photo work is cut, this part is replaced by one receipt in the receipt area.
+**Text alternative**: Omar uploads one Aldi receipt. The service reads it with the receipt prompt; the result includes peanuts bought for a roommate. He keeps them and confirms. Peanuts stay on the confirmed list; the dietary check later keeps them out of every dish.
 
 **Plan B and chat (unchanged)**:
 
@@ -190,14 +196,14 @@ sequenceDiagram
 | Epic | Main components |
 |---|---|
 | ONB | C-01, C-02, C-05, C-07, C-24, C-18 |
-| UPL | C-03, C-07, C-08, C-12, C-13, C-15, C-23 (**[R2]** incl. UPL-04) |
-| REV | C-03, C-06, C-07, C-15 (**[R2]** incl. REV-04) |
+| UPL | C-03, C-07, C-08, C-12, C-13, C-15, C-23 |
+| REV | C-03, C-06, C-07, C-15 |
 | GEN | C-06, C-09, C-12, C-16, C-17, C-18, C-19, C-25 |
-| RES | C-06, C-16 |
+| RES | C-06, C-16, **[R3]** C-27 (Could) |
 | PLB | C-06, C-09, C-17, C-18 |
 | FUP | C-06, C-07, C-10, C-09, C-20 |
-| PLN | C-04, C-11, C-20, C-09 |
+| PLN | C-04, C-11, C-20, C-09, **[R3]** C-27 (Could) |
 | ERR | C-22, C-07, C-06 |
-| TRU | C-01, C-21, C-23, C-26, C-06, C-12 |
+| TRU | C-01, C-21, C-23, C-26, C-06, C-12, **[R3]** C-28 (Could, US-TRU-04) |
 
-All **[R2]** 35 stories map to at least one component.
+All **[R3]** 34 active stories map to at least one component (2 cut stories no longer counted).
