@@ -98,7 +98,7 @@
   - [x] Third receipt fixture added (2026-12-16, wegmans-ithaca-fruit.jpg); expected file drafted by AI; live receipt test re-run on 3 fixtures: 49/50 (98%), no leaks
   - [x] Team review of wegmans-ithaca-fruit.expected.json (2026-12-16, ShuYi Wang, approved as written); NFR-5.5 reworded in requirements.md to match the delivered fixtures
   - Open (reported in build-and-test-summary.md): NFR-5.7 deferred
-  - [x] Manual click-through with the real API (2026-12-16, about 01:05 UTC; receipt upload to recipes and chat decline passed; Planner and follow-up buttons not tried)
+  - [x] Manual click-through with the real API (2026-12-16, about 01:05 UTC; receipt upload to recipes and chat decline run; finding (corrected 2026-12-16): the Shoppers Club discount line was listed as "honeycrisp apples", a false positive, no code change; Planner and follow-up buttons not tried)
 
 ## Step 5 - Final Submission README (2026-12-16)
 - [x] README.md rewritten for the final submission; approved by the team with changes (unit owners by full name, shared Codespace kept, click-through result); committed and pushed to main

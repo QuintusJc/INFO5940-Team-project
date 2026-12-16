@@ -888,3 +888,10 @@
 **Context**: Post-Construction Step 5 - README approved with changes; manual click-through recorded; commit and push
 
 ---
+## Step 5 - Correction to the Manual Click-Through Result
+**Timestamp**: 2026-12-16T01:09:50Z
+**User Input**: "Correction to the click-through result we gave you: our report was wrong. The 13th row was 'honeycrisp apples' from the line 'SC 21523 RD WB HNYCRSP APL 0.49-B', which is the Shoppers Club discount (the savings summary shows the same $0.49), not a purchase. So in the manual run the app DID list the discount line as an item; that is a false positive, and the reviewed expected file (12 food items) is correct. The other 12 rows matched the expected file, and no card, AUTH, RCPT or AID lines appeared. Please correct integration-test-instructions.md, build-and-test-summary.md and the README limitations to say this honestly, log the correction in audit.md (keep the original entry, add the correction), and commit and push. Do not change application code now; just record it as a finding."
+**AI Response**: "Kept the previous audit entry unchanged and recorded this correction. Corrected the click-through result in integration-test-instructions.md and build-and-test-summary.md: 13 rows, 12 matching the reviewed expected file (12 food items, unchanged), the 13th 'honeycrisp apples' a false positive made from the Shoppers Club discount line (same finding as the 2026-12-16 live receipt test); no card, AUTH, RCPT or AID lines; a [Corrected 2026-12-16] note says the first report was wrong; by the reported counts (13 + rice = 14) the false-positive row was still in the confirmed list. Summary result line and open-items row now state the finding. aidlc-state.md click-through line updated. README limitations: click-through text now states the false positive honestly. Recorded as a finding only; no application code or prompt change. Requirements/stories impact: none (FR-2 already lets the user delete a row). Committing and pushing to main."
+**Context**: Post-Construction Step 5 - click-through result corrected; commit and push
+
+---
