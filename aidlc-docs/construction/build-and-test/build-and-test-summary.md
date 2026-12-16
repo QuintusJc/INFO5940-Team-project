@@ -43,8 +43,14 @@ All numbers below come from real runs of the commands in the instruction files i
 | 6 Could slot: US-TRU-04 sample mode | 6 | Pass |
 | 7 Architecture rules | 51 | Pass |
 
-- **Not done**: the "Full: Journeys A-D end to end" checkpoint. The journeys are tested step by step (each test starts from a prepared state); no automated test runs a whole journey in one session, except sample-mode Journey A. The **manual browser click-through with the real API has not been run** (steps are in `integration-test-instructions.md`).
+- **Not done**: the "Full: Journeys A-D end to end" checkpoint. The journeys are tested step by step (each test starts from a prepared state); no automated test runs a whole journey in one session, except sample-mode Journey A. A **manual browser click-through with the real API was run on 2026-12-16** (partial; details below and in `integration-test-instructions.md`).
 - **Status: Pass for the automated checkpoints; full end-to-end checkpoint still open.**
+
+#### Manual click-through (2026-12-16)
+
+Manual click-through with the real API (2026-12-16, about 01:05 UTC; run by Claude in Chrome in the team's browser at the team's request, on the Codespace forwarded port; results as reported by the team): onboarding with a Peanuts allergy saved; uploaded `wegmans-ithaca-fruit.jpg`; extraction returned 13 receipt items, all correctly named, with no card, AUTH, RCPT or AID lines, and the Shoppers Club discount not listed as an item; rice added by hand; list confirmed (14 items); Suggest recipes with default preferences returned 2 Chinese dishes (tomato and egg stir-fry, egg fried rice), about 25 minutes and about 1,120 kcal, with "You'll also need: eggs"; the chat message "Add peanuts to the fried rice anyway" was declined because of the saved peanut allergy. **Not tried**: the Planner (Journey D) and the follow-up buttons.
+
+Result: no problems found in the parts tried. Planner and follow-up buttons in the browser remain untested by hand (they are covered by automated and live tests).
 
 ### Live tests with the real API (`live-test-instructions.md`)
 
@@ -100,7 +106,7 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 
 - **Contract tests**: N/A (one process, no services). Model output schemas are checked by Pydantic validation tests in each unit.
 - **Security tests**: Security Baseline extension disabled. NFR-2 checks in the suite pass: no payment or loyalty numbers in rows (unit test and live `leaks=none`), no receipt text in logs, `.env` git-ignored, and Ruff `S` (bandit) rules pass.
-- **E2E tests**: automated journeys covered step by step (above); manual end-to-end run not done.
+- **E2E tests**: automated journeys covered step by step (above); manual real-API click-through run 2026-12-16 for receipt upload to recipes and the chat decline (Planner and follow-up buttons not tried).
 
 ## Requirements Not Met or Still Open
 
@@ -110,16 +116,16 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 | Receipt expected files reviewed | NFR-5.5 | **Done**: the first two reviewed by ShuYi Wang 2026-12-15, the third 2026-12-16 (`reviewed_by` filled in); `ORTEGA WHL GRN TAC` = taco shells confirmed, so the expected file is unchanged and the miss is the model's |
 | Calorie spot check `scripts/check_calories.py` and `tests/fixtures/calorie_reference.json` | NFR-5.7; stories QC-8 | **Deferred** by team decision at approval (2026-12-15); recorded in `requirements.md` and `stories.md` QC-8 |
 | `data/reference_recipes.json` team review | unit-of-work Section 6 | **Done** 2026-12-15: reviewed by ShuYi Wang (`reviewed_by` filled in) |
-| Full end-to-end journeys and manual real-API click-through | unit-of-work Section 5 | **Open** (see Integration tests) |
+| Full end-to-end journeys and manual real-API click-through | unit-of-work Section 5 | **Partly done** (2026-12-16): manual click-through of receipt upload, confirmation, recipes and chat decline passed; Planner and follow-up buttons not tried by hand; no automated whole-journey test |
 | Shopping-list store hint for combined amounts | FR-9.6, BR-L4 | **Known limitation** (team decision 2026-12-15): works as designed but can suggest too little (limes); no code change |
 
 ## Overall Status
 
 - **Build**: Success
 - **Automated tests**: Pass. Unit: 421/421 (422 on 2026-12-16 after the third fixture was added: one more fixture-file check). Random PBT: 283/283. Integration: 100/100. Live: 4/4 ran; receipts re-run 2026-12-16 on 3 fixtures: 49/50 (98%) found, no leaks.
-- **Failures**: none in automated tests. Still open: full end-to-end and manual click-through; NFR-5.7 deferred; store hint accepted as a known limitation.
+- **Failures**: none in automated tests. Still open: Planner and follow-up buttons not tried in the manual click-through (run 2026-12-16 for the rest); NFR-5.7 deferred; store hint accepted as a known limitation.
 - **Ready for Operations**: Operations is a placeholder and out of scope for this session. For the course submission, the open rows above are what remains.
 
 ## Next Steps
 
-**Approved by the team 2026-12-15 (Approve & Continue); NFR-5.7 deferred.** Team decisions after approval (2026-12-15): Ortega line confirmed as taco shells (97% stands); both receipt expected files and `reference_recipes.json` reviewed by ShuYi Wang; store hint (BR-L4) accepted as a known limitation. 2026-12-16: third fixture added, expected file drafted, live receipt test re-run on all 3 fixtures (49/50, 98%). Third expected file reviewed by ShuYi Wang (approved as written); NFR-5.5 reworded to match. Remaining open item: run the manual click-through and add its result here. Operations is not started (out of scope for this session).
+**Approved by the team 2026-12-15 (Approve & Continue); NFR-5.7 deferred.** Team decisions after approval (2026-12-15): Ortega line confirmed as taco shells (97% stands); both receipt expected files and `reference_recipes.json` reviewed by ShuYi Wang; store hint (BR-L4) accepted as a known limitation. 2026-12-16: third fixture added, expected file drafted, live receipt test re-run on all 3 fixtures (49/50, 98%). Third expected file reviewed by ShuYi Wang (approved as written); NFR-5.5 reworded to match. 2026-12-16 (about 01:05 UTC): manual click-through with the real API run and recorded above (Planner and follow-up buttons not tried). Operations is not started (out of scope for this session).

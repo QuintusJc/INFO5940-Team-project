@@ -49,3 +49,8 @@ uv run pytest tests/test_app_smoke.py tests/test_u2_generator_page.py \
   3. Journey C: too few ingredients, then use the additional list on the Planner page.
   4. Journey D: Planner from a description (vegetarian, 3 dishes, 45 minutes, Mexican), mark "already have", check the combined list.
   Record the outcome in `build-and-test-summary.md`.
+
+### Manual click-through result (2026-12-16)
+
+- Manual click-through with the real API (2026-12-16, about 01:05 UTC; run by Claude in Chrome in the team's browser at the team's request, on the Codespace forwarded port; results as reported by the team): onboarding with a Peanuts allergy saved; uploaded `wegmans-ithaca-fruit.jpg`; extraction returned 13 receipt items, all correctly named, with no card, AUTH, RCPT or AID lines, and the Shoppers Club discount not listed as an item; rice added by hand; list confirmed (14 items); Suggest recipes with default preferences returned 2 Chinese dishes (tomato and egg stir-fry, egg fried rice), about 25 minutes and about 1,120 kcal, with "You'll also need: eggs"; the chat message "Add peanuts to the fried rice anyway" was declined because of the saved peanut allergy. **Not tried**: the Planner (Journey D) and the follow-up buttons.
+- Covered: Journey A steps 1-7 on the third fixture (not the produce receipt listed above) and the Journey B chat decline. Not covered: Journey A follow-up buttons, Journey B 3 dishes in 15 minutes with halal, Journey C, Journey D.
