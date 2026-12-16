@@ -3,6 +3,7 @@
 **Sources**: `requirements.md` Revision 2 (approved 2026-12-05), `story-generation-plan.md` Section 1A (approved) and Section 4 (Revision 2), `personas.md`
 **Revision 2 (2026-12-05)**: ingredient-photo recognition added. New stories US-UPL-04 and US-REV-04; changed text is marked **[R2]**.
 **Revision 3 (2026-12-14)**: ingredient photos cut (`requirements.md` Revision 3, Section 1.4). US-UPL-04 and US-REV-04 and every "(Should)" photo scenario are marked **CUT** (kept in strikethrough for traceability). New Could story US-TRU-04 (sample mode) and Could scenarios for ingredient icons in US-RES-01 and US-PLN-02. Journey B uses its receipt version. Changed text is marked **[R3]**. **34 active stories** (33 Must, 1 Could); 2 cut.
+**[S4] Step 4 back-propagation (2026-12-16)**: scenarios aligned with the built app (`requirements.md` Section 11, rows R-4 and R-5): US-REV-01 Scenarios 1 and 3, US-TRU-04 Scenarios 2 and 6. Changed text is marked **[S4]**. No story added or cut: still **34 active stories**.
 **Personas**: P1 Mei (recent arrival), P2 Omar (peanut allergy, halal), P3 Lucía (busy planner, vegetarian)
 
 ## How to Read This Document
@@ -223,15 +224,15 @@
 - **Scenario 1 - Highlighted row**
   - Given an item has status unclear
   - When the ingredient table is shown
-  - Then the row is visually highlighted and shows the raw receipt text, the best-guess name, and a short explanation (for example "GRN ONION BCH - green onions - a bunch of green onions / scallions")
+  - Then the row is ~~visually highlighted~~ **[S4]** marked "Needs review" in the table and listed in a warning line above the table that shows the raw receipt text, the best-guess name, and a short explanation (for example "GRN ONION BCH - green onions - a bunch of green onions / scallions") (FR-3.2)
 - **Scenario 2 - Unfamiliar product**
   - Given an item is food but an unfamiliar product
   - When the table is shown
   - Then an explanation is shown for that item
 - **Scenario 3 - Resolve**
   - Given an unclear row
-  - When the user confirms, edits, or removes it
-  - Then the highlight is removed and the row counts as resolved
+  - When the user confirms (**[S4]** ticks "OK" in the table or clicks "Looks right" on its warning line), edits, or removes it
+  - Then the highlight (**[S4]** "Needs review" status and warning line) is removed and the row counts as resolved
 
 ### US-REV-02 - Edit the ingredient list
 **Persona**: P1 Mei | **Priority**: Must | **Labels**: Demo, Generator phase
@@ -862,6 +863,7 @@ All follow-up stories apply in Generator and Planner. Requests always include th
   - Given a key is set but API calls are failing
   - When the user turns on "Sample mode" in Settings
   - Then the Generator uses the bundled sample receipt and recorded responses
+  - **[S4]** And any current receipts, ingredient list, plan, and conversation are cleared first; dietary preferences stay (FR-10.5)
 - **Scenario 3 - Labeled and offline**
   - Given sample mode is on
   - When any Generator screen is shown
@@ -878,6 +880,7 @@ All follow-up stories apply in Generator and Planner. Requests always include th
   - Given sample mode is on
   - When the user turns it off
   - Then the sample list and plan are cleared and the app returns to the normal flow
+  - **[S4]** And after a restart the app is in the normal flow (the sample-mode setting is not saved)
 
 ---
 

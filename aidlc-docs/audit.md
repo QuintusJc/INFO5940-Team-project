@@ -824,3 +824,52 @@
 **Context**: CONSTRUCTION - Build and Test (approved); third fixture reviewed; NFR-5.5 reworded
 
 ---
+## Step 4 - Final Design Review and Back-Propagation: Plan
+**Timestamp**: 2026-12-16T00:43:32Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md and read where we are: Construction and Build and Test are complete and approved; Operations is out of scope. Now, as the course's Step 4 asks: when you have finished polishing the code, review each unit's final design files and propagate any changes back up the chain to requirements and user stories. Also update vision.md and technical-environment.md where our scope or technology changed (ingredient photos cut, prototype replaced, sample mode added, ingredient art by Hefeng Zhang, Claude model and SDK details, uv and Python versions). Make a plan for how to do this step by step before executing, show us the plan, and stop for our approval. Do not change application code. Remember our standing rules."
+**AI Response**: "Read aidlc-state.md, vision.md, technical-environment.md, technical-environment-proposed-changes.md (C-23 to C-27 still unapplied), pyproject.toml, uv.lock and the six code summaries. Wrote aidlc-docs/construction/plans/step4-doc-propagation-plan.md: Part A review and register (per-unit design review, application design check, propagation register, Checkpoint 1 for requirements/stories changes); Part B apply bottom to top (unit designs, application design, requirements.md [S4], stories.md [S4], vision.md, technical-environment.md, README.md if approved, consistency sweep); Part C verify (docs-only diff, unit suite, records) and Checkpoint 2, then commit and push to main. Questions Q1 to Q4 for the team. Facts gathered: requires-python >=3.12, venv Python 3.14.2, uv 0.13.13, anthropic 0.125.0, streamlit 1.68.0, default model claude-sonnet-5-5. No documents other than the plan, aidlc-state.md and audit.md changed; no code changed. Requirements/stories impact: none yet (to be determined in Part A). Stopping for plan approval."
+**Context**: Post-Construction Step 4 - plan written, awaiting team approval
+
+---
+## Step 4 - Plan Approved
+**Timestamp**: 2026-12-16T00:45:27Z
+**User Input**: "Approved, all recommended answers; start Part A"
+**AI Response**: "Recorded Q1 A, Q2 A, Q3 A, Q4 A in step4-doc-propagation-plan.md (status: approved). Starting Part A: per-unit design review, application design check, propagation register, then stop at Checkpoint 1."
+**Context**: Post-Construction Step 4 - plan approved; Part A started
+
+---
+## Step 4 - Plan Answers Confirmed by the Team
+**Timestamp**: 2026-12-16T00:47:56Z
+**User Input**: "We approve the plan. Our answers: Q1 A - mark changes [S4] after we approve them at Checkpoint 1; Q2 A - yes, fix only that README sentence; Q3 A - '3.12+ minimum; the team environment runs 3.14.2'; Q4 A - keep each open question and add its answer. Please write these answers after the [Answer]: tags in the plan file, log the approval in audit.md, then start Part A and stop at Checkpoint 1."
+**AI Response**: "Wrote the team's answers in full after the four [Answer]: tags in step4-doc-propagation-plan.md (same choices as the earlier 'all recommended' approval; no conflict)."
+**Context**: Post-Construction Step 4 - plan answers recorded
+
+---
+## Step 4 - Part A Complete; Checkpoint 1
+**Timestamp**: 2026-12-16T00:47:56Z
+**User Input**: "(none; Part A executed under the approved plan)"
+**AI Response**: "Reviewed the 8 design files and code summary of U1, U2, U3, U4, U5 and U1 sample mode (decisions U1-D1 to D23, U2-D1 to D16, U3-D1 to D24, U4-D1 to D15, U5-D1 to D13, S-D1 to S-D8) and the application design files; checked every file path named in them against the repository (read only; only historical kitchen.py / test_prototype.py / old llm_client.py paths missing). Wrote aidlc-docs/construction/step4-propagation-register.md. Requirements/stories impact: yes, proposed rows R-1 NFR-1.4 client path; R-2 FR-5.7 three end states (Plan B / no plan shown / Try again); R-3 new FR-10.6 data-file error and unreviewed dietary terms; R-4 FR-3.2 and US-REV-01 Scenarios 1 and 3 ('Needs review' status, warning line, OK / 'Looks right'); R-5 FR-10.5 and US-TRU-04 Scenarios 2 and 6 (turning on clears the session; flag not saved); R-6 requirements header and [S4] notes (story count stays 34). Also listed: application design rows AD-1 to AD-5, unit design UD-1, vision V-1 to V-6, technical environment T-1 to T-8, README RM-1. No document other than the plan, register, aidlc-state.md and audit.md changed; no code changed. Stopped at Checkpoint 1."
+**Context**: Post-Construction Step 4 - Checkpoint 1, awaiting approval of requirements/stories rows
+
+---
+## Step 4 - Checkpoint 1 Approved
+**Timestamp**: 2026-12-16T00:53:15Z
+**User Input**: "Approved R-1 to R-6 as written; start Part B"
+**AI Response**: "Recorded approval of register rows R-1 to R-6. Starting Part B: unit design files, application design, requirements.md [S4], stories.md [S4], vision.md, technical-environment.md, README.md sentence, consistency sweep."
+**Context**: Post-Construction Step 4 - Checkpoint 1 approved; Part B started
+
+---
+## Step 4 - Part B and Part C Complete; Checkpoint 2
+**Timestamp**: 2026-12-16T00:57:43Z
+**User Input**: "(none; Parts B and C executed under the approved plan and Checkpoint 1 approval)"
+**AI Response**: "Applied the register bottom to top. B1: u1-foundation logical-components.md notes kitchen.py / test_prototype.py deleted in U3. B2: application-design.md Section 10 now has the [U4], [U5] and [U1 Could] rows from component-methods.md; package trees in components.md and application-design.md add ui/plan_slot.py, navigation.py, session_reset.py, widgets banner.py, dietary_form.py, followup_section.py, services/registry.py, domain/requests.py, followup.py, assets/bag.webp, .streamlit/config.toml, flat test files; unit-of-work.md and unit-of-work-dependency.md: flat tests note, fixtures superseded by NFR-5.5 [B&T], U3 prototype clean-up marked done. B3: requirements.md [S4] header (Revision 3 approved), revision note, NFR-1.4, FR-5.7, FR-3.2, FR-10.5, new FR-10.6, Section 11 change summary. B4: stories.md [S4] header line, US-REV-01 Scenarios 1 and 3, US-TRU-04 Scenarios 2 and 6; 34 active stories. B5: vision.md update notes (model, prototype replaced), review-table note, new 2.8 sample mode, 2.9 ingredient icons by Hefeng Zhang, out-of-scope wording, answers to all 5 open questions. B6: technical-environment.md as-built note; Python 3.12+ minimum, team environment 3.14.2; uv 0.13.13; anthropic 0.125.0; streamlit 1.68; beta.messages.create + transform_schema, betas, retries, timeout; settings variables; sample client; Ollama untested; package tree; reference/dietary data review; review table wording; tests flat, 3 Wegmans fixtures, live marker, calorie spot check deferred; image-generation row; logging cap; data-file error; example code fixed (check_plan signature, plan_view.render args); technical-environment-proposed-changes.md C-23 to C-27 marked applied. B7: README.md prototype sentence in past tense. B8: sweep found only historical records (plans, proposals). C1: git diff shows only .md files (no src/, tests/, data/, pyproject.toml, uv.lock changes); edited table rows checked; no Mermaid touched; unit suite 422 passed, 4 live deselected. Requirements/stories impact: yes, exactly rows R-1 to R-6 as approved; nothing else. Stopped at Checkpoint 2; commit and push after approval."
+**Context**: Post-Construction Step 4 - Checkpoint 2, awaiting final approval
+
+---
+## Step 4 - Checkpoint 2 Approved
+**Timestamp**: 2026-12-16T00:59:49Z
+**User Input**: "yes i approve"
+**AI Response**: "Recorded final approval of Step 4 back-propagation. Updated aidlc-state.md, the plan and the register status. Checked for secrets (.env is git-ignored and not staged); committing all changes and pushing to main (team git rule). Step 4 complete; Operations not started."
+**Context**: Post-Construction Step 4 - approved; commit and push
+
+---

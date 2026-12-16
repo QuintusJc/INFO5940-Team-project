@@ -51,16 +51,25 @@ src/receiptchef/
 |   |   +-- shopping_list_view.py
 |   |   +-- notices.py
 |   |   +-- ingredient_icon.py   # [R3] (Could) C-27
+|   |   +-- banner.py            # [S4] app-shell banner (U1-D16)
+|   |   +-- dietary_form.py      # [S4] shared by Onboarding and Settings (U1-D14)
+|   |   +-- followup_section.py  # [S4] follow-up section shared by Generator and Planner (U5-D2)
 |   +-- session.py            # SessionStore (Q3: A)
+|   +-- plan_slot.py          # [S4] PlanSlot: separate Generator / Planner plan histories (U5-D1)
+|   +-- navigation.py         # [S4] page switching (U5-D3, U5-D12)
+|   +-- session_reset.py      # [S4] (Could) clears work when sample mode changes (S-D4)
 +-- services/                 # Layer 2: orchestration, no Streamlit imports
 |   +-- extraction_service.py # [R3] ReceiptExtractionService
 |   +-- recipe_pipeline.py
 |   +-- followup_service.py
 |   +-- planner_service.py
 |   +-- prompts.py            # Q4: A
+|   +-- registry.py           # [S4] Services dataclass + make_services (U1-D13, U3-D22)
 +-- domain/                   # Layer 3: models and pure functions, no I/O
 |   +-- models.py
 |   +-- results.py            # Result objects (Q11: B)
+|   +-- requests.py           # [S4] PlanRequest (U3-D17)
+|   +-- followup.py           # [S4] FollowUpContext, change sentences (U4-D1)
 |   +-- ingredients.py        # merge, duplicate flags, source labels
 |   +-- ingredient_art.py     # [R3] (Could) C-27 icon matching
 |   +-- calories.py
@@ -78,8 +87,12 @@ src/receiptchef/
     +-- sample_llm_client.py  # [R3] (Could) C-28 SampleLLMClient
 +-- assets/                   # [R3] static files restored from snapshot e797206 (D-15)
     +-- ingredient-catalog.json
-    +-- ingredients/*.webp    # bundled ingredient icons + bag.webp fallback (C-27)
+    +-- ingredients/*.webp    # bundled ingredient icons (C-27)
+    +-- bag.webp              # [S4] fallback icon and sample-mode placeholder image (C-27, S-D3)
     +-- kitchen.css, wordmark.woff2, kitchen-art.webp, OFL.txt   # app-shell banner (C-01, D-15)
+
+.streamlit/
++-- config.toml               # [S4] light theme colors (U1 app shell)
 
 data/
 +-- reference_recipes.json    # about 30 dishes per cuisine
@@ -89,7 +102,8 @@ data/
 tests/
 +-- fakes/fake_llm_client.py  # FakeLLMClient with recorded responses
 +-- strategies.py             # Hypothesis domain generators (PBT-07)
-+-- fixtures/receipts/ ...
++-- test_*.py, test_uN_*.py   # [S4] flat test files, unit prefix u1-u5; integration checkpoints are here too (U2-D13, U3-D15)
++-- fixtures/receipts/ ...    # [S4] 3 Wegmans receipts + reviewed expected files (NFR-5.5 [B&T])
 # [R3] fixtures/photos/ removed (NFR-5.9 cut); fixtures/receipts/ holds at least 3 receipts (NFR-5.5)
 
 .receiptchef/preferences.json # Q10: B, created at runtime, listed in .gitignore
@@ -576,6 +590,8 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 
 ### 10. [U3] Refinements From U3 Construction Design (2026-12-15)
 
+**[S4]** (2026-12-16) The **[U4]**, **[U5]** and **[U1 Could]** rows were copied from `component-methods.md` Section 10 so both documents match.
+
 | Item | Refinement | Decision |
 |---|---|---|
 | C-09 `PlanRequest` | `change: str \| None` (plain text; U4 turns a button action into a sentence) instead of `str \| FollowUpAction \| None`. Affects U4 only (not yet built) | U3-D1 |
@@ -585,6 +601,26 @@ class SampleLLMClient:             # [R3] (Could) implements LLMClient, C-28, D-
 | C-17 checks | `check_plan(plan, request, terms) -> list[CheckProblem]`; `changes_from_request(problems, plan, request) -> list[str]`; `purchase_label(plan)`; `is_blocking(problem) -> bool`; `confirmed_match(name, confirmed) -> bool` | BR-K1 to BR-K7, U3-D8 |
 | C-18 dietary | `find_conflicts(plan, dietary, terms) -> list[CheckProblem]` (scans ingredient names, dish names and steps; tags; free-text conflicts); `DietaryTerms` with `exceptions` and `includes` | U3-D3, U3-D5, U3-D6 |
 | C-25 loaders | `load_dietary_terms` rejects `reviewed_by: null`; `load_icon_catalog` accepts the catalog as a JSON list | U3-D4 |
+| C-09 / C-17 `PlanRequest` | Defined in `domain/requests.py`, re-exported by `services/recipe_pipeline.py` | U3-D17 |
+| C-15 ingredients | Adds `singular(word)` (public) and `names_match(a, b) -> bool` | U3-D18 |
+| C-17 checks | `check_plan(plan, request, terms, other_restriction_conflicts: list[str] = [])`; `changes_from_request(problems) -> list[str]` | U3-D19, U3-D23 |
+| C-12 prompts | `generation_prompt(request, references, do_not_use)`; `revision_prompt(request, previous: MealPlan \| None, problems, format_error, references, do_not_use)` | U3-D19 |
+| Registry | `Services(llm_client, extraction, pipeline, icons)`; `make_services(llm, reference, terms, icons=None)` | U3-D22 |
+| **[U4]** C-10 `FollowUpContext` | Defined in `domain/followup.py` (plan, confirmed, description, preferences, dietary, conversation, source); `handle_action(action, context, on_progress=None)`, `handle_chat(text, context, on_progress=None)`; `__init__(llm, pipeline, terms)`; `FollowUpResult.kind` adds `answer`; `domain/followup.new_preferences(action, prefs)` | U4-D1, U4-D8, U4-D13, U4-D14 |
+| **[U4]** C-12 prompts | `explain_prompt(context, dish_index, step_index)`; `chat_prompt(context, text)`; schemas `ExplanationSchema`, `ChatReplySchema(kind, text, change)` | BR-Q1, BR-Q2 |
+| **[U4]** C-13 / C-14 | `FollowUpAction.drop_dish_indexes: list[int]` (additive); `FollowUpResult.additional: list[DishAdditional]`, `error_kind` (additive) | U4-D3, U4-D4 |
+| **[U4]** C-20 `additional_items(plan) -> list[DishAdditional]` | Additional and assumed-pantry items per dish (was `dict[int, list[RecipeIngredient]]`) | BR-A7 |
+| **[U4]** C-06 `followup_panel.render(plan, conversation, notice, can_go_back)`; `plan_view.render(..., explanations=None)` | Panel returns an action, chat text or "back" | frontend-components |
+| **[U5]** C-11 PlannerService | `propose(description, preferences, dietary, on_progress=None)`; `from_generator(result, preferences, confirmed) -> PlannerState(result, preferences, confirmed)`; `shopping_list(plan, confirmed, marks, unmarked)`; `followup_confirmed(confirmed, have)` | U5-D11, BR-F2p |
+| **[U5]** C-20 shopping | `parse_quantity(text)`, `combine_quantities(quantities)`, `shopping_key(name)`, `build_shopping_list(plan, confirmed, marks, unmarked)` | BR-L1 to BR-L6, U5-D13 |
+| **[U5]** C-07 | `PlanSlot(store, "generator" \| "planner")` replaces `planner_state()`; `SessionStore` adds `raw`/`set_raw` and Planner keys (description, confirmed, accepted, from_generator, marks, unmarked) | U5-D1 |
+| **[U5]** C-06 widgets | `followup_section.Section(slot, services, dietary, confirmed, description, source, key_prefix, handoff).render(title)` (moved from `generator.py`); `followup_panel.render(..., key_prefix="fup")`; `preference_form.render(current, free_text, key_prefix, submit_label, disabled)`; `shopping_list_view.render(sl, catalog) -> tuple[set[str], set[str]]` (keys marked, keys unmarked) | U5-D2, U5-D9, BR-L7 |
+| **[U5]** C-01 helper | `ui/navigation.register(pages)`, `go_to(name) -> bool` | U5-D3, U5-D12 |
+| **[U5]** Registry | `Services.planner` (same `make_services` signature) | U1-D13 pattern |
+| **[U1 Could]** C-28 | `SampleLLMClient(recorded: SampleResponses)` implements `vision_json` / `text_json`; recordings keyed `"ReceiptExtractionSchema"` and `"GenerationSchema"` (not `"MealPlan"`); unrecorded -> `unavailable("sample_mode")` | S-D1, S-D2 |
+| **[U1 Could]** C-25 loaders | `load_sample_responses(path)`, `placeholder_image(path)` (bundled bag icon) | S-D3 |
+| **[U1 Could]** C-01 / C-07 | `build_services(config, sample=False)`; `show_setup_message(store)` offers sample mode; `SessionStore.sample_mode()` / `set_sample_mode(on)`; `ui/session_reset.clear_work(state)`, `set_sample_mode(store, on)`; `notices.sample_banner()` | S-D4, S-D5, S-D7 |
+| **[U1 Could]** C-06 | `followup_panel.render(..., sample_mode=False)`; `followup_section.Section(..., sample_mode=False)` | BR-S12 |
 | `services/registry.py` | `Services.pipeline`; `make_services(llm, reference, terms)` | U1-D13 pattern |
 | C-06 widgets | `plan_view.render(result, dietary, catalog=None)`; `preference_form.render(current)` | frontend-components |
 

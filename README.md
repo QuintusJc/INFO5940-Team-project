@@ -12,7 +12,7 @@ The app is being built through the AI-DLC workflow (Construction, December 14-16
 
 **Scope change (2026-12-14):** ingredient-photo recognition (fridge, pantry, or counter photos) was cut from the MVP because it could not be finished by the team's December 11 cut point. Generator starts from receipts; items bought without a receipt can be added by hand.
 
-**Early prototype:** a prototype built before Construction (a dish-photo mode and a single-receipt flow) is kept for reference on the branch `prototype/reference-snapshot`. Its image preparation, review-table layout, grocery-list layout, and ingredient icons are being adapted into the new app. Its dish-photo mode and dish-image prompt are out of scope and are not part of the app.
+**Early prototype:** a prototype built before Construction (a dish-photo mode and a single-receipt flow) is kept for reference on the branch `prototype/reference-snapshot`. Its image preparation, review-table layout, grocery-list layout, and ingredient icons were adapted into the new app, which replaced the prototype; everything else was rebuilt through the AI-DLC workflow. Its dish-photo mode and dish-image prompt were dropped and are not part of the app.
 
 ## Run the app
 

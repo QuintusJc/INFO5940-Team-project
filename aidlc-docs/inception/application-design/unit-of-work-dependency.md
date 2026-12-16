@@ -75,7 +75,7 @@ All communication is in-process Python calls inside one Streamlit app; there are
 | Gate | Affects | Effect |
 |---|---|---|
 | Owners agreed at Thursday meeting | All units | **[R2]** Cleared: owners recorded 2026-12-05 |
-| Receipt fixtures collected and blurred **[R3]** (Wegmans + at least 2 more, by 2026-12-15 noon) | U2 | **[R3]** U2 code may be generated before; the live receipt test and U2 Gate 2 wait |
+| Receipt fixtures collected and blurred **[R3]** (Wegmans + at least 2 more, by 2026-12-15 noon; **[S4]** delivered as 3 Wegmans receipts with store-masked card numbers, NFR-5.5 [B&T]) | U2 | **[R3]** U2 code may be generated before; the live receipt test and U2 Gate 2 wait |
 | ~~**[R2]** 6 photo fixtures; photo cut decision~~ | - | **[R3]** Cut / applied 2026-12-14 |
 | `dietary_terms.json` **[R3]** drafted by AI, then reviewed and corrected by the team (R3-Q13 B) | U3 | Dietary-check code generation waits for the review; other U3 steps may proceed; the draft is not used before review |
 | Team review of `reference_recipes.json` | U3 | U3 not marked complete until reviewed |
@@ -85,6 +85,6 @@ All communication is in-process Python calls inside one Streamlit app; there are
 **[R3]** Units are now built one after another in one session (R3-Q2 A), so the Revision 2 parallel guidance applies only where noted:
 
 - **Shared files**: U2 owns `ui/pages/generator.py` and U3 owns `services/prompts.py`; later units add new sections or functions only (shared-file rule in `unit-of-work.md` Section 3).
-- **U3 tests**: use a sample `ConfirmedIngredientList` fixture in `tests/u3_recipe_engine/` (**[R3]** including peanuts for Journey B), so U3 tests do not depend on U2 internals.
+- **U3 tests**: use a sample `ConfirmedIngredientList` fixture in ~~`tests/u3_recipe_engine/`~~ **[S4]** `tests/u3_data.py` (**[R3]** including peanuts for Journey B), so U3 tests do not depend on U2 internals.
 - **U4 before U5**: U4 creates `domain/shopping.py` with `additional_items`; U5 owns the file and adds the rest, and adds `followup_panel.render(...)` to the Planner page in its own Code Generation.
 - **Model changes**: any change to an existing field in `models.py` or `results.py` needs a note in the changing unit's Functional Design (Q4 A); **[R3]** Shuyi approves for the team (R3-Q3 A), and the standing rule applies: check whether `requirements.md` and `stories.md` are affected and ask the user if they are.

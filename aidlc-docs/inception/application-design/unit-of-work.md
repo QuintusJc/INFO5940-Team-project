@@ -60,7 +60,7 @@ ReceiptChef is **one deployable application** (a local Streamlit app). The five 
   - Block confirmation until review is complete and at most 60 rows; produce `ConfirmedIngredientList`
 - **Provides**: `ConfirmedIngredientList` in SessionStore (unchanged contract for U3-U5); the Generator page skeleton
 - **Uses**: U1 (models including `ExtractedItem`, `LLMClient`, SessionStore, logging, notices)
-- **Prerequisite** **[R3]** (R3-Q12 B): receipt fixtures (the Wegmans receipt from the prototype sample plus at least 2 more, blurred, with expected-ingredients JSON) in `tests/fixtures/receipts/` by 2026-12-15 noon ET. U2 Code Generation may start before then using `FakeLLMClient`; the live receipt test and U2 Gate 2 wait for the fixtures. **Open**: the Wegmans receipt *image* is not in the repository (the prototype has only its 13 extracted lines); whoever has it adds it with the other fixtures.
+- **Prerequisite** **[R3]** (R3-Q12 B): receipt fixtures (the Wegmans receipt from the prototype sample plus at least 2 more, blurred, with expected-ingredients JSON) in `tests/fixtures/receipts/` by 2026-12-15 noon ET. **[S4]** Superseded by NFR-5.5 [B&T]: delivered as 3 Wegmans receipts (third added 2026-12-16) with store-masked card numbers and team-reviewed expected files; the prototype sample image was not used. U2 Code Generation may start before then using `FakeLLMClient`; the live receipt test and U2 Gate 2 wait for the fixtures. **Open**: the Wegmans receipt *image* is not in the repository (the prototype has only its 13 extracted lines); whoever has it adds it with the other fixtures.
 - **Definition of done**: Journey A steps 1-5 and **[R3]** Journey B steps 2-3 (receipt version) pass with `FakeLLMClient` and one manual real-API run; live receipt test reports the extraction percentage; PBT invariants for merging (no non_food rows; every food item appears exactly once with its source label; every unclear item stays "needs review" until resolved)
 
 ### U3 Recipe Engine
@@ -75,7 +75,7 @@ ReceiptChef is **one deployable application** (a local Streamlit app). The five 
 - **Provides**: `RecipePipeline.run(PlanRequest) -> PipelineResult`; plan view widget
 - **Uses**: U1; U2's confirmed list at integration (a sample confirmed list until U2 is ready, Q2 A)
 - **Data gate** **[R3]** (R3-Q13 B, replaces Follow-Up 2 A): after U3 Functional Design defines the format, AI drafts `data/dietary_terms.json`; the team reviews and corrects it; Code Generation for the dietary check (C-18 and the dietary part of C-17) starts only after that review. Other U3 steps proceed meanwhile. The draft is never used by code before review (no placeholder).
-- **[R3] Prototype clean-up at the end of U3** (R3-Q9 A): once `match_icon` exists, delete `src/receiptchef/kitchen.py` and `tests/test_prototype.py`; their sample data is read from snapshot `e797206` by the U1 Could slot.
+- **[R3] Prototype clean-up at the end of U3** (R3-Q9 A): once `match_icon` exists, delete `src/receiptchef/kitchen.py` and `tests/test_prototype.py`; their sample data is read from snapshot `e797206` by the U1 Could slot. **[S4] Done** at U3 Gate 2 (U3-D16, commit `4e51005`).
 - **Definition of done**: Journey A steps 6-7, Journey B steps 1 and 4-6 and 8 (**[R3]** using a sample confirmed list that includes peanuts until U2 is ready), Journey C step 1 pass; **[R3]** if the Could slot is reached, US-RES-01 Scenario 4 (icons) passes; "at most 3 generation calls" tested with `FakeLLMClient`; PBT invariants for calorie totals and checks; team has reviewed the AI-drafted `reference_recipes.json`
 
 ### U4 Follow-Up
@@ -116,6 +116,8 @@ src/receiptchef/
 +-- domain/    (models, results, ingredients, calories, checks, dietary, reference_search, shopping)
 +-- infra/     (config, llm_client, image_prep, preferences_store, data_loader, logging_setup)
 ```
+
+> **[S4] As built (2026-12-16)**: tests are flat files in `tests/` with a unit prefix (`test_u2_*.py` to `test_u5_*.py`; U1 files and `test_u1_sample_*.py`), and the integration checkpoints live in those files (U2-D13, U3-D15). The unit folders and `tests/integration/` below were not created.
 
 **Deviation from the default monolith pattern**: `code-generation.md` suggests `src/{unit-name}/` for multi-unit monoliths. ReceiptChef keeps the approved **layered source layout** instead, because units cut across layers (for example U3 has domain, service, and UI parts). Units are tracked by **file ownership** (table below). Tests follow the unit pattern:
 
@@ -169,7 +171,7 @@ tests/
 
 ## 5. Integration Checkpoints (Q6 A)
 
-After each unit, run the journey steps that unit enables: automated with `FakeLLMClient` (in `tests/integration/`) and **one manual run with the real API**.
+After each unit, run the journey steps that unit enables: automated with `FakeLLMClient` (~~in `tests/integration/`~~ **[S4]** in the flat `tests/` folder; see `construction/build-and-test/integration-test-instructions.md`) and **one manual run with the real API**.
 
 | After | Checkpoint |
 |---|---|
@@ -189,7 +191,7 @@ After each unit, run the journey steps that unit enables: automated with `FakeLL
 |---|---|---|---|
 | Unit owners agreed and recorded | Whole team | **[R2]** Done: recorded 2026-12-05 (Section 1) | ~~Construction start~~ (cleared) |
 | **[R3]** Revision 3 approved | Shuyi for the team (R3-Q3 A) | 2026-12-14 evening | All Construction |
-| **[R3]** Receipt fixtures (R3-Q12 B): the Wegmans receipt from the prototype sample plus at least 2 more (other stores preferred), card numbers and loyalty IDs blurred, each with an expected-ingredients JSON, in `tests/fixtures/receipts/` | Team (the Wegmans image's owner adds it; collectors of the other 2 to be named by the team) | 2026-12-15 noon ET | U2 live receipt test and U2 Gate 2 (U2 code may be generated before) |
+| **[R3]** Receipt fixtures (R3-Q12 B; **[S4]** delivered as 3 Wegmans receipts with store-masked card numbers, NFR-5.5 [B&T]): the Wegmans receipt from the prototype sample plus at least 2 more (other stores preferred), card numbers and loyalty IDs blurred, each with an expected-ingredients JSON, in `tests/fixtures/receipts/` | Team (the Wegmans image's owner adds it; collectors of the other 2 to be named by the team) | 2026-12-15 noon ET | U2 live receipt test and U2 Gate 2 (U2 code may be generated before) |
 | ~~**[R2]** 6 photo fixtures~~ | - | - | **[R3] Cut** with the photo part |
 | ~~**[R2]** Photo cut decision (end of 2026-12-11)~~ | - | - | **[R3] Applied** 2026-12-14 (team decision 1) |
 | **[R3]** `data/dietary_terms.json` drafted by AI in the format defined by U3 Functional Design (R3-Q13 B) | AI | Right after U3 Gate 1 | Team review |

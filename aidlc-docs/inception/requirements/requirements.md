@@ -1,7 +1,7 @@
 # ReceiptChef - Requirements
 
-**Status**: Revision 3 for team review (ingredient photos cut; prototype as reference; Construction re-plan). Revision 2 approved 2026-12-05. Revision 1 approved 2026-11-24.
-**Date**: 2026-11-24 (Revision 1); 2026-12-05 (Revision 2); 2026-12-14 (Revision 3)
+**Status**: **[S4]** Revision 3 approved 2026-12-14 (ingredient photos cut; prototype as reference; Construction re-plan), with Build and Test updates (2026-12-15/16) and Step 4 back-propagation (2026-12-16). ~~Revision 3 for team review~~. Revision 2 approved 2026-12-05. Revision 1 approved 2026-11-24.
+**Date**: 2026-11-24 (Revision 1); 2026-12-05 (Revision 2); 2026-12-14 (Revision 3); 2026-12-16 (Step 4)
 **Sources**: `vision.md`, `technical-environment.md`, `README.md`, `requirement-verification-questions.md` (Q1-Q25), `requirement-clarification-questions.md` (CQ1-CQ4), `photo-recognition-change-questions.md` (CR-Q1 to CR-Q19), `photo-recognition-clarification-questions.md` (CR-CQ1 to CR-CQ4), `scope-cut-replan-questions.md` (R3-Q1 to R3-Q13)
 
 > **Revision 2 (2026-12-05)**: adds ingredient-photo recognition after TA milestone feedback (commit `51ca0e2` updated `vision.md` and `README.md`). Changed or new items are marked **[R2]**. Photo-specific requirements are **Should** priority (CR-CQ4: A). See Section 9 for the change summary.
@@ -9,6 +9,8 @@
 > **Revision 3 (2026-12-14)**: the 2026-12-11 photo cut point passed, so all ingredient-photo work is **cut** under the CR-CQ4 A cut rule. The prototype committed outside the workflow (`07ef6ac`, snapshot `e797206` on branch `prototype/reference-snapshot`) is reference only; two of its features are adopted as **Could** requirements (ingredient art, sample mode). Cut items are kept in ~~strikethrough~~ for traceability. Changed or new items are marked **[R3]**. See Section 10 for the change summary.
 
 > **[B&T] Build and Test (2026-12-15)**: NFR-5.7 (calorie spot check script) is **deferred** by team decision; marked **[B&T]**. **2026-12-16**: NFR-5.5 reworded by team decision to match the delivered fixtures (3 Wegmans receipts instead of the prototype sample plus other stores; third added 2026-12-16; store-masked card numbers accepted instead of blurring). No other requirement changed.
+
+> **[S4] Step 4 back-propagation (2026-12-16)**: after Construction, each unit's final design was reviewed against this document (`construction/step4-propagation-register.md`). The team approved rows R-1 to R-6 (Checkpoint 1): NFR-1.4, FR-5.7, FR-3.2 and FR-10.5 now describe the built behavior, and FR-10.6 is new. Changed items are marked **[S4]**, with old text in ~~strikethrough~~. See Section 11.
 
 ---
 
@@ -163,7 +165,7 @@ Priority uses MoSCoW. Every requirement below is **Must** unless marked otherwis
 | ID | Requirement |
 |---|---|
 | FR-3.1 | The combined ingredient list is shown in one editable table before any recipe is generated. |
-| FR-3.2 | **[R3]** Unclear rows are visually highlighted and show, side by side: the best-guess name, the plain-language explanation, and the original text (the raw receipt line). |
+| FR-3.2 | **[R3]** Unclear rows are visually highlighted and show, side by side: the best-guess name, the plain-language explanation, and the original text (the raw receipt line). **[S4]** Because the editable table cannot color rows, "highlighted" means: the row shows "Needs review" in a status column, and a warning line above the table shows the raw receipt line, the best-guess name, and the explanation side by side. The row is resolved by ticking "OK" in the table, clicking "Looks right" on its warning line, renaming it, or removing it. |
 | FR-3.3 | The user can rename, remove, and add ingredients, including pantry staples (oil, salt, rice, soy sauce, etc.). |
 | FR-3.4 | **[R2]** Quantities read from the receipt are shown in a read-only "on receipt" column. They are informational only and are never treated as the amount available. Rows added by the user leave this column empty. **[R3]** |
 | FR-3.5 | There is no "amount available" input. Recipes state the amount they need; the user decides whether they have enough. |
@@ -192,7 +194,7 @@ Priority uses MoSCoW. Every requirement below is **Must** unless marked otherwis
 | FR-5.4 | **Step 3 - Calculate**: the app computes each dish's calorie total and the plan's combined total in Python from the model's per-ingredient estimates. |
 | FR-5.5 | **Step 4 - Check**: the app checks the plan against: total time vs. limit, each dish's calories vs. range, cuisine, dish count, dietary preferences, and whether each ingredient is on the confirmed list (if not, it must be listed as an additional ingredient or an assumed pantry item). |
 | FR-5.6 | **Step 5 - Revise**: if any check fails, the app sends the specific problems back to the model and asks for a revision. At most **2 revisions** (at most **3 generation calls** per request). |
-| FR-5.7 | If the plan still fails after 2 revisions, the app stops and presents the conflict explanation and Plan B (FR-7). |
+| FR-5.7 | **[S4]** ~~If the plan still fails after 2 revisions, the app stops and presents the conflict explanation and Plan B (FR-7).~~ If the plan still fails after 2 revisions (3 generation calls), the app stops, and the request ends in one of three ways: (a) only time, calorie, cuisine, or dish-count problems remain: the app presents the conflict explanation and Plan B (FR-7); (b) a dietary, unconfirmed-ingredient, or impossible calorie-estimate problem remains: **no plan is shown**, and the app says it could not find a safe plan (for a dietary problem) or could not create a plan that passes its checks (otherwise), and suggests trying again or changing the choices; (c) the model never returned valid output: the app shows the friendly error with "Try again" (FR-10.1). Invalid output counts as one of the 3 calls. |
 | FR-5.8 | All model output is parsed as JSON and validated against a schema before use. No model output is ever executed. |
 | FR-5.9 | Recipe-generation output is limited to 4,000 output tokens per model call. |
 
@@ -257,7 +259,8 @@ Priority uses MoSCoW. Every requirement below is **Must** unless marked otherwis
 | FR-10.2 | On any error, the user's ingredient list, preferences, current plan, and conversation are kept. |
 | FR-10.3 | **[R3]** A progress indicator is shown during every model call. During extraction it names the receipt being read (for example, "Reading receipt 2 of 3"). |
 | FR-10.4 | If the API key is missing, the app shows a setup message pointing to `.env.example` instead of crashing. |
-| FR-10.5 | **[R3] (Could)** Sample mode (R3-Q11): the user can turn on "Sample mode" from the setup message (no API key) or from Settings (for example, when API credits run out). In sample mode the Generator runs Journey A on a bundled sample receipt using bundled recorded model responses and makes **no API calls**. Every sample screen is labeled "Sample - saved example data". The recorded plan still goes through the Python checks against the user's saved dietary preferences; if it conflicts, the app says the sample does not fit the saved preferences and does not show it (FR-1.8, A-10). Actions that need a new model response (follow-up buttons other than "Identify additional ingredients to buy", chat, Planner free-text requests) are disabled with a short explanation. |
+| FR-10.5 | **[R3] (Could)** Sample mode (R3-Q11): the user can turn on "Sample mode" from the setup message (no API key) or from Settings (for example, when API credits run out). In sample mode the Generator runs Journey A on a bundled sample receipt using bundled recorded model responses and makes **no API calls**. Every sample screen is labeled "Sample - saved example data". The recorded plan still goes through the Python checks against the user's saved dietary preferences; if it conflicts, the app says the sample does not fit the saved preferences and does not show it (FR-1.8, A-10). Actions that need a new model response (follow-up buttons other than "Identify additional ingredients to buy", chat, Planner free-text requests) are disabled with a short explanation. **[S4]** Turning sample mode on or off clears the current receipts, ingredient list, plans, and conversation, so real and sample data never mix; dietary preferences stay. The sample-mode setting is not saved: after a restart the app is back in the normal flow. |
+| FR-10.6 | **[S4]** If a bundled data file (`data/reference_recipes.json`, `data/dietary_terms.json`, the ingredient icon catalog) is missing or invalid, or `data/dietary_terms.json` is not marked as reviewed by the team (R3-Q13), the app shows a message that names the file and the reason and asks for a fresh copy of the data folder, instead of crashing. An unreviewed dietary term list is never used. |
 
 ---
 
@@ -270,7 +273,7 @@ Priority uses MoSCoW. Every requirement below is **Must** unless marked otherwis
 | NFR-1.1 | Python 3.12+, managed with **uv** only; configuration in `pyproject.toml`; `uv.lock` committed. |
 | NFR-1.2 | Streamlit UI; Anthropic Python SDK (direct, no LangChain / LlamaIndex / CrewAI); Pydantic v2 for every structured object; Pillow for image handling; python-dotenv for configuration. |
 | NFR-1.3 | Model `claude-sonnet-5-5`, read from the `RECEIPTCHEF_MODEL` environment variable (teams may use `claude-haiku-5-5` in development). **[U1]** If the model refuses a request on safety grounds, the API's server-side fallback may complete it with another model (U1 Q1 A, 2026-12-14); a request that is still refused is shown as a "Try again" error. |
-| NFR-1.4 | All model calls go through a single client module (`src/receiptchef/llm_client.py`), so the provider can be swapped (backup: local Ollama vision model). |
+| NFR-1.4 | **[S4]** All model calls go through a single client module, `src/receiptchef/infra/llm_client.py` (~~`src/receiptchef/llm_client.py`~~; path from Application Design D-6), so the provider can be swapped. Sample mode (FR-10.5) uses a second implementation of the same `LLMClient` protocol (`infra/sample_llm_client.py`) that never calls the network. A local Ollama vision model remains a possible backup; it was not built or tested. |
 | NFR-1.5 | Layout: application code in `src/receiptchef/`, tests in `tests/`, bundled data in `data/`. No application code in `aidlc-docs/`. |
 | NFR-1.6 | **[R2] [R3]** Prohibited: OCR libraries, separate image-recognition models or services (for example, YOLO, Google Cloud Vision, AWS Rekognition; receipts are read by Claude vision only), external nutrition APIs, any database (SQLite, PostgreSQL, Firebase), image-generation APIs (the app never generates images; the bundled ingredient icons of FR-6.7 are static files), Flask / Django / React, `eval()` / `exec()` / `pickle`, pip / poetry / conda, black / flake8 / isort. |
 | NFR-1.7 | The only persistent file the app writes is the dietary preferences JSON file (FR-1.4). This is an approved exception to the earlier "session-only" rule and is not a database. |
@@ -435,3 +438,17 @@ The Security Baseline extension is disabled (Q23), but these project-specific ba
 | Constraints | Deadline 11:59 PM ET; Construction 2026-12-14 to 12-16; Could items rule; prototype reference rule |
 | Assumptions | A-4, A-7 narrowed; A-8, A-9 cut; new A-10 (sample mode respects dietary preferences), A-11 (Could items and R3-Q5) |
 | Unchanged | FR-1, FR-4, FR-5, FR-7, FR-8, FR-9.1 to 9.10, NFR-4, NFR-6.1 / 6.2, NFR-7, extension configuration |
+
+## 11. [S4] Change Summary (Step 4 Back-Propagation, 2026-12-16)
+
+Source: `construction/step4-propagation-register.md` rows R-1 to R-6, approved by the team at Checkpoint 1 (2026-12-16).
+
+| Row | Requirement | Change | Design source |
+|---|---|---|---|
+| R-1 | NFR-1.4 | Client path `infra/llm_client.py`; sample client as a second protocol implementation; Ollama backup not built | D-6, C-28 |
+| R-2 | FR-5.7 | Three end states after 3 calls: Plan B, no plan shown, or "Try again" | U3-D7, U3-D8, U3-D21, BR-B6 |
+| R-3 | FR-10.6 (new) | Data-file error message; unreviewed dietary term list never used | U3-D4, U3-D22 |
+| R-4 | FR-3.2 | "Highlighted" = "Needs review" status plus warning line; resolved by OK, "Looks right", rename, or remove | U2-D10, U2-D11, U2-D16 |
+| R-5 | FR-10.5 | Turning sample mode on also clears the session; the setting is not saved | S-D4, S-D5 |
+| R-6 | Header | Revision 3 marked approved; Step 4 note added | `aidlc-state.md` |
+| Unchanged | All other requirements | Checked against U1 to U5 and sample-mode decisions; see the register's "no change" table | - |

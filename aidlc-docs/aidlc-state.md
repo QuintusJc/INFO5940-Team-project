@@ -122,6 +122,15 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 - [x] vision.md and README.md updated (R3-Q7 A); technical-environment proposals C-14 to C-22 withdrawn, C-23 to C-27 proposed
 - [x] Team approval of Revision 3 (2026-12-14T23:09:35Z; A-11, A-10, US-REV-02 Scenario 6 confirmed)
 
+## Step 4 - Final Design Review and Back-Propagation (2026-12-16)
+Documents only; no application code changes. Plan: `construction/plans/step4-doc-propagation-plan.md`
+- [x] Plan written and approved (2026-12-16; Q1 A, Q2 A, Q3 A, Q4 A)
+- [x] Part A: per-unit review and propagation register (`construction/step4-propagation-register.md`) - at Checkpoint 1, awaiting approval of rows R-1 to R-6
+- [x] Checkpoint 1 approved (2026-12-16, R-1 to R-6 as written)
+- [x] Part B: applied bottom to top (unit design UD-1; application design AD-1 to AD-5; requirements.md [S4] R-1 to R-6; stories.md [S4] US-REV-01, US-TRU-04; vision.md V-1 to V-6; technical-environment.md T-1 to T-8 and C-23 to C-27 marked applied; README.md prototype sentence; consistency sweep)
+- [x] Part C: docs-only diff confirmed; unit suite 422 passed, 4 live deselected
+- [x] Checkpoint 2 approved (2026-12-16); committed and pushed to main
+
 **Standing rules for Construction (user, 2026-12-14)**: on every document update, check impact on `requirements.md` and `stories.md` and prompt the user if impacted; record any design decision made during Code Generation in the documentation before proceeding.
 
 **Team git rule (2026-12-15)**: after each approved Construction gate, commit and push all current changes straight to `main`.
@@ -129,6 +138,6 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Build and Test complete (approved 2026-12-15)
-- **Next Stage**: none this session (Operations is a placeholder and out of scope). All receipt fixture items closed; remaining: manual click-through
+- **Next Stage**: none: Step 4 doc back-propagation complete (approved 2026-12-16); Operations is a placeholder and out of scope. All receipt fixture items closed; remaining: manual click-through
 - **[R3] Open items**: receipt fixtures: 3 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy: expected files reviewed 2026-12-15 by ShuYi Wang; third = Wegmans Ithaca fruit receipt, added 2026-12-16 instead of the prototype's sample image, expected file reviewed 2026-12-16 by ShuYi Wang; NFR-5.5 reworded to match); team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); ~~team review of data/reference_recipes.json~~ done 2026-12-15 (ShuYi Wang); team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22

@@ -176,7 +176,7 @@ Each change lists the current text, the proposed text, and the requirement it co
 
 # [R3] Proposed Changes C-23 to C-27: Photo Cut and Prototype Features (2026-12-14)
 
-**Status**: **Proposed for team review. Not applied.** `technical-environment.md` has not been edited (same rule as CR-Q12: A).
+**Status**: **[S4] Applied to `technical-environment.md` on 2026-12-16** (Step 4, team request), in their final as-built form: C-25 uses the delivered 3 Wegmans receipts (NFR-5.5 [B&T]); C-26 also covers the AI-drafted, team-reviewed `reference_recipes.json`; C-23 places `SampleLLMClient` in `infra/sample_llm_client.py`, beside `infra/llm_client.py`. ~~Proposed for team review. Not applied. `technical-environment.md` has not been edited (same rule as CR-Q12: A).~~
 **Basis**: `requirements.md` Revision 3 (FR-6.7, FR-9.11, FR-10.5, NFR-1.6, NFR-5.1, NFR-5.5, NFR-5.11), `components.md` D-13 to D-15.
 
 ## C-23 Single client module

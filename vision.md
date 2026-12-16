@@ -13,6 +13,8 @@ ReceiptChef will offer two main features in the same app:
 
 The product will use the Anthropic Claude API with `claude-sonnet-5-5` to interpret receipts, generate recipes, estimate calories, and answer follow-up questions. The MVP will run as a local web application.
 
+> **Update (2026-12-16, after Construction):** the MVP is built as a local Streamlit app. It calls `claude-sonnet-5-5` by default; the model can be changed with the `RECEIPTCHEF_MODEL` setting. An early prototype, built before the AI-DLC Construction phase (a dish-photo mode and a single-receipt flow), has been **replaced** by the new app. The prototype is kept for reference on the branch `prototype/reference-snapshot`. Its image preparation, review-table layout, grocery-list layout, and ingredient icons were adapted. Its dish-photo mode and dish-image prompt are not part of the app. Two optional features were also built: sample mode (2.8) and ingredient icons (2.9).
+
 ## 2. MVP Features in Scope
 
 ### 2.1 Onboarding and Dietary Preferences
@@ -39,6 +41,8 @@ The app will show a combined ingredient list before generating recipes. Users ca
 The list will show which receipt each item came from, or that the user added it. Unclear items will be presented for confirmation rather than silently treated as correct. If an image cannot be read or is not a grocery receipt, the app will ask for a clearer upload.
 
 Recipes will be based on the confirmed ingredient list. The app will not assume that everything on a receipt is still available or that the purchased quantity is the amount remaining.
+
+> **As built (2026-12-16):** an unclear item is marked "Needs review" in the table, with a note above the table showing the receipt line, the best guess, and a short explanation. The user resolves it by ticking "OK", clicking "Looks right", renaming it, or removing it.
 
 ### 2.3 Recipe Preferences
 
@@ -127,13 +131,22 @@ Planner will show individual dish calorie estimates, the estimated total calorie
 
 Users can also move from Generator to Planner when they decide to buy ingredients needed for a suggested recipe. Shopping lists will be based on the current recipes and quantities rather than generated independently of the meal plan.
 
+### 2.8 Sample Mode (Optional, Added 2026-12-14, Built)
+
+Sample mode lets the team demo the receipt-to-recipe flow without an API key or API credits. It is offered on the setup message when no API key is set, and it can be turned on in Settings. It uses a saved Wegmans receipt and saved model responses, makes no API calls, and labels every sample screen "Sample - saved example data". Saved dietary preferences still apply: if the saved sample plan conflicts with them, it is not shown. Actions that would need a new model response are disabled with a short explanation. Turning sample mode on or off clears the current session's data, and the setting is not saved after a restart.
+
+### 2.9 Ingredient Icons (Optional, Added 2026-12-14, Built)
+
+Recipe ingredient lists and shopping-list lines show small pixel-art ingredient icons drawn by **Hefeng Zhang**. A grocery-bag icon is shown when no icon matches. The icons are static files bundled with the app and are decorative only: ingredient names and quantities are always shown as text. The app never generates images.
+
 ## 3. Features Explicitly Out of Scope
 
 The MVP will not include:
 
 - Ingredient photos (fridge, pantry, or counter), cut on 2026-12-14.
 - Recognition of cooked or finished dishes from photos.
-- Generated images of recipes or dishes.
+- Generated images of recipes, dishes, or anything else (the only images the app shows are the bundled ingredient icons).
+- The early prototype's dish-photo mode and dish-image prompt.
 - Non-English receipt support.
 - More than three receipt images in one request.
 - More than three dishes in one plan.
@@ -150,8 +163,15 @@ The MVP will not include:
 
 The main product flow is defined above. We will resolve the following details through team discussion and the AI-DLC Inception process:
 
+> **Update (2026-12-16):** all five questions were answered during Inception and Construction. Each answer is shown below with the requirement it became (`aidlc-docs/inception/requirements/requirements.md`).
+
 - Which local supermarket receipt formats should we prioritize for testing?
+  - **Answer:** Wegmans for the MVP. The tests use 3 real Wegmans receipts, each with a team-reviewed list of the expected ingredients (NFR-5.5).
 - How should the app present unfamiliar abbreviations or products that need user confirmation?
+  - **Answer:** the item is marked "Needs review", with the receipt line, a best-guess name, and a plain-language explanation; the user confirms, renames, or removes it before the list can be confirmed (FR-3.2, FR-2.4).
 - When a recipe depends on the amount of an ingredient available, how should the app ask the user to clarify it?
+  - **Answer:** it does not ask. Quantities read from the receipt are shown as "On receipt" for information only; recipes state the amount they need, and the user decides whether they have enough (FR-3.4, FR-3.5).
 - How long should dietary preferences be stored, and how can users clear them?
+  - **Answer:** they are saved in a local file on the user's computer until the user clicks "Clear preferences" in Settings (FR-1.4, FR-1.6).
 - How should receipt images be handled after the ingredients have been extracted?
+  - **Answer:** images are kept in memory for the current session only, so extraction can be re-run, and are never written to disk; location data is removed before an image is sent (FR-2.10, NFR-2.2).

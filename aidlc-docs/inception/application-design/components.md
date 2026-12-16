@@ -23,16 +23,25 @@ src/receiptchef/
 |   |   +-- shopping_list_view.py
 |   |   +-- notices.py
 |   |   +-- ingredient_icon.py   # [R3] (Could) C-27
+|   |   +-- banner.py            # [S4] app-shell banner (U1-D16)
+|   |   +-- dietary_form.py      # [S4] shared by Onboarding and Settings (U1-D14)
+|   |   +-- followup_section.py  # [S4] follow-up section shared by Generator and Planner (U5-D2)
 |   +-- session.py            # SessionStore (Q3: A)
+|   +-- plan_slot.py          # [S4] PlanSlot: separate Generator / Planner plan histories (U5-D1)
+|   +-- navigation.py         # [S4] page switching (U5-D3, U5-D12)
+|   +-- session_reset.py      # [S4] (Could) clears work when sample mode changes (S-D4)
 +-- services/                 # Layer 2: orchestration, no Streamlit imports
 |   +-- extraction_service.py # [R3] ReceiptExtractionService
 |   +-- recipe_pipeline.py
 |   +-- followup_service.py
 |   +-- planner_service.py
 |   +-- prompts.py            # Q4: A
+|   +-- registry.py           # [S4] Services dataclass + make_services (U1-D13, U3-D22)
 +-- domain/                   # Layer 3: models and pure functions, no I/O
 |   +-- models.py
 |   +-- results.py            # Result objects (Q11: B)
+|   +-- requests.py           # [S4] PlanRequest (U3-D17)
+|   +-- followup.py           # [S4] FollowUpContext, change sentences (U4-D1)
 |   +-- ingredients.py        # merge, duplicate flags, source labels
 |   +-- ingredient_art.py     # [R3] (Could) C-27 icon matching
 |   +-- calories.py
@@ -50,8 +59,12 @@ src/receiptchef/
     +-- sample_llm_client.py  # [R3] (Could) C-28 SampleLLMClient
 +-- assets/                   # [R3] static files restored from snapshot e797206 (D-15)
     +-- ingredient-catalog.json
-    +-- ingredients/*.webp    # bundled ingredient icons + bag.webp fallback (C-27)
+    +-- ingredients/*.webp    # bundled ingredient icons (C-27)
+    +-- bag.webp              # [S4] fallback icon and sample-mode placeholder image (C-27, S-D3)
     +-- kitchen.css, wordmark.woff2, kitchen-art.webp, OFL.txt   # app-shell banner (C-01, D-15)
+
+.streamlit/
++-- config.toml               # [S4] light theme colors (U1 app shell)
 
 data/
 +-- reference_recipes.json    # about 30 dishes per cuisine
@@ -61,7 +74,8 @@ data/
 tests/
 +-- fakes/fake_llm_client.py  # FakeLLMClient with recorded responses
 +-- strategies.py             # Hypothesis domain generators (PBT-07)
-+-- fixtures/receipts/ ...
++-- test_*.py, test_uN_*.py   # [S4] flat test files, unit prefix u1-u5; integration checkpoints are here too (U2-D13, U3-D15)
++-- fixtures/receipts/ ...    # [S4] 3 Wegmans receipts + reviewed expected files (NFR-5.5 [B&T])
 # [R3] fixtures/photos/ removed (NFR-5.9 cut); fixtures/receipts/ holds at least 3 receipts (NFR-5.5)
 
 .receiptchef/preferences.json # Q10: B, created at runtime, listed in .gitignore
