@@ -89,7 +89,7 @@ User input (receipt text, ingredient names, chat messages, dietary free text) is
 
 ### 1. Install
 
-Install **[uv](https://docs.astral.sh/uv/getting-started/installation/)**. uv installs Python 3.12 or later for the project if needed; no pip, poetry, or conda. Then, from the repository root:
+Install **[uv](https://docs.astral.sh/uv/getting-started/installation/)**. uv installs Python 3.12 or later for the project if needed; no pip, poetry, or conda. The app and the full test suite are tested on **Python 3.12, 3.13 and 3.14**. Then, from the repository root:
 
 ```sh
 uv sync
@@ -136,7 +136,7 @@ uv run ruff format --check src tests # format check
 uv run mypy                  # strict type check
 ```
 
-The default test run uses a fake LLM client, so it is free and needs no key (latest: 422 passed, 99% coverage). Property-based tests use Hypothesis with a fixed-seed profile; set `HYPOTHESIS_PROFILE=dev` for random examples.
+The default test run uses a fake LLM client, so it is free and needs no key (latest: 430 passed, 99.6% coverage, on Python 3.12, 3.13 and 3.14). Property-based tests use Hypothesis with a fixed-seed profile; set `HYPOTHESIS_PROFILE=dev` for random examples.
 
 **Live tests (real API, cost money):** these call Claude with your key from `.env`, are excluded by default, and are skipped if no key is set. They report results (receipt ingredients found, payment-detail leaks, pipeline calls and checks) rather than pass/fail on quality:
 

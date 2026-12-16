@@ -7,7 +7,7 @@ ReceiptChef is one Python package (`src/receiptchef/`) run locally with Streamli
 ## Prerequisites
 
 - **Build tool**: uv (run on 0.13.13). No pip, poetry or conda (NFR-1.6).
-- **Python**: 3.12 or newer (`requires-python = ">=3.12"`; run on 3.14.2 managed by uv).
+- **Python**: 3.12 or newer (`requires-python = ">=3.12"`; team environment 3.14.2 managed by uv). On a fresh machine uv may pick any supported version (a clean clone picked 3.13). **The suite must pass on 3.12, 3.13 and 3.14** (change request 2026-12-16); see step 6.
 - **Dependencies** (from `pyproject.toml`, locked in `uv.lock`): anthropic, pillow, pydantic, python-dotenv, streamlit. Dev group: hypothesis, mypy, pytest, pytest-cov, ruff.
 - **Environment variables** (in `.env`, git-ignored; see `.env.example`):
   - `ANTHROPIC_API_KEY`: needed for real use and for the live tests only. Without it the app starts and shows the setup message (and offers sample mode).
@@ -63,6 +63,18 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8599/_stcore/health   
 kill %1
 ```
 
+### 6. Run the checks on each supported Python version
+
+uv downloads the requested Python if needed. Use a separate environment per version, outside the repository, so the project's `.venv` is not replaced and nothing new appears in `git status`:
+
+```bash
+for v in 3.12 3.13 3.14; do
+  UV_PROJECT_ENVIRONMENT=/tmp/receiptchef-venv-$v uv run --python $v pytest -q --cov
+done
+```
+
+Delete the environments afterwards with `rm -rf /tmp/receiptchef-venv-*`. Expected: the same pass count on every version.
+
 ## Verify Build Success
 
 - **Expected output**:
@@ -86,6 +98,11 @@ kill %1
 
 - **Cause**: new code without type hints, or unformatted code.
 - **Solution**: `uv run ruff format src tests`, then `uv run ruff check --fix src tests`, then fix what `mypy` reports by hand.
+
+### Tests fail on Python 3.12 or 3.13 with `NameError` (pass on 3.14)
+
+- **Cause**: a page function passed to `AppTest.from_function` uses a non-built-in name (for example `Any`) in a parameter annotation or default. AppTest runs only the function's source, and before 3.14 annotations are evaluated.
+- **Solution**: use built-in names only in that signature (for example `fake: object`) and import inside the function body. The guard test in `tests/test_architecture.py` reports the function by name.
 
 ### App shows the setup message
 

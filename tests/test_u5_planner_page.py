@@ -17,7 +17,7 @@ from tests.u4_data import PLAN_A_MILK as PLAN_A_MILK_SCHEMA
 from tests.u5_data import PLAN_D2, PLAN_D3, PLAN_D_MEAT, VEGETARIAN
 
 
-def _page(fake: Any, icons: bool) -> None:
+def _page(fake: object, icons: bool) -> None:
     import streamlit as st
 
     from receiptchef.infra.data_loader import load_icon_catalog

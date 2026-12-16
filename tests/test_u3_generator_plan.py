@@ -6,8 +6,6 @@ Try again, regenerate offer (US-ONB-03 Scenario 3), icons (Could), free-text not
 
 from __future__ import annotations
 
-from typing import Any
-
 from streamlit.testing.v1 import AppTest
 
 from receiptchef.domain.models import ConfirmedIngredientList, DietaryPreferences
@@ -26,7 +24,7 @@ from tests.u3_data import (
 )
 
 
-def _page(fake: Any, with_icons: bool) -> None:
+def _page(fake: object, with_icons: bool) -> None:
     from receiptchef.infra.data_loader import load_icon_catalog
     from receiptchef.services.registry import make_services
     from receiptchef.ui.pages import generator

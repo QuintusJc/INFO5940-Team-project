@@ -6,8 +6,6 @@ unavailable + Try again, failed change keeps the plan, chat limit.
 
 from __future__ import annotations
 
-from typing import Any
-
 from streamlit.testing.v1 import AppTest
 
 from receiptchef.domain.models import DietaryPreferences
@@ -18,7 +16,7 @@ from tests.u3_data import BOK_CHOY, PEANUTS_HALAL, TOMATO_EGG, dish, ing, plan
 from tests.u4_data import CONFIRMED_A, PLAN_A, PLAN_A_MILK, PREFS_A
 
 
-def _page(fake: Any) -> None:
+def _page(fake: object) -> None:
     from receiptchef.services.registry import make_services
     from receiptchef.ui.pages import generator
     from receiptchef.ui.session import SessionStore

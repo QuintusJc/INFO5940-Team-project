@@ -16,7 +16,7 @@ from receiptchef.services.prompts import ReceiptExtractionSchema, ReceiptLineSch
 from tests.fakes.fake_llm_client import FakeLLMClient
 
 
-def _page(fake: Any) -> None:
+def _page(fake: object) -> None:
     from receiptchef.services.registry import make_services
     from receiptchef.ui.pages import generator
     from receiptchef.ui.session import SessionStore

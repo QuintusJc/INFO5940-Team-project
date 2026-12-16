@@ -108,6 +108,21 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 - **Security tests**: Security Baseline extension disabled. NFR-2 checks in the suite pass: no payment or loyalty numbers in rows (unit test and live `leaks=none`), no receipt text in logs, `.env` git-ignored, and Ruff `S` (bandit) rules pass.
 - **E2E tests**: automated journeys covered step by step (above); manual real-API click-through run 2026-12-16 for receipt upload to recipes and the chat decline (Planner and follow-up buttons not tried).
 
+### Change request (2026-12-16): test suite on Python 3.12 and 3.13
+
+- **Finding** (reported by the team): on a fresh Linux machine (clean clone, `uv sync`), uv picked Python 3.13. ruff, format and mypy passed and the app started, but `uv run pytest` gave **34 failed, 388 passed**. Reproduced on Python 3.12.3 (34 failed, 388 passed). All failures were `NameError: name 'Any' is not defined` in the AppTest page helpers of `test_u2_generator_page.py` (9), `test_u3_generator_plan.py` (9), `test_u4_followup_page.py` (10) and `test_u5_planner_page.py` (6).
+- **Cause**: `AppTest.from_function` runs only the function's own source as a new script, so the module's `from typing import Any` does not apply; before Python 3.14 the annotation `fake: Any` is evaluated and fails. On Python 3.14 (deferred annotations) all tests passed, and Build and Test above ran only on 3.14.2, so it was not caught. Application code was not affected.
+- **Fix** (team decision: option A with a guard test; Python 3.12+ kept, NFR-1.1 unchanged): the four page helpers use built-in names only (`fake: object`); a guard test in `tests/test_architecture.py` fails if a function passed to `AppTest.from_function` uses a non-built-in name in its parameter annotations, defaults or return annotation. No application code changed.
+- **Results**: re-run 2026-12-16 on Linux (Codespace), uv 0.13.13, one separate environment per version (`UV_PROJECT_ENVIRONMENT`), command `uv run --python <v> pytest -q --cov`, plus `ruff check src tests`, `ruff format --check src tests` and `mypy`:
+
+| Python | pytest | Coverage | ruff | format | mypy |
+|---|---|---|---|---|---|
+| 3.12.3 | **430 passed**, 0 failed, 4 live deselected (118.7 s) | 99.60% | pass | pass (96 files) | pass (50 source files) |
+| 3.13.18 | **430 passed**, 0 failed, 4 live deselected (94.7 s) | 99.60% | pass | pass (96 files) | pass (50 source files) |
+| 3.14.2 | **430 passed**, 0 failed, 4 live deselected (73.1 s) | 99.60% | pass | pass (96 files) | pass (50 source files) |
+
+  430 = the 422 earlier tests plus 8 new guard tests (one per AppTest file, 6, plus 2 that check the guard itself). Run against the old versions of the four files, the guard reports exactly the four `_page: 'Any'` problems. Live tests were not re-run (no application code changed).
+
 ## Requirements Not Met or Still Open
 
 | Item | Requirement | State |
@@ -122,7 +137,7 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 ## Overall Status
 
 - **Build**: Success
-- **Automated tests**: Pass. Unit: 421/421 (422 on 2026-12-16 after the third fixture was added: one more fixture-file check). Random PBT: 283/283. Integration: 100/100. Live: 4/4 ran; receipts re-run 2026-12-16 on 3 fixtures: 49/50 (98%) found, no leaks.
+- **Automated tests**: Pass. Unit: 421/421 (422 on 2026-12-16 after the third fixture was added: one more fixture-file check; **430 on 2026-12-16 after the Python 3.12+ fix and guard tests, passing on Python 3.12.3, 3.13.18 and 3.14.2**). Random PBT: 283/283. Integration: 100/100. Live: 4/4 ran; receipts re-run 2026-12-16 on 3 fixtures: 49/50 (98%) found, no leaks.
 - **Failures**: none in automated tests. Still open: Planner and follow-up buttons not tried in the manual click-through (run 2026-12-16 for the rest); NFR-5.7 deferred; store hint accepted as a known limitation.
 - **Ready for Operations**: Operations is a placeholder and out of scope for this session. For the course submission, the open rows above are what remains.
 

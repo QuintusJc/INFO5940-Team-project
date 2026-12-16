@@ -100,6 +100,14 @@
   - Open (reported in build-and-test-summary.md): NFR-5.7 deferred
   - [x] Manual click-through with the real API (2026-12-16, about 01:05 UTC; receipt upload to recipes and chat decline run; finding (corrected 2026-12-16): the Shoppers Club discount line was listed as "honeycrisp apples", a false positive, no code change; Planner and follow-up buttons not tried)
 
+## Change Request - Test Suite on Python 3.12+ (2026-12-16)
+Option A with guard test (team decision); per-version environments in build step 6 live outside the repository (/tmp); NFR-1.1 Python 3.12+ unchanged; no application code changed.
+- [x] Analysis: 34 failed on 3.12/3.13 (AppTest page helpers used `Any`); passed on 3.14 only
+- [x] Design documents updated (technical-environment.md Testing; build-instructions.md step 6 and troubleshooting; build-and-test-summary.md; README tested versions); requirements/stories impact: none
+- [x] Test files fixed (test_u2_generator_page.py, test_u3_generator_plan.py, test_u4_followup_page.py, test_u5_planner_page.py) and guard tests added (test_architecture.py)
+- [x] Full suite: 430 passed on Python 3.12.3, 3.13.18 and 3.14.2 (coverage 99.60%; ruff, format, mypy pass)
+- [x] Committed and pushed to main
+
 ## Step 5 - Final Submission README (2026-12-16)
 - [x] README.md rewritten for the final submission; approved by the team with changes (unit owners by full name, shared Codespace kept, click-through result); committed and pushed to main
 
