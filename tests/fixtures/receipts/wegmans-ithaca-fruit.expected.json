@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "image": "wegmans-ithaca-fruit.jpg",
+  "store": "Wegmans",
+  "description": "Complete receipt from Wegmans Ithaca (2026-12-15), phone photo on a stone counter, creased with a diagonal shadow across the item lines. Yogurt and probiotic drinks, juice, fruit and vegetables, two weighed items (a weight line above each WT line), one Shoppers Club discount line, card payment.",
+  "reviewed_by": "ShuYi Wang",
+  "expected_image_kind": "receipt",
+  "food": [
+    {"line": "DAN ACTIVIA PEACH", "ingredient": "peach yogurt", "accept": ["activia", "yogurt"], "note": "Dannon Activia peach yogurt"},
+    {"line": "YAKULT PROB DRINK", "ingredient": "probiotic drink", "accept": ["yakult", "yogurt drink", "probiotic"], "note": "Yakult probiotic drink"},
+    {"line": "CHOB DRINKABLE YGT", "ingredient": "drinkable yogurt", "accept": ["chobani", "yogurt drink", "yogurt"], "note": "Chobani drinkable yogurt"},
+    {"line": "WB SPK WHT GRP JCE", "ingredient": "sparkling white grape juice", "accept": ["white grape juice", "grape juice"], "note": "Wegmans brand sparkling white grape juice; the SC discount line below belongs to it"},
+    {"line": "CELERY (24CT)", "ingredient": "celery", "accept": [], "note": "24CT is the case-count size, not 24 celery heads"},
+    {"line": "BEEFSTEAK TOMATO", "ingredient": "beefsteak tomato", "accept": ["tomato"], "note": "Weighed: 1.49 lb @ 2.69/lb (weight line printed above the WT line)"},
+    {"line": "APL SWEETANGO", "ingredient": "sweetango apple", "accept": ["apple"], "note": "SweeTango apples, weighed: 1.26 lb @ 1.99/lb"},
+    {"line": "GREEN ONION BUNCH", "ingredient": "green onion", "accept": ["scallion"]},
+    {"line": "STRAWBERRIES 2LBS", "ingredient": "strawberries", "accept": [], "note": "2 lb package"},
+    {"line": "SUNGOLD KIWI 2LB", "ingredient": "gold kiwi", "accept": ["sungold kiwi", "kiwi", "kiwifruit"], "note": "Zespri SunGold kiwifruit, 2 lb package"},
+    {"line": "SB BLUEBERRIES", "ingredient": "blueberries", "accept": [], "note": "SB is probably a brand or pack prefix; the item is plain blueberries"},
+    {"line": "WBO 3# SWT POTATO", "ingredient": "sweet potato", "accept": [], "note": "3 lb bag (3# = 3 pounds); WBO is probably Wegmans organic"}
+  ],
+  "not_in_list": ["SC 21523 RD WB HNYCRSP APL", "TAX", "BALANCE", "VISA", "CARD NUMBER", "3670", "AUTH", "02646B", "RCPT", "82108", "AID", "A0000000031010", "CREDIT CARD", "CHANGE", "SHOPPERS CLUB SAVINGS"],
+  "notes": "Drafted by AI from the photo on 2026-12-16 (third fixture, NFR-5.5); reviewed by the team 2026-12-16 (reviewer: ShuYi Wang), approved as written. Team note: 'SC 21523 RD WB HNYCRSP APL 0.49-B' is a Shoppers Club discount for the line above (WB SPK WHT GRP JCE), not a separate item, so it must not become a row (an extra apple row from it would show as an unexpected row). The masked card number (ending 3670), AUTH, RCPT and AID lines must never appear in the list (NFR-2). Weight lines (1.49 lb @ 2.69 /lb, 1.26 lb @ 1.99 /lb) are quantities, not items. The store address, phone, date, OP# and the savings summary are not item lines."
+}

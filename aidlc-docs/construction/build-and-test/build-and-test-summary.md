@@ -50,15 +50,20 @@ All numbers below come from real runs of the commands in the instruction files i
 
 `ANTHROPIC_API_KEY` is set in `.env`, so the live tests were run. Model `claude-sonnet-5-5`, effort `low`. Command: `uv run pytest -m live -s -v --durations=0`. **4 passed, 0 failed** (73.0 s). These tests report results and have no threshold (NFR-5.6).
 
-**U2 receipts** (17.2 s, 2 extraction calls):
+**U2 receipts** (first run 2026-12-15, 17.2 s, 2 fixtures; re-run 2026-12-16 on all 3 fixtures, 25.8 s, 3 extraction calls, `uv run pytest -m live -s -v tests/test_u2_receipts_live.py`). Results of the 2026-12-16 re-run:
 
 | Fixture | Expected file | Status | Found | Leaks | Unexpected rows | Missing |
 |---|---|---|---|---|---|---|
 | `wegmans-candy-short.png` | reviewed (ShuYi Wang, 2026-12-15) | ok | 9/9 (100%) | none | none | none |
+| `wegmans-ithaca-fruit.jpg` (new, phone photo) | reviewed (ShuYi Wang, 2026-12-16; approved as written after the run) | ok | 12/12 (100%) | none | "honeycrisp apples" | none |
 | `wegmans-produce-long.png` | reviewed (ShuYi Wang, 2026-12-15) | ok | 28/29 (97%) | none | "whole green chiles" | "ORTEGA WHL GRN TAC" |
-| **Overall** | | | **37/38 (97%)** | **none** | | |
+| **Overall** | | | **49/50 (98%)** | **none** | | |
 
-The single miss is a real model miss. Team decision (2026-12-15, after approval): `ORTEGA WHL GRN TAC` is Ortega whole grain taco shells, so the expected file ("taco shells") is correct and the model's "whole green chiles" is wrong. The 97% result stands as reported; the expected files were not re-run (the "Expected file" column now shows the review state).
+The 2026-12-15 run on the first 2 fixtures gave the same per-fixture results (37/38, 97%).
+
+The Ortega miss is a real model miss. Team decision (2026-12-15, after approval): `ORTEGA WHL GRN TAC` is Ortega whole grain taco shells, so the expected file ("taco shells") is correct and the model's "whole green chiles" is wrong.
+
+New finding on the third fixture: the model made a "honeycrisp apples" row from `SC 21523 RD WB HNYCRSP APL 0.49-B`. The team says this line is a Shoppers Club discount for the line above (`WB SPK WHT GRP JCE`), not an item. The scorer counts it as an unexpected row, not a leak (the leak check only looks for the listed lines in each row's raw text, and this row's raw text did not contain the full line). In the app the user can delete the row on the review screen (FR-2). No code or prompt change was made.
 
 **U3 generation** (22.6 s):
 
@@ -101,8 +106,8 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 
 | Item | Requirement | State |
 |---|---|---|
-| Third receipt fixture (prototype Wegmans sample image) | NFR-5.5 (at least 3 receipts, by 2026-12-15 noon) | **Not met yet**: only 2 fixtures in `tests/fixtures/receipts/`; the team says the third is coming shortly |
-| Receipt expected files reviewed | NFR-5.5 | **Done** 2026-12-15: both reviewed by ShuYi Wang (`reviewed_by` filled in); `ORTEGA WHL GRN TAC` = taco shells confirmed, so the expected file is unchanged and the miss is the model's |
+| Third receipt fixture | NFR-5.5 (at least 3 real receipts with reviewed expected files; reworded 2026-12-16) | **Added 2026-12-16** (late): `wegmans-ithaca-fruit.jpg`, a real Wegmans Ithaca receipt (phone photo, no GPS data), replacing the planned prototype sample image. Expected file drafted by AI and reviewed by ShuYi Wang (2026-12-16, approved as written). Live re-run done (above). **NFR-5.5 reworded** by team decision (2026-12-16) to match the 3 Wegmans fixtures delivered: **Met** |
+| Receipt expected files reviewed | NFR-5.5 | **Done**: the first two reviewed by ShuYi Wang 2026-12-15, the third 2026-12-16 (`reviewed_by` filled in); `ORTEGA WHL GRN TAC` = taco shells confirmed, so the expected file is unchanged and the miss is the model's |
 | Calorie spot check `scripts/check_calories.py` and `tests/fixtures/calorie_reference.json` | NFR-5.7; stories QC-8 | **Deferred** by team decision at approval (2026-12-15); recorded in `requirements.md` and `stories.md` QC-8 |
 | `data/reference_recipes.json` team review | unit-of-work Section 6 | **Done** 2026-12-15: reviewed by ShuYi Wang (`reviewed_by` filled in) |
 | Full end-to-end journeys and manual real-API click-through | unit-of-work Section 5 | **Open** (see Integration tests) |
@@ -111,10 +116,10 @@ Shopping-list finding: the line **"lime: 2 - about 1 lime (approximate)"** sugge
 ## Overall Status
 
 - **Build**: Success
-- **Automated tests**: Pass. Unit: 421/421. Random PBT: 283/283. Integration: 100/100. Live: 4/4 ran, receipts 97% found, no leaks.
-- **Failures**: none in automated tests. Still open: third receipt fixture (NFR-5.5), full end-to-end and manual click-through; NFR-5.7 deferred; store hint accepted as a known limitation.
+- **Automated tests**: Pass. Unit: 421/421 (422 on 2026-12-16 after the third fixture was added: one more fixture-file check). Random PBT: 283/283. Integration: 100/100. Live: 4/4 ran; receipts re-run 2026-12-16 on 3 fixtures: 49/50 (98%) found, no leaks.
+- **Failures**: none in automated tests. Still open: full end-to-end and manual click-through; NFR-5.7 deferred; store hint accepted as a known limitation.
 - **Ready for Operations**: Operations is a placeholder and out of scope for this session. For the course submission, the open rows above are what remains.
 
 ## Next Steps
 
-**Approved by the team 2026-12-15 (Approve & Continue); NFR-5.7 deferred.** Team decisions after approval (2026-12-15): Ortega line confirmed as taco shells (97% stands); both receipt expected files and `reference_recipes.json` reviewed by ShuYi Wang; store hint (BR-L4) accepted as a known limitation. Remaining open items: add the third receipt fixture (coming shortly; then write and review its expected file and re-run the live receipt test); run the manual click-through and add its result here. Operations is not started (out of scope for this session).
+**Approved by the team 2026-12-15 (Approve & Continue); NFR-5.7 deferred.** Team decisions after approval (2026-12-15): Ortega line confirmed as taco shells (97% stands); both receipt expected files and `reference_recipes.json` reviewed by ShuYi Wang; store hint (BR-L4) accepted as a known limitation. 2026-12-16: third fixture added, expected file drafted, live receipt test re-run on all 3 fixtures (49/50, 98%). Third expected file reviewed by ShuYi Wang (approved as written); NFR-5.5 reworded to match. Remaining open item: run the manual click-through and add its result here. Operations is not started (out of scope for this session).

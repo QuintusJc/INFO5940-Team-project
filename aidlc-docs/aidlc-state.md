@@ -95,7 +95,9 @@
   - [x] Build and test instructions written and run (2026-12-15): build ok; unit 421 passed, 99% coverage; random PBT 283 passed; integration checkpoints 100 passed; live 4/4 ran (receipts 37/38 = 97%, no leaks) - awaiting Build and Test approval
   - [x] Build and Test approved (2026-12-15, Approve & Continue; NFR-5.7 deferred, requirements.md and stories.md QC-8 updated)
   - [x] Team decisions on open items (2026-12-15): ORTEGA WHL GRN TAC = taco shells (expected file correct, 97% stands); both receipt expected files and reference_recipes.json reviewed (ShuYi Wang); store hint (BR-L4) accepted as a known limitation, no code change
-  - Open (reported in build-and-test-summary.md): third receipt fixture (NFR-5.5, coming shortly; waiting for it); NFR-5.7 deferred; manual end-to-end click-through not run
+  - [x] Third receipt fixture added (2026-12-16, wegmans-ithaca-fruit.jpg); expected file drafted by AI; live receipt test re-run on 3 fixtures: 49/50 (98%), no leaks
+  - [x] Team review of wegmans-ithaca-fruit.expected.json (2026-12-16, ShuYi Wang, approved as written); NFR-5.5 reworded in requirements.md to match the delivered fixtures
+  - Open (reported in build-and-test-summary.md): NFR-5.7 deferred; manual end-to-end click-through not run
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
@@ -127,6 +129,6 @@ Approved stages being revised (modify, not restart; no Construction artifacts ex
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Build and Test complete (approved 2026-12-15)
-- **Next Stage**: none this session (Operations is a placeholder and out of scope). Waiting for the third receipt fixture
-- **[R3] Open items**: receipt fixtures: 2 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy; expected files reviewed 2026-12-15 by ShuYi Wang); third = the prototype's Wegmans sample receipt image (U2 Q2 A; NFR-5.5 unchanged) by 2026-12-15 noon; team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); ~~team review of data/reference_recipes.json~~ done 2026-12-15 (ShuYi Wang); team review of C-23 to C-27; owner name spellings
+- **Next Stage**: none this session (Operations is a placeholder and out of scope). All receipt fixture items closed; remaining: manual click-through
+- **[R3] Open items**: receipt fixtures: 3 of 3 in `tests/fixtures/receipts/` (Wegmans produce, Wegmans candy: expected files reviewed 2026-12-15 by ShuYi Wang; third = Wegmans Ithaca fruit receipt, added 2026-12-16 instead of the prototype's sample image, expected file reviewed 2026-12-16 by ShuYi Wang; NFR-5.5 reworded to match); team tells the TA about the photo cut; ~~ingredient-art credit~~ done 2026-12-14 (Hefeng Zhang, README Credits); ~~team review of the AI-drafted dietary_terms.json~~ done 2026-12-15 (ShuYi Wang); ~~team review of data/reference_recipes.json~~ done 2026-12-15 (ShuYi Wang); team review of C-23 to C-27; owner name spellings
 - **Status (Revision 2, superseded)**: Paused at milestone. Owners recorded (U1 Shuyi, U2 Rita, U3 uki, U4 quintus, U5 zhigu; spellings to be confirmed). Before resuming / during Construction: collect receipt fixtures before U2; name who collects the 6 photo fixtures and collect them before the U2 photo part; team writes dietary_terms.json after U3 Functional Design; photo cut decision at end of 2026-12-11; team reviews proposed technical-environment changes C-14 to C-22
